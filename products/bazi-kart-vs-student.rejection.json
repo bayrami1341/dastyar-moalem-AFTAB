@@ -1,0 +1,54 @@
+{
+  "protocol": "AFTAB-PROTOCOL v1.1",
+  "ruleTriggered": "Rule 5 — Duplicate Version (>80% similarity) & Non-Offline Network Calls",
+  "verdict": "REJECTED_FOR_CARD_EXTRACTION",
+  "decisionRequired": "ابتدا باید تصمیم گرفته شود کدام نسخه محصول است (public/bazi-kart.html یا public/student.html) و سپس وابستگی‌های اینترنتی آن حذف و به معماری Shell–Cartridge منتقل شود.",
+  "repository": "bayrami1341/teacherAgentAftab-v2 (branch: main)",
+  "files": [
+    {
+      "path": "public/bazi-kart.html",
+      "bytes": 151497,
+      "lines": 3261,
+      "sha256Prefix": "1dcd56a4e19c717d",
+      "title": "کارگاه صنعتگری ریاضی روشا — بازی کارت",
+      "cartridgeAnchors": 0,
+      "cspHeaderPresent": false,
+      "externalNetworkHits": [
+        {
+          "locator": "offset:291|line:8",
+          "url": "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800;900&display=swap",
+          "raw": "@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800;900&display=swap');"
+        }
+      ]
+    },
+    {
+      "path": "public/student.html",
+      "bytes": 123564,
+      "lines": 2674,
+      "sha256Prefix": "80252024d07a5874",
+      "title": "کارگاه صنعتگری ریاضی روشا — بازی کارت",
+      "cartridgeAnchors": 0,
+      "cspHeaderPresent": false,
+      "externalNetworkHits": [
+        {
+          "locator": "offset:279|line:7",
+          "url": "https://cdn.tailwindcss.com",
+          "raw": "<script src=\"https://cdn.tailwindcss.com\"></script>"
+        },
+        {
+          "locator": "offset:345|line:9",
+          "url": "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800;900&display=swap",
+          "raw": "@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800;900&display=swap');"
+        }
+      ]
+    }
+  ],
+  "similarity": {
+    "algorithm": "Python difflib.SequenceMatcher (line-based)",
+    "quickRatio": 0.8617,
+    "exactRatio": 0.8573,
+    "threshold": 0.8,
+    "exceedsThreshold": true
+  },
+  "attestation": "هر خانهٔ این گزارش به یک شاهد خام از فایل‌های واقعی مخزن وصل است. هیچ خانه‌ای از حافظه یا تصور پر نشده."
+}

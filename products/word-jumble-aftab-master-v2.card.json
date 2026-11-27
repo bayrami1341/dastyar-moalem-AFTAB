@@ -1,0 +1,164 @@
+{
+  "id": "word-jumble-aftab-master-v2",
+  "codeId": "AFTAB-CARTRIDGE-WORD-JUMBLE-V1",
+  "title": "جورچین واژگان فارسی آفتاب | Word Jumble Pro",
+  "titleSource": "title-tag",
+  "teaches": "واژه‌سازی، بخش‌شناسی (هجا) و املای واژگان تک‌کلمه‌ای فارسی دبستان شامل حروف هم‌آوا، واکه‌های بلند، تشدید، واو معدوله، همزه و پسوندسازی (برگرفته از ۲۴ برچسب skill در ۶۰ واژهٔ rawBank؛ بدون کلید meta.skill)",
+  "teachesDerived": "bank-review",
+  "grades": [1, 2, 3, 4, 5, 6],
+  "gradesDerived": "meta.grades",
+  "sessionMinutes": null,
+  "sessionMinutesBasis": "5 واژه در هر دور (meta.itemsPerRound=5) × بدون تایمر شمارش معکوس (chkTimer=0, timerSec=0)؛ تنها زمان‌سنج رو به جلو (syncClock هر 500ms) و یادآور استراحت چشم پس از 180 ثانیه (sec >= 180) وجود دارد و مدت واقعی جلسه اندازه‌گیری نشده است.",
+  "sessionMinutesStatus": "unmeasured",
+  "itemsPerRound": 5,
+  "doesNot": [
+    "مولد رویه‌ای واژه (procedural question generator) ندارد: در بازهٔ کارتریج (L748..L1112) هیچ‌یک از الگوهای generator/generateProcedural/generateQuestion/makeQuestion/buildDeck وجود ندارد و فقط بانک ثابت rawBank (۶۰ واژه، ۱۰ واژه برای هر پایه، همگی با source='illustrative_unverified') و تابع buildTileBoard برای چیدن کاشی حروف واژهٔ انتخاب‌شده موجود است.",
+    "اعراب/تشدید، فاصله/نیم‌فاصله و تمایز نویسه‌های آ/ا، ئ/ی و ؤ/و را در سنجش درستی پاسخ تفکیک نمی‌کند: در AvakhanNorm.normalizePersian (L77..L88) اعراب [\\u064B-\\u065F\\u0670\\u0640] حذف و [أإٱآ]→ا، ئ→ی و ؤ→و یکسان می‌شوند و در AvakhanNorm.tokenize (L97..L100) فاصله و نیم‌فاصله [\\s\\u200c] حذف می‌گردد؛ در rawBank نیز ۰ واژه دارای فاصله یا نیم‌فاصله است.",
+    "عبارت‌های چندکلمه‌ای، جمله‌سازی و محاسبات ریاضی/کسری را آموزش نمی‌دهد: همهٔ ۶۰ واژهٔ rawBank (L768..L840) تک‌کلمه‌ای با طول ۳ تا ۹ حرف و بدون رقم هستند (words with digits: [])، کارگاه ساخت واژه فقط ۲ تا ۸ حرف فارسی /[^آ-ی]/ می‌پذیرد (L1577) و هستهٔ 2.2.0-avakhan (L219..L224) هیچ حساب گویا یا BigInt ندارد.",
+    "آزمون زمان‌دار با شمارش معکوس، باخت/جان یا کسر امتیاز در خطا ندارد: chkTimer=0، timerSec=0، ساعت فقط رو به جلو می‌شمارد (L1215..L1231) و شاخهٔ خطای handleWordSubmit (L1313..L1325) هیچ امتیازی کم نمی‌کند."
+  ],
+  "prereq": [
+    "شناخت و تفکیک حروف الفبای فارسی و توانایی چیدن ترتیب حروف واژگان تک‌کلمه‌ای ۳ تا ۹ حرفی (استنتاج‌شده از grades: [1..6] و دامنهٔ rawBank از «قلم/بابا» در پایه‌های ۱–۲ تا «فرهنگستان» در پایهٔ ۶)."
+  ],
+  "intentional": [
+    {
+      "behavior": "خطای امن بدون کسر امتیاز و بدون مکانیزم جان/باخت؛ ارائهٔ بازخورد تشخیصی املایی به جای جریمه",
+      "why": "در handleWordSubmit (L1313..L1325) شاخهٔ پاسخ نادرست state.score را تغییر نمی‌دهد و بر پایهٔ A.diagnoseWordError پیام راهنما می‌دهد؛ در هدر نیز «بدون باخت و بدون تایمر استرس‌زا» اعلام شده است.",
+      "test": {
+        "id": "wj-o2-safe-error-no-penalty",
+        "oracle": "O2",
+        "curriculumRow": "G1-G6/persian-orthography-feedback",
+        "status": "declared"
+      }
+    },
+    {
+      "behavior": "توقف خودکار زمان‌سنج آرام در زمان باز بودن دیالوگ‌ها/پنل معلم/پنهان شدن تب و نمایش یادآور استراحت چشم پس از ۱۸۰ ثانیه",
+      "why": "در shouldClockRun (L1209..L1214) و syncClock (L1227..L1231) با باز شدن builderDialog/confirmDialog/analyticsModal یا teacherPanel یا fatigueBanner ساعت متوقف می‌شود و در sec >= 180 بنر استراحت ظاهر می‌گردد.",
+      "test": {
+        "id": "wj-o2-clock-pause-fatigue-180s",
+        "oracle": "O2",
+        "curriculumRow": "G1-G6/session-ergonomics",
+        "status": "declared"
+      }
+    },
+    {
+      "behavior": "نرمال‌سازی نویسه‌های عربی/فارسی (ي→ی، ك→ک، ة→ه) و حذف اعراب هنگام مقایسهٔ پاسخ دانش‌آموز",
+      "why": "در AvakhanNorm.normalizePersian (L77..L88) و equals (L101..L103) اعمال شده تا تفاوت صفحه‌کلید عربی/فارسی باعث خطای کاذب نشود (همراه با اثر جانبی ثبت‌شده در doesNot روی آ/ا و ئ/ی).",
+      "test": {
+        "id": "wj-o2-persian-arabic-normalization",
+        "oracle": "O2",
+        "curriculumRow": "G1-G6/persian-orthography-input",
+        "status": "declared"
+      }
+    },
+    {
+      "behavior": "داربست راهنمای دو سطحی (سطح ۱ نمایش تعداد حروف و بخش‌بندی، سطح ۲ درخشش کاشی حرف بعدی بدون تکمیل خودکار کل واژه)",
+      "why": "در بلوک کارتریج highlightHint (L1037..L1052) و applyFirstLetterGlow (L1018..L1035) کلیک اول syllables را نمایش می‌دهد و کلیک دوم فقط کلاس hint-glow را روی اولین کاشی انتخاب‌نشدهٔ حرف بعدی قرار می‌دهد.",
+      "test": {
+        "id": "wj-o2-two-tier-hint-scaffold",
+        "oracle": "O2",
+        "curriculumRow": "G1-G6/phonemic-syllable-scaffold",
+        "status": "declared"
+      }
+    }
+  ],
+  "testedModes": {
+    "headless": "blocked:run_dom.js-not-present-in-workspace",
+    "evidence": "جستجوی فایل در فضای کاری (os.walk('.')) مقدار run_dom.js matches: [] برگرداند. طبق بند ۴ PROMPT-NEW-CARDS این مورد نقص ابزار/محیط است نه نقص بازی، و طبق بند ۶ AFTAB-VERDICT-010 جایگزینی با Playwright مجاز نیست."
+  },
+  "shell": "Aftab Universal Shell v6.3 / AMFE",
+  "kernel": "aftab-math-kit 2.2.0-avakhan (هشدار بند ۵: شاخهٔ غیرمنجمد/سفارشی واژگانی بدون حساب BigInt؛ تابع numToWord از parseInt/Number استفاده می‌کند و درستی برای اعداد بزرگ اثبات نشده است)",
+  "evidence": [
+    {
+      "claim": "id & codeId & meta",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:38654|line:758-765",
+      "raw": "const meta = { id: 'word-jumble', codeId: 'AFTAB-CARTRIDGE-WORD-JUMBLE-V1', title: 'جورچین واژگان فارسی آفتاب', grades: [1, 2, 3, 4, 5, 6], itemsPerRound: 5, ... };"
+    },
+    {
+      "claim": "title & titleSource",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:640|line:9",
+      "raw": "<title>جورچین واژگان فارسی آفتاب | Word Jumble Pro</title>"
+    },
+    {
+      "claim": "cartridge boundary & exported keys",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:38238-61078|line:748-1112",
+      "raw": "root.AFTAB_CARTRIDGE = Object.freeze({ meta, rawBank, renderStage, highlightHint, renderHelper, selectByKeyboard, backspaceByKeyboard, submitByKeyboard });"
+    },
+    {
+      "claim": "teaches & rawBank exact count",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:39016-50320|line:768-840",
+      "raw": "total rawBank items: 60 | counts by grade: [(1,10),(2,10),(3,10),(4,10),(5,10),(6,10)] | min/max word length: (3,'قلم')..(9,'فرهنگستان') | unique sources: ['illustrative_unverified'] | 24 unique skills"
+    },
+    {
+      "claim": "grades & gradeSelect corroboration",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:27170|line:577-584",
+      "raw": "meta.grades: [1, 2, 3, 4, 5, 6] ; data-grade: 0 hits ; grade-btn: 0 hits ; <select id=\"gradeSelect\"> options 1..6 (default selected=2)"
+    },
+    {
+      "claim": "itemsPerRound & startRound slicing",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:71036|line:1360-1366",
+      "raw": "itemsPerRound: 5 ; const chosen = shuffleArray(pool).slice(0, Cart.meta.itemsPerRound)"
+    },
+    {
+      "claim": "doesNot[0] (no procedural generator inside cartridge)",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:50508|line:844",
+      "raw": "generator\\s*[:(]|generateProcedural|generateQuestion|makeQuestion|buildDeck => 0 hits inside cartridge L748..L1112; only function buildTileBoard(item, roundDeck) found at offset 50508 (L844)"
+    },
+    {
+      "claim": "doesNot[1] & intentional[2] (AvakhanNorm normalization)",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:3220|line:77-103",
+      "raw": "normalizePersian strips [\\u064B-\\u065F\\u0670\\u0640], maps [يیۍې]->ی, [كک]->ک, [أإٱآ]->ا, ؤ->و, ئ->ی, ة->ه ; tokenize strips [\\s\\u200c] ; equals compares normalizePersian(w1) === normalizePersian(w2)"
+    },
+    {
+      "claim": "doesNot[2] (single-word Persian only, no digits/math)",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:80279|line:1577",
+      "raw": "rawBank words with space/ZWNJ: [], words with digits: [] ; builder check: if (chars.length < 2 || chars.length > 8 || /[^آ-ی]/.test(chars.join(''))) ; kernel exports: FA, AR, toFa, toEn, numToWord, AvakhanNorm, diagnoseWordError, buildAnalyticsSchemaV1"
+    },
+    {
+      "claim": "doesNot[3] & sessionMinutes & intentional[0,1]",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:64693|line:1209-1231",
+      "raw": "chkTimer: 0 hits; timerSec: 0 hits; setInterval(syncClock, 500) at L1656; if (sec >= 180 && !state.fatigueShown) at L1227; handleWordSubmit else branch (L1313-1325) never decrements state.score"
+    },
+    {
+      "claim": "intentional[3] (two-tier hint scaffold)",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:57378|line:1018-1052",
+      "raw": "highlightHint(stageEl, item, tier): level===1 shows syllable split; level>=2 calls applyFirstLetterGlow adding 'hint-glow' to nextNeededChar tile"
+    },
+    {
+      "claim": "shell & kernel versions",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:8032|line:221 & offset:61230|line:1116",
+      "raw": "Aftab Universal Shell v6.3 / AMFE ; version: '2.2.0-avakhan'"
+    },
+    {
+      "claim": "offline strict CSP check",
+      "file": "word-jumble-aftab-master-v2_d75fcea7.html",
+      "locator": "offset:398|line:8",
+      "raw": "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'\"> ; https?://|fetch(|XMLHttpRequest|WebSocket: 0 hits"
+    },
+    {
+      "claim": "testedModes.headless",
+      "file": "workspace",
+      "locator": "os.walk('.')",
+      "raw": "run_dom.js matches: []"
+    }
+  ],
+  "unknowns": [
+    "sessionMinutes: مدت واقعی اجرای یک دور ۵ واژه‌ای در کلاس اندازه‌گیری نشده است (unmeasured).",
+    "testedModes.headless: فایل رسمی run_dom.js در این محیط وجود ندارد، بنابراین اجرای هدلس قابل تأیید نبود.",
+    "تطابق رسمی واژگان rawBank با صفحات کتاب فارسی دبستان: تمام ۶۰ واژه با source='illustrative_unverified' برچسب خورده‌اند و هنوز به نقشهٔ رسمی کتاب درسی نگاشت نشده‌اند.",
+    "وضعیت هم‌پوشانی محتوایی با «شش‌گانهٔ فعلی» و سایر بازی‌های تازه: فایل HTML سایر بازی‌ها در فضای کاری موجود نیست."
+  ],
+  "attestation": "هر خانهٔ این کارت به یک شاهد خام در بخش evidence وصل است. هیچ خانه‌ای از حافظه یا تصور پر نشده."
+}

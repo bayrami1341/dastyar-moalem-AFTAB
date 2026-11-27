@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5d4037">
+<title>بازی‌ساز مار و پله ریاضی آفتاب | نسخه یکپارچه AftabMathKit</title>
+<style>
+/* ============================================================================
+   بخش اول: سبک‌های بصری، تاس سه‌بعدی، تخته مار و پله و کاربرگ چاپی
+   - بدون هیچ‌گونه وابستگی به فونت یا کتابخانه خارجی (۱۰۰٪ آفلاین و سریع)
+   ============================================================================ */
+:root {
+  --bg: #f0ebe3;
+  --card: #ffffff;
+  --border: #4e342e;
+  --accent: #5d4037;
+  --snake: #2e7d32;
+  --snake-dark: #1b5e20;
+  --snake-light: #a5d6a7;
+  --ladder: #ef6c00;
+  --ladder-light: #ffb74d;
+  --blue: #1565c0;
+  --red: #c62828;
+  --text: #3e2723;
+  --start-bg: #fff8e1;
+  --finish-bg: #e8f5e9;
+  --shadow: 0 8px 24px rgba(62, 39, 35, 0.12);
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Vazirmatn", "Vazir", "IRANSans", "Tahoma", "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* عبارت‌های ریاضی و کسر عمودی استاندارد آفتاب */
+.math-expr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  direction: ltr;
+  vertical-align: middle;
+  line-height: 1.05;
+  margin: 0 3px;
+  font-size: 0.92em;
+  font-weight: 800;
+}
+.frac-num, .frac-den { padding: 0 3px; }
+.frac-line {
+  width: 100%;
+  min-width: 14px;
+  height: 2px;
+  background: currentColor;
+  margin: 2px 0;
+  border-radius: 1px;
+}
+
+/* نوار ابزار بالای صفحه */
+.mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: #ebe4d8;
+  border-bottom: 2px solid var(--border);
+}
+.mode-bar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.mode-btn {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 7px 13px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  transition: 0.15s;
+}
+.mode-btn.active { background: var(--accent); color: #fff; }
+.mode-btn.share-btn { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; }
+.mode-btn.share-btn:hover { background: #c8e6c9; }
+
+body.online-active #printSection { display: none !important; }
+
+/* چیدمان اصلی برنامه */
+.app {
+  display: grid;
+  grid-template-columns: 315px 1fr;
+  min-height: calc(100vh - 56px);
+}
+body.student-mode .app,
+body.locked-student .app { grid-template-columns: 1fr; }
+body.student-mode .panel,
+body.locked-student .panel { display: none !important; }
+
+.panel {
+  background: var(--card);
+  border-left: 3px solid var(--border);
+  padding: 16px 14px;
+  overflow-y: auto;
+  max-height: calc(100vh - 56px);
+}
+.panel h2 {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #efebe9;
+}
+.section { margin-bottom: 14px; }
+.section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #6d4c41;
+  margin-bottom: 6px;
+}
+label { display: block; font-size: 0.82rem; margin-bottom: 3px; font-weight: 600; }
+select, input[type="number"], input[type="text"], input[type="file"] {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.86rem;
+  padding: 7px 10px;
+  border: 2px solid #bcaaa4;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  background: #fff;
+  color: var(--text);
+}
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.btn {
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 9px 12px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fffef8 0%, #fff3e0 100%);
+  color: var(--text);
+  cursor: pointer;
+  width: 100%;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  box-shadow: 0 2px 0 #bcaaa4, 0 4px 10px rgba(0,0,0,0.06);
+}
+.btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff8e1 0%, #ffe0b2 100%);
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.primary {
+  background: linear-gradient(180deg, #6d4c41 0%, #4e342e 100%);
+  color: #fff;
+  border-color: #3e2723;
+  box-shadow: 0 2px 0 #3e2723, 0 4px 12px rgba(62,39,35,0.22);
+}
+.btn-group { display: grid; gap: 7px; margin-top: 6px; }
+
+/* بخش اصلی بازی */
+.main {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* نوار لابی آنلاین دونفره */
+.online-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  background: #fffdf9;
+  border: 2px solid #bcaaa4;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 740px;
+}
+.online-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.online-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.online-controls select,
+.online-controls input[type="text"] {
+  width: auto;
+  margin-bottom: 0;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+#netRoom {
+  width: 110px;
+  text-align: center;
+  letter-spacing: 2px;
+  direction: ltr;
+  font-size: 0.95rem;
+}
+.online-btn { width: auto; padding: 6px 12px; font-size: 0.83rem; }
+.net-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #efebe9;
+  color: var(--accent);
+}
+.net-badge.online { background: #e8f5e9; color: #1b5e20; border: 1.5px solid #2e7d32; }
+.net-badge.waiting { background: #fff8e1; color: #e65100; border: 1.5px solid #ffb300; }
+
+.reaction-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #d7ccc8;
+  font-size: 0.8rem;
+}
+.reaction-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.react-chip {
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 16px;
+  border: 1.5px solid #bcaaa4;
+  background: #fff;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.12s;
+}
+.react-chip:hover { background: #fff8e1; transform: scale(1.06); }
+.live-activity-banner { font-weight: 700; color: #1565c0; min-height: 20px; }
+
+.reaction-toast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 250;
+  background: #3e2723;
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: 24px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s, transform 0.22s;
+}
+.reaction-toast.show { opacity: 1; transform: translateX(-50%) translateY(6px); }
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  padding: 10px 16px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 740px;
+}
+
+/* تاس سه‌بعدی CSS */
+.dice-scene { width: 64px; height: 64px; perspective: 240px; perspective-origin: 50% 40%; }
+.dice-cube {
+  width: 64px; height: 64px; position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1);
+  transform: rotateX(-15deg) rotateY(20deg);
+}
+.dice-cube.rolling { transition: transform 0.11s linear; }
+.dice-face {
+  position: absolute; width: 64px; height: 64px;
+  background: linear-gradient(145deg, #ffffff 0%, #f0f0f0 60%, #e0e0e0 100%);
+  border: 2px solid #4e342e; border-radius: 12px;
+  display: grid; place-items: center;
+  box-shadow: inset 0 0 8px rgba(0,0,0,0.06);
+  backface-visibility: hidden;
+}
+.dice-face .pip {
+  width: 11px; height: 11px; background: #2c1810; border-radius: 50%;
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.25), 0 1px 2px rgba(0,0,0,0.3);
+}
+.face-1 { transform: translateZ(32px); grid-template: 1fr / 1fr; }
+.face-6 { transform: rotateX(180deg) translateZ(32px); grid-template: 1fr 1fr 1fr / 1fr 1fr; gap: 6px; padding: 10px; }
+.face-2 { transform: rotateX(-90deg) translateZ(32px); grid-template: 1fr 1fr / 1fr 1fr; }
+.face-2 .pip:nth-child(1) { grid-area: 1 / 1; justify-self: start; align-self: start; margin: 10px; }
+.face-2 .pip:nth-child(2) { grid-area: 2 / 2; justify-self: end; align-self: end; margin: 10px; }
+.face-5 { transform: rotateX(90deg) translateZ(32px); grid-template: 1fr 1fr 1fr / 1fr 1fr 1fr; padding: 8px; }
+.face-5 .pip:nth-child(1) { grid-area: 1 / 1; }
+.face-5 .pip:nth-child(2) { grid-area: 1 / 3; }
+.face-5 .pip:nth-child(3) { grid-area: 2 / 2; }
+.face-5 .pip:nth-child(4) { grid-area: 3 / 1; }
+.face-5 .pip:nth-child(5) { grid-area: 3 / 3; }
+.face-3 { transform: rotateY(90deg) translateZ(32px); grid-template: 1fr 1fr 1fr / 1fr 1fr 1fr; }
+.face-3 .pip:nth-child(1) { grid-area: 1 / 1; margin: 8px; justify-self: start; align-self: start; }
+.face-3 .pip:nth-child(2) { grid-area: 2 / 2; }
+.face-3 .pip:nth-child(3) { grid-area: 3 / 3; margin: 8px; justify-self: end; align-self: end; }
+.face-4 { transform: rotateY(-90deg) translateZ(32px); grid-template: 1fr 1fr / 1fr 1fr; gap: 12px; padding: 12px; }
+
+.players { display: flex; gap: 10px; align-items: center; font-size: 0.88rem; font-weight: 700; }
+.player-tag {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 20px; border: 2px solid transparent; transition: 0.2s;
+}
+.player-tag.active { border-color: var(--border); background: #fff8e1; transform: scale(1.05); }
+.dot { width: 13px; height: 13px; border-radius: 50%; }
+.dot.blue { background: var(--blue); }
+.dot.red  { background: var(--red); }
+.presence-dot { width: 8px; height: 8px; border-radius: 50%; background: #bdbdbd; display: inline-block; }
+.presence-dot.online { background: #2e7d32; box-shadow: 0 0 6px #43a047; }
+
+.status {
+  text-align: center; font-weight: 800; font-size: 0.98rem;
+  margin-bottom: 10px; min-height: 28px; color: var(--accent);
+}
+
+/* تخته بازی و لایه‌ها */
+.board-wrap {
+  position: relative;
+  background: var(--card);
+  border: 4px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.13);
+  width: 100%;
+  max-width: 740px;
+}
+.board {
+  display: grid;
+  position: relative;
+  z-index: 0;
+  background: #4e342e;
+  gap: 0;
+  border: 2px solid #4e342e;
+  box-sizing: border-box;
+}
+.cell {
+  background: #fffdf8;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; font-size: 0.92rem; font-weight: 600; text-align: center;
+  padding: 4px; min-height: 72px; overflow: hidden; transition: background 0.2s;
+  border-right: 1.5px solid #4e342e; border-bottom: 1.5px solid #4e342e;
+}
+.cell .num { position: absolute; top: 2px; left: 5px; font-size: 0.68em; color: #8d6e63; font-weight: 600; }
+.cell.start { background: linear-gradient(145deg, #fffde7, #fff8e1 40%, #ffecb3); }
+.cell.finish { background: linear-gradient(145deg, #e8f5e9, #c8e6c9 50%, #a5d6a7); }
+.cell .label { font-size: 0.88em; font-weight: 800; color: var(--accent); }
+.cell.highlight { background: #fff3e0; box-shadow: inset 0 0 0 3px var(--ladder); }
+
+.svg-layer {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 5; opacity: 0.72;
+}
+
+.token {
+  width: 30px; height: 30px; border-radius: 50%; position: absolute; z-index: 30;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.45), inset 0 -3px 5px rgba(0,0,0,0.25), inset 0 3px 4px rgba(255,255,255,0.35);
+  pointer-events: none;
+  transition: top 0.22s cubic-bezier(0.22, 0.9, 0.3, 1.1), left 0.22s cubic-bezier(0.22, 0.9, 0.3, 1.1), transform 0.22s;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+}
+.token.moving { transform: translateY(-6px) scale(1.08); }
+.token.blue { background: radial-gradient(circle at 35% 30%, #42a5f5, #1565c0 55%, #0d47a1); }
+.token.red  { background: radial-gradient(circle at 35% 30%, #ef5350, #c62828 55%, #b71c1c); }
+
+/* مودال سؤال ریاضی و تماشای زنده */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(5px);
+  z-index: 100; display: flex; justify-content: center; align-items: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.22s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: auto; }
+.modal-box {
+  background: #fff; padding: 22px 20px; border-radius: 16px; text-align: center;
+  max-width: 430px; width: 92%; border: 4px solid var(--border);
+  box-shadow: 0 12px 36px rgba(0,0,0,0.28); transform: scale(0.88);
+  transition: transform 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.modal-overlay.show .modal-box { transform: scale(1); }
+.modal-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.modal-box h3 { color: var(--accent); font-size: 1.18rem; }
+.spectator-badge {
+  display: none; background: #e3f2fd; color: #0d47a1; border: 1.5px solid #1565c0;
+  padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 800; margin-bottom: 8px;
+}
+.modal-box.spectator-mode .spectator-badge { display: inline-block; }
+.tts-btn {
+  font-family: inherit; font-size: 0.8rem; font-weight: 700; padding: 5px 10px;
+  border-radius: 8px; border: 2px solid var(--accent); background: #fff8e1; color: var(--accent); cursor: pointer;
+}
+.modal-math {
+  font-size: 2.1rem; font-weight: 800; margin: 12px 0 8px; color: var(--text);
+  background: #fff8e1; padding: 14px; border-radius: 12px; border: 2px dashed #bcaaa4; direction: ltr;
+}
+.modal-hint { font-size: 0.82rem; color: #6d4c41; margin-bottom: 10px; min-height: 20px; }
+.modal-box input {
+  width: 100%; padding: 11px; font-size: 1.35rem; text-align: center;
+  border: 3px solid var(--border); border-radius: 10px; margin-bottom: 12px;
+  font-family: inherit; font-weight: 700; direction: ltr;
+}
+.modal-btn {
+  width: 100%; padding: 13px; font-size: 1.08rem; font-weight: 700;
+  background: var(--blue); color: #fff; border: none; border-radius: 10px; cursor: pointer; font-family: inherit;
+}
+.modal-btn:hover { background: #0d47a1; }
+.modal-feedback { margin-top: 12px; font-weight: 700; font-size: 0.98rem; min-height: 28px; line-height: 1.45; }
+.modal-feedback.correct { color: var(--snake); }
+.modal-feedback.wrong { color: var(--red); }
+
+@media (max-width: 720px) {
+  .app { grid-template-columns: 1fr !important; }
+  .panel { border-left: none; border-bottom: 3px solid var(--border); max-height: none; padding: 12px; order: 2; }
+  .main { order: 1; padding: 8px; }
+  .cell { min-height: 50px; font-size: 0.76rem; padding: 2px; }
+  .top-bar, .online-bar { gap: 8px; padding: 8px 10px; }
+  .btn, .mode-btn, #btnRoll { min-height: 42px; }
+  .dice-scene, .dice-cube, .dice-face { width: 54px; height: 54px; }
+  .face-1 { transform: translateZ(27px); }
+  .face-6 { transform: rotateX(180deg) translateZ(27px); }
+  .face-2 { transform: rotateX(-90deg) translateZ(27px); }
+  .face-5 { transform: rotateX(90deg) translateZ(27px); }
+  .face-3 { transform: rotateY(90deg) translateZ(27px); }
+  .face-4 { transform: rotateY(-90deg) translateZ(27px); }
+  .token { width: 24px; height: 24px; font-size: 10px; }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+@media print {
+  @page { margin: 8mm; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; width: 100% !important; color: #000 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .mode-bar, .panel, .top-bar, .online-bar, .status, .no-print, .modal-overlay, .token, #diceLive, .dice-scene, .reaction-toast { display: none !important; }
+  .app { display: block !important; width: 100% !important; }
+  .main { padding: 0 !important; margin: 0 !important; display: flex !important; justify-content: center !important; width: 100% !important; }
+  .board-wrap { box-shadow: none !important; border: 2.5px solid #222 !important; border-radius: 0 !important; padding: 0 !important; margin: 0 auto !important; background: #fff !important; }
+  .board { background: #333 !important; gap: 0 !important; width: 100% !important; border: none !important; }
+  .cell { background: #fffdf8 !important; border: 1.4px solid #222 !important; aspect-ratio: 1 / 1 !important; min-height: 0 !important; font-size: 11pt !important; padding: 2mm !important; }
+  .cell .num { font-size: 8pt !important; color: #555 !important; }
+  .cell.start { background: #fff8e1 !important; }
+  .cell.finish { background: #e8f5e9 !important; }
+  .svg-layer { display: block !important; position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; z-index: 5 !important; opacity: 0.40 !important; }
+}
+body.print-a5 .board-wrap { width: 132mm !important; max-width: 132mm !important; }
+body.print-a4-portrait .board-wrap { width: 194mm !important; max-width: 194mm !important; }
+body.print-a4-landscape .board-wrap { width: 277mm !important; max-width: 277mm !important; }
+body.print-a3-portrait .board-wrap { width: 287mm !important; max-width: 287mm !important; }
+body.print-a3-landscape .board-wrap { width: 400mm !important; max-width: 400mm !important; }
+</style>
+</head>
+<body>
+  <div class="reaction-toast" id="reactionToast" role="status" aria-live="polite"></div>
+
+  <!-- نوار ابزار بالا -->
+  <div class="mode-bar no-print" id="topModeBar">
+    <div class="mode-bar-group">
+      <button class="mode-btn active" id="btnTeacher" type="button" aria-pressed="true">پنل معلم</button>
+      <button class="mode-btn" id="btnStudent" type="button" aria-pressed="false">پیش‌نمایش دانش‌آموز</button>
+      <button class="mode-btn share-btn" id="btnDownloadStudentApp" type="button">📥 دانلود فایل ایزوله دانش‌آموز</button>
+      <button class="mode-btn" id="btnExportAnalytics" type="button">📊 خروجی کارنامه (Schema v1.0)</button>
+      <button class="mode-btn" id="btnCopyStudentLink" type="button">🔗 کپی لینک وب</button>
+    </div>
+    <div class="mode-bar-group">
+      <button class="mode-btn" id="btnMute" type="button" aria-pressed="false">🔊 صدا: روشن</button>
+    </div>
+  </div>
+
+  <div class="app">
+    <!-- پنل طراحی و مدیریت معلم -->
+    <aside class="panel no-print" id="teacherPanel">
+      <h2>پنل معلم — مار و پله ریاضی آفتاب</h2>
+
+      <div class="section">
+        <div class="section-title">موضوع و پایهٔ ریاضی</div>
+        <label for="subject">موضوع تمرین</label>
+        <select id="subject" name="subject">
+          <option value="multiply">ضرب (پایه ۳ تا ۶)</option>
+          <option value="add">جمع و تفریق (پایه ۱ تا ۴)</option>
+          <option value="divide">تقسیم (پایه ۳ تا ۶)</option>
+          <option value="fraction">جمع و تفریق کسر (پایه ۴ تا ۶)</option>
+          <option value="mixed">ترکیبی چهار عمل و کسر</option>
+          <option value="csv">فقط سوالات فایل اکسل (CSV)</option>
+        </select>
+        <label for="csvUpload">بارگذاری CSV کتاب درسی (پایه، پرسش، پاسخ)</label>
+        <input type="file" id="csvUpload" accept=".csv,.txt">
+      </div>
+
+      <div class="section">
+        <div class="section-title">اندازه و مسیر تخته</div>
+        <div class="row">
+          <div>
+            <label for="rows">تعداد سطر</label>
+            <input type="number" id="rows" min="3" max="8" value="5" inputmode="numeric">
+          </div>
+          <div>
+            <label for="cols">تعداد ستون</label>
+            <input type="number" id="cols" min="3" max="8" value="5" inputmode="numeric">
+          </div>
+        </div>
+        <label for="direction">جهت شروع مسیر</label>
+        <select id="direction">
+          <option value="ltr">از چپ به راست</option>
+          <option value="rtl">از راست به چپ</option>
+        </select>
+      </div>
+
+      <div class="section">
+        <div class="section-title">تعداد مار و نردبان</div>
+        <div class="row">
+          <div>
+            <label for="ladderCount">نردبان</label>
+            <input type="number" id="ladderCount" min="0" max="8" value="3" inputmode="numeric">
+          </div>
+          <div>
+            <label for="snakeCount">مار</label>
+            <input type="number" id="snakeCount" min="0" max="8" value="3" inputmode="numeric">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">حالت آموزشی</div>
+        <select id="practiceMode">
+          <option value="before">سؤال قبل از حرکت + بازخورد تشخیصی</option>
+          <option value="none">بدون سؤال (فقط شانس)</option>
+        </select>
+      </div>
+
+      <div class="section">
+        <div class="btn-group">
+          <button class="btn primary" id="btnGenerate" type="button">تولید تخته جدید</button>
+          <button class="btn" id="btnRandom" type="button">چینش تصادفی مار و نردبان</button>
+          <button class="btn" id="btnQuick" type="button">بازی سریع (۴×۴ ضرب)</button>
+        </div>
+      </div>
+
+      <div class="section" id="printSection">
+        <div class="section-title">چاپ کاربرگ فیزیکی (مخصوص معلم)</div>
+        <div class="btn-group">
+          <button class="btn" id="btnPrintA5" type="button">چاپ A5</button>
+          <button class="btn" id="btnPrintA4" type="button">چاپ A4</button>
+          <button class="btn" id="btnPrintA3" type="button">چاپ A3</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- بخش اصلی بازی -->
+    <main class="main">
+      <!-- نوار بازی دونفره آنلاین ۴مسیره -->
+      <div class="online-bar no-print" role="region" aria-label="اتاق بازی دونفره آنلاین">
+        <div class="online-row">
+          <div class="online-controls">
+            <select id="netRole" aria-label="انتخاب حالت بازی">
+              <option value="local">📱 بازی روی همین دستگاه (محلی)</option>
+              <option value="host">🟦 میزبان آنلاین (آبی — ساخت اتاق)</option>
+              <option value="guest">🟥 مهمان آنلاین (قرمز — ورود به اتاق)</option>
+            </select>
+            <input type="text" id="netRoom" maxlength="6" inputmode="numeric" placeholder="کد (مثلاً ۴۸۲۹)">
+            <button class="btn primary online-btn" id="btnNetConnect" type="button">اتصال / ساخت اتاق</button>
+            <button class="btn online-btn" id="btnCopyRoom" type="button">📋 کپی کد</button>
+            <button class="btn online-btn" id="btnNetDisconnect" type="button">قطع اتصال</button>
+          </div>
+          <div class="net-badge" id="netStatus" role="status" aria-live="polite">⚪ آفلاین (تک‌دیوایس)</div>
+        </div>
+        <div class="reaction-bar">
+          <div class="live-activity-banner" id="liveActivityText">💡 برای بازی در ۲ دستگاه یا ۲ تب، یک نفر «میزبان» و دیگری «مهمان» شود و کد ۴رقمی یکسان بزند.</div>
+          <div class="reaction-btns">
+            <button type="button" class="react-chip" data-react="👏 آفرین!">👏 آفرین!</button>
+            <button type="button" class="react-chip" data-react="🤔 خوب فکر کن!">🤔 فکر کن!</button>
+            <button type="button" class="react-chip" data-react="🎉 عالی بود!">🎉 عالی!</button>
+            <button type="button" class="react-chip" data-react="🐍 مواظب مار باش!">🐍 وای مار!</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- تاس و وضعیت نوبت -->
+      <div class="top-bar no-print">
+        <div class="dice-scene no-print" id="diceScene">
+          <div class="dice-cube" id="diceCube">
+            <div class="dice-face face-1" data-value="1"><span class="pip"></span></div>
+            <div class="dice-face face-2" data-value="2"><span class="pip"></span><span class="pip"></span></div>
+            <div class="dice-face face-3" data-value="3"><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+            <div class="dice-face face-4" data-value="4"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+            <div class="dice-face face-5" data-value="5"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+            <div class="dice-face face-6" data-value="6"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+          </div>
+        </div>
+        <button class="btn primary" id="btnRoll" type="button" style="width:auto;padding:11px 22px;font-size:1.02rem;">پرتاب تاس</button>
+        <div class="players">
+          <div class="player-tag active" id="tagBlue">
+            <span class="presence-dot" id="presBlue"></span>
+            <span class="dot blue"></span><span id="labelBlue">بازیکن آبی (۱)</span>
+          </div>
+          <div class="player-tag" id="tagRed">
+            <span class="presence-dot" id="presRed"></span>
+            <span class="dot red"></span><span id="labelRed">بازیکن قرمز (۲)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite" aria-atomic="true">نوبت بازیکن آبی</div>
+      <div id="diceLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- تخته بازی -->
+      <div class="board-wrap" id="boardWrap" role="group" aria-label="تخته مار و پله">
+        <div class="board" id="board" role="grid" aria-label="خانه‌های بازی"></div>
+        <svg class="svg-layer" id="svgLayer" aria-hidden="true" focusable="false"></svg>
+        <div class="token blue" id="tokenBlue" aria-label="مهره آبی" role="img">۱</div>
+        <div class="token red" id="tokenRed" aria-label="مهره قرمز" role="img">۲</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- مودال سؤال ریاضی -->
+  <div class="modal-overlay" id="mathModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-box" id="modalBox">
+      <div class="spectator-badge" id="spectatorBadge">👀 تماشای زندهٔ حریف (در حال حل سؤال...)</div>
+      <div class="modal-header-row">
+        <h3 id="modalTitle">سؤال ریاضی</h3>
+        <button type="button" class="tts-btn" id="btnSpeakQuestion">🔊 خواندن سؤال</button>
+      </div>
+      <p id="modalPromptText">برای رفتن به خانهٔ <strong id="modalCell" style="color:var(--blue);font-size:1.22rem;"></strong> پاسخ عبارت زیر را بنویس:</p>
+      <div class="modal-math" id="modalExpr"></div>
+      <div class="modal-hint" id="modalHint"></div>
+      <input type="text" id="modalInput" placeholder="پاسخ را بنویس..." autocomplete="off" inputmode="text">
+      <button class="modal-btn" id="modalSubmit" type="button">تأیید پاسخ</button>
+      <div class="modal-feedback" id="modalFeedback" role="alert"></div>
+    </div>
+  </div>
+
+<script id="studentPresetScript">window.__AFTAB_STUDENT_PRESET__ = null;</script>
+
+<script>
+/* ============================================================================
+   بخش دوم: هسته مرجع استاندارد آفتاب (AftabMathKit v1.0 - یکپارچه)
+   ============================================================================ */
+window.AftabMath = (function () {
+  'use strict';
+
+  const FA = '۰۱۲۳۴۵۶۷۸۹';
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+
+  const toFa = n => String(n ?? '').replace(/\d/g, d => FA[+d]).replace(/\./g, '٫');
+  const toEn = s => String(s ?? '')
+    .replace(/[۰-۹]/g, d => String(FA.indexOf(d)))
+    .replace(/[٠-٩]/g, d => String(AR.indexOf(d)))
+    .replace(/٫/g, '.')
+    .replace(/٬/g, '')
+    .replace(/[−–—]/g, '-')
+    .replace(/[×✕]/g, '*')
+    .replace(/[∕⁄]/g, '/');
+
+  function toNumber(s) {
+    const clean = toEn(s).replace(/[,\s]/g, '');
+    if (!clean) return null;
+    const v = Number(clean);
+    return Number.isNaN(v) ? null : v;
+  }
+
+  const ONES     = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+  const TENS     = ['', 'ده', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+  const TEENS    = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+  const HUNDREDS = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+  const ORDINAL  = { 2: 'دوم', 3: 'سوم', 4: 'چهارم', 5: 'پنجم', 6: 'ششم', 7: 'هفتم', 8: 'هشتم', 9: 'نهم', 10: 'دهم', 12: 'دوازدهم', 100: 'صدم' };
+
+  function under1000(n) {
+    if (n === 0) return '';
+    if (n < 10) return ONES[n];
+    if (n < 20) return TEENS[n - 10];
+    if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? ' و ' + ONES[n % 10] : '');
+    const h = Math.floor(n / 100), r = n % 100;
+    return HUNDREDS[h] + (r ? ' و ' + under1000(r) : '');
+  }
+
+  function numToWord(input) {
+    const n = parseInt(toEn(String(input)).trim(), 10);
+    if (Number.isNaN(n)) return String(input);
+    if (n < 0) return 'منفی ' + numToWord(-n);
+    if (n === 0) return 'صفر';
+    if (n < 1000) return under1000(n);
+    if (n < 1000000) {
+      const q = Math.floor(n / 1000), r = n % 1000;
+      return (q === 1 ? 'یک‌هزار' : numToWord(q) + ' هزار') + (r ? ' و ' + numToWord(r) : '');
+    }
+    return toFa(n);
+  }
+
+  function fractionToWord(n, d) {
+    const ord = ORDINAL[d] || (numToWord(d) + 'م');
+    return `${numToWord(n)} ${ord}`;
+  }
+
+  function toSpeakableText(txt) {
+    let s = String(txt ?? '');
+    s = s.replace(/([۰-۹0-9]+)\s*[\/⁄]\s*([۰-۹0-9]+)/g, (_, n, d) => {
+      const fn = toNumber(n), fd = toNumber(d);
+      if (fn !== null && fd) return fractionToWord(fn, fd);
+      return `${n} تقسیم بر ${d}`;
+    });
+    s = toEn(s)
+      .replace(/\+/g, ' به علاوه ')
+      .replace(/-/g, ' منهای ')
+      .replace(/\*/g, ' ضربدر ')
+      .replace(/÷/g, ' تقسیم بر ')
+      .replace(/[%٪]/g, ' درصد ')
+      .replace(/=/g, ' مساوی با ');
+    return s.replace(/\d+(?:\.\d+)?/g, m => numToWord(m));
+  }
+
+  /* موتور حساب گویا (Rational Arithmetic) برای ارزیابی دقیق کسرها بدون خطای اعشار */
+  function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b) { const t = a % b; a = b; b = t; }
+    return a || 1;
+  }
+
+  function ratNorm(n, d) {
+    if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) return null;
+    if (d < 0) { n = -n; d = -d; }
+    const g = gcd(n, d);
+    return { n: n / g, d: d / g };
+  }
+
+  function decToRat(str) {
+    if (!/^-?\d+(?:\.\d+)?$/.test(str)) return null;
+    const neg = str.charAt(0) === '-';
+    const body = neg ? str.slice(1) : str;
+    const i = body.indexOf('.');
+    let n, d = 1;
+    if (i < 0) n = parseInt(body, 10);
+    else {
+      const ip = body.slice(0, i) || '0', fp = body.slice(i + 1);
+      d = Math.pow(10, fp.length);
+      n = parseInt(ip, 10) * d + parseInt(fp || '0', 10);
+    }
+    return Number.isFinite(n) ? ratNorm(neg ? -n : n, d) : null;
+  }
+
+  function fracToRat(str) {
+    const i = str.indexOf('/');
+    if (i < 0) return null;
+    const a = decToRat(str.slice(0, i)), b = decToRat(str.slice(i + 1));
+    if (!a || !b || b.n === 0) return null;
+    return ratNorm(a.n * b.d, a.d * b.n);
+  }
+
+  function evaluate(expr) {
+    const s = toEn(String(expr ?? '')).replace(/\s+/g, '');
+    if (!s) return null;
+    const TOK = /(\d+(?:\.\d+)?\/\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)|([+\-*÷])/g;
+    const toks = [];
+    let m, consumed = '';
+    while ((m = TOK.exec(s)) !== null) {
+      consumed += m[0];
+      if (m[1]) toks.push({ t: 'num', v: fracToRat(m[1]) });
+      else if (m[2]) toks.push({ t: 'num', v: decToRat(m[2]) });
+      else toks.push({ t: 'op', v: m[3] });
+    }
+    if (consumed !== s || !toks.length) return null;
+
+    const vals = [], ops = [];
+    let expectNum = true;
+    for (let i = 0; i < toks.length; i++) {
+      const k = toks[i];
+      if (k.t === 'num') {
+        if (!k.v || !expectNum) return null;
+        vals.push(k.v); expectNum = false;
+      } else if (k.v === '-' && expectNum) {
+        const nx = toks[i + 1];
+        if (!nx || nx.t !== 'num' || !nx.v) return null;
+        vals.push(ratNorm(-nx.v.n, nx.v.d)); i++; expectNum = false;
+      } else {
+        if (expectNum) return null;
+        ops.push(k.v); expectNum = true;
+      }
+    }
+    if (expectNum) return null;
+
+    for (const level of [['*', '÷'], ['+', '-']]) {
+      for (let i = 0; i < ops.length;) {
+        if (!level.includes(ops[i])) { i++; continue; }
+        const a = vals[i], b = vals[i + 1];
+        const r = ops[i] === '*' ? ratNorm(a.n * b.n, a.d * b.d)
+                : ops[i] === '÷' ? (b.n === 0 ? null : ratNorm(a.n * b.d, a.d * b.n))
+                : ops[i] === '+' ? ratNorm(a.n * b.d + b.n * a.d, a.d * b.d)
+                : ratNorm(a.n * b.d - b.n * a.d, a.d * b.d);
+        if (!r) return null;
+        vals.splice(i, 2, r); ops.splice(i, 1);
+      }
+    }
+    return (vals.length === 1 && vals[0]) ? (vals[0].n / vals[0].d) : null;
+  }
+
+  function normalizeValue(val) {
+    const clean = toEn(val).replace(/\s+/g, '');
+    const pctMatch = clean.match(/^(-?\d+(?:\.\d+)?)[%٪]$/);
+    if (pctMatch) return 'VAL:' + Number((Number(pctMatch[1]) / 100).toFixed(6));
+    const ev = evaluate(clean);
+    if (ev !== null) return 'VAL:' + Number(ev.toFixed(6));
+    return 'TXT:' + clean;
+  }
+
+  function verticalizeHTML(text) {
+    return String(text ?? '').replace(
+      /([۰-۹0-9]+)\s*[\/⁄]\s*([۰-۹0-9]+)/g,
+      (_, n, d) => `<span class="frac" dir="ltr"><span class="frac-num">${n}</span><span class="frac-line"></span><span class="frac-den">${d}</span></span>`
+    );
+  }
+
+  function parseCurriculumCSV(csvText) {
+    const lines = String(csvText ?? '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const out = [];
+    for (const line of lines) {
+      const cols = line.split(/[,;\t]/).map(c => c.replace(/^"|"$/g, '').trim());
+      const grade = toNumber(cols[0]);
+      if (cols.length >= 3 && grade !== null && grade >= 1 && grade <= 6) {
+        out.push({ g: Math.trunc(grade), q: cols[1], a: cols[2], hint: cols[3] || '' });
+      }
+    }
+    return out;
+  }
+
+  const CPA_REMEDIES = {
+    'add_instead_of_mult': 'چیدن آرایهٔ نقاط و بسته‌بندی مساوی چینه',
+    'E_FRAC_ADD_ACROSS':   'تا زدن نوارهای کاغذی و طلق‌های کسر متقاطع',
+    'M-SUB-DIR':           'محور افقی اعداد و حرکت فیزیکی رو به عقب',
+    'M-FRAC-NO-DEN':       'نمایش دایره‌های کسری برای یادآوری مخرج'
+  };
+
+  function buildAnalyticsSchemaV1({ mode, subject, session, misconceptions, errorsByCell }) {
+    const uniqueMouths = [...new Set(misconceptions || [])];
+    return {
+      schema_version: '1.0',
+      student_id: 'hash_anon_' + Math.random().toString(36).slice(2, 8),
+      module_name: 'mar_pelle_pro',
+      mode: mode || 'offline_solo',
+      subject: subject || 'multiply',
+      session: {
+        questions_answered: session.correctCount || 0,
+        wrong_attempts: session.wrongCount || 0,
+        ui_misclicks: session.uiMisclicks || 0,
+        time_total_sec: Math.round((Date.now() - session.startedAt) / 1000)
+      },
+      cognitive_diagnosis: {
+        detected_misconceptions: uniqueMouths,
+        errors_by_cell: errorsByCell || {},
+        recommended_cpa_remedy: uniqueMouths.map(m => CPA_REMEDIES[m] || 'دست‌ورزی با اشیای ملموس')
+      }
+    };
+  }
+
+  return {
+    toFa, toEn, toNumber, numToWord, toSpeakableText,
+    evaluate, normalizeValue, verticalizeHTML,
+    parseCurriculumCSV, buildAnalyticsSchemaV1
+  };
+})();
+
+/* ============================================================================
+   بخش سوم: منطق بازی مار و پله، گرافیک برداری، شبکه ۴مسیره و ایزولاسیون دانش‌آموز
+   ============================================================================ */
+(() => {
+  'use strict';
+  const AM = window.AftabMath;
+  const $ = id => document.getElementById(id);
+
+  function persianizeInput(el) {
+    const start = el.selectionStart, end = el.selectionEnd, old = el.value;
+    const neu = old.replace(/\d/g, d => AM.toFa(d));
+    if (neu !== old) {
+      el.value = neu;
+      try { el.setSelectionRange(start, end); } catch(e) {}
+    }
+  }
+
+  const boardEl          = $('board');
+  const wrapEl           = $('boardWrap');
+  const svgEl            = $('svgLayer');
+  const statusEl         = $('status');
+  const diceLiveEl       = $('diceLive');
+  const btnRoll          = $('btnRoll');
+  const tokenBlue        = $('tokenBlue');
+  const tokenRed         = $('tokenRed');
+  const diceCube         = $('diceCube');
+  const tagBlue          = $('tagBlue');
+  const tagRed           = $('tagRed');
+  const labelBlue        = $('labelBlue');
+  const labelRed         = $('labelRed');
+  const presBlue         = $('presBlue');
+  const presRed          = $('presRed');
+  const mathModal        = $('mathModal');
+  const modalBoxEl       = $('modalBox');
+  const modalCellEl      = $('modalCell');
+  const modalExprEl      = $('modalExpr');
+  const modalHintEl      = $('modalHint');
+  const modalInputEl     = $('modalInput');
+  const modalSubmitEl    = $('modalSubmit');
+  const modalFeedbackEl  = $('modalFeedback');
+  const btnSpeakQuestion = $('btnSpeakQuestion');
+  const netRoleEl        = $('netRole');
+  const netRoomEl        = $('netRoom');
+  const netStatusEl      = $('netStatus');
+  const liveActivityEl   = $('liveActivityText');
+  const reactionToastEl  = $('reactionToast');
+  const btnTeacher       = $('btnTeacher');
+  const btnStudent       = $('btnStudent');
+  const btnDownloadStu   = $('btnDownloadStudentApp');
+  const btnExportAnalyt  = $('btnExportAnalytics');
+  const btnCopyStudent   = $('btnCopyStudentLink');
+  const btnMute          = $('btnMute');
+  const rowsEl           = $('rows');
+  const colsEl           = $('cols');
+  const directionEl      = $('direction');
+  const subjectEl        = $('subject');
+  const ladderCountEl    = $('ladderCount');
+  const snakeCountEl     = $('snakeCount');
+  const practiceModeEl   = $('practiceMode');
+
+  /* ── موتور صوتی Web Audio ───────────────────────────────────────────────── */
+  let audioCtx = null;
+  let soundMuted = false;
+
+  function ensureAudio() {
+    if (soundMuted) return null;
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = 'sine', gain = 0.12, slideTo = null) {
+    if (soundMuted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    if (slideTo) osc.frequency.linearRampToValueAtTime(slideTo, ctx.currentTime + duration);
+    g.gain.value = gain;
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + duration);
+  }
+
+  const sfxDice    = () => [400, 520, 380, 600, 450].forEach((f, i) => setTimeout(() => playTone(f, 0.07, 'square', 0.06), i * 45));
+  const sfxCorrect = () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'sine', 0.14), i * 100));
+  const sfxWrong   = () => playTone(300, 0.25, 'sawtooth', 0.1, 120);
+  const sfxMove    = () => playTone(660, 0.05, 'triangle', 0.07);
+  const sfxSnake   = () => { playTone(400, 0.15, 'sawtooth', 0.1, 180); setTimeout(() => playTone(220, 0.2, 'sawtooth', 0.08), 120); };
+  const sfxLadder  = () => [400, 550, 700].forEach((f, i) => setTimeout(() => playTone(f, 0.12, 'sine', 0.1), i * 80));
+  const sfxWin     = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.25, 'sine', 0.15), i * 150));
+  const sfxClick   = () => playTone(800, 0.04, 'square', 0.05);
+
+  function speakText(text) {
+    if (soundMuted || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(AM.toSpeakableText(text));
+      u.lang = 'fa-IR';
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  let toastTimer = null;
+  function showReactionToast(msg) {
+    reactionToastEl.textContent = msg;
+    reactionToastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => reactionToastEl.classList.remove('show'), 2200);
+  }
+
+  function celebrate() {
+    sfxWin();
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:fixed;inset:0;z-index:999;pointer-events:none;';
+    canvas.width = innerWidth; canvas.height = innerHeight;
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const pieces = Array.from({ length: 80 }, () => ({
+      x: Math.random() * canvas.width, y: -20 - Math.random() * 100,
+      w: 6 + Math.random() * 8, h: 8 + Math.random() * 10,
+      color: ['#e53935','#1e88e5','#43a047','#fdd835','#8e24aa','#fb8c00'][Math.floor(Math.random()*6)],
+      vy: 2 + Math.random() * 4, vx: -2 + Math.random() * 4,
+      rot: Math.random() * Math.PI, vr: -0.2 + Math.random() * 0.4
+    }));
+    let frames = 0;
+    (function anim() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.vy += 0.05;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      if (++frames < 120) requestAnimationFrame(anim); else canvas.remove();
+    })();
+  }
+
+  /* ── وضعیت اصلی بازی و پایش آموزشی ─────────────────────────────────────── */
+  const state = {
+    rows: 5, cols: 5, direction: 'ltr', subject: 'multiply', practice: 'before',
+    ladders: {}, snakes: {}, total: 25,
+    pos: { blue: 0, red: 0 }, turn: 'blue', moving: false,
+    cells: {}, uploadedCsv: [],
+    analytics: { startedAt: Date.now(), correctCount: 0, wrongCount: 0, uiMisclicks: 0, misconceptions: [], errorsByCell: {} }
+  };
+
+  let diceTimer = null, moveStepTimer = null;
+  function clearActiveTimers() {
+    if (diceTimer) { clearInterval(diceTimer); diceTimer = null; }
+    if (moveStepTimer) { clearTimeout(moveStepTimer); moveStepTimer = null; }
+  }
+
+  /* ── شبکه بلادرنگ ۴مسیره آفتاب (BC + Storage + MQTT + ntfy.sh) ─────────── */
+  const MY_SENDER_ID = 'p_' + Math.random().toString(36).slice(2, 10);
+  const seenMsgIds = new Set();
+  const net = {
+    role: 'local', roomCode: '', myColor: null,
+    connected: false, peerOnline: false, lastPeerSeen: 0,
+    bc: null, ntfyWs: null, mqttSockets: [], heartbeatTimer: null
+  };
+
+  function netSetStatus(msg, badgeType = '') {
+    netStatusEl.textContent = msg;
+    netStatusEl.className = 'net-badge' + (badgeType ? ' ' + badgeType : '');
+  }
+  function setLiveActivity(msg) { if (liveActivityEl) liveActivityEl.textContent = msg; }
+
+  function updatePresenceUI() {
+    if (net.role === 'local') {
+      presBlue.classList.add('online'); presRed.classList.add('online');
+      labelBlue.textContent = 'بازیکن آبی (۱)'; labelRed.textContent = 'بازیکن قرمز (۲)';
+    } else if (net.myColor === 'blue') {
+      presBlue.classList.add('online'); presRed.classList.toggle('online', net.peerOnline);
+      labelBlue.textContent = 'آبی (شما — میزبان)';
+      labelRed.textContent = net.peerOnline ? 'قرمز (همبازی — آنلاین)' : 'قرمز (منتظر ورود مهمان...)';
+    } else if (net.myColor === 'red') {
+      presRed.classList.add('online'); presBlue.classList.toggle('online', net.peerOnline);
+      labelBlue.textContent = net.peerOnline ? 'آبی (میزبان — آنلاین)' : 'آبی (در انتظار میزبان...)';
+      labelRed.textContent = 'قرمز (شما — مهمان)';
+    }
+    btnRoll.disabled = state.moving || (net.role !== 'local' && (!net.peerOnline || (net.myColor && state.turn !== net.myColor)));
+  }
+
+  function encodeMqttLength(len) {
+    const out = [];
+    do { let d = len % 128; len = Math.floor(len / 128); if (len > 0) d |= 128; out.push(d); } while (len > 0);
+    return out;
+  }
+  function encodeMqttStr(str) {
+    const bytes = new TextEncoder().encode(str);
+    return [(bytes.length >> 8) & 0xff, bytes.length & 0xff, ...bytes];
+  }
+  function buildMqttConnectPacket(cid) {
+    const vh = [0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3c], pl = encodeMqttStr(cid);
+    return new Uint8Array([0x10, ...encodeMqttLength(vh.length + pl.length), ...vh, ...pl]);
+  }
+  function buildMqttSubscribePacket(topic) {
+    const vh = [0x00, 0x01], pl = [...encodeMqttStr(topic), 0x00];
+    return new Uint8Array([0x82, ...encodeMqttLength(vh.length + pl.length), ...vh, ...pl]);
+  }
+  function buildMqttPublishPacket(topic, payloadStr) {
+    const tBytes = encodeMqttStr(topic), pBytes = new TextEncoder().encode(payloadStr);
+    return new Uint8Array([0x30, ...encodeMqttLength(tBytes.length + pBytes.length), ...tBytes, ...pBytes]);
+  }
+
+  function connectMqttBroker(url, topic) {
+    try {
+      const ws = new WebSocket(url, 'mqtt');
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = () => ws.send(buildMqttConnectPacket('aftab_' + Math.random().toString(36).slice(2, 9)));
+      ws.onmessage = (ev) => {
+        const buf = new Uint8Array(ev.data);
+        if (!buf.length) return;
+        const type = buf[0] >> 4;
+        if (type === 2) {
+          ws._mqttReady = true;
+          ws.send(buildMqttSubscribePacket(topic));
+          setTimeout(() => netSend({ type: 'hello', role: net.role }), 60);
+        } else if (type === 3) {
+          let pos = 1, mult = 1, remLen = 0;
+          while (pos < buf.length) { const b = buf[pos++]; remLen += (b & 127) * mult; mult *= 128; if ((b & 128) === 0) break; }
+          if (pos + 2 > buf.length) return;
+          const tLen = (buf[pos] << 8) | buf[pos + 1];
+          pos += 2 + tLen;
+          try { handleIncomingEnvelope(JSON.parse(new TextDecoder().decode(buf.slice(pos, pos + remLen - 2 - tLen)))); } catch (e) {}
+        }
+      };
+      net.mqttSockets.push(ws);
+    } catch (e) {}
+  }
+
+  function netSend(payload) {
+    if (net.role === 'local' || !net.roomCode) return;
+    const envelope = { ...payload, msgId: MY_SENDER_ID + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), senderId: MY_SENDER_ID, room: net.roomCode };
+    seenMsgIds.add(envelope.msgId);
+    const jsonStr = JSON.stringify(envelope);
+
+    if (net.bc) { try { net.bc.postMessage(envelope); } catch (e) {} }
+    try { localStorage.setItem('aftab_mpp_evt_' + net.roomCode, jsonStr); } catch (e) {}
+    const topic = 'aftab/marpelle/v3/' + net.roomCode;
+    net.mqttSockets.forEach(ws => { if (ws && ws.readyState === 1 && ws._mqttReady) { try { ws.send(buildMqttPublishPacket(topic, jsonStr)); } catch (e) {} } });
+    try { fetch('https://ntfy.sh/aftab_mpp_v3_' + net.roomCode, { method: 'POST', body: jsonStr }).catch(() => {}); } catch (e) {}
+  }
+
+  function handleIncomingEnvelope(data) {
+    if (!data || !data.type || !data.msgId || data.senderId === MY_SENDER_ID) return;
+    if (data.room && data.room !== net.roomCode) return;
+    if (seenMsgIds.has(data.msgId)) return;
+    seenMsgIds.add(data.msgId);
+
+    net.lastPeerSeen = Date.now();
+    if (!net.peerOnline) {
+      net.peerOnline = true;
+      netSetStatus(`🟢 متصل به همبازی (اتاق ${AM.toFa(net.roomCode)})`, 'online');
+      updatePresenceUI();
+      if (net.role === 'host') netSend(netSnapshotBoard());
+    }
+    netOnData(data);
+  }
+
+  function netSnapshotBoard() {
+    return {
+      type: 'board', rows: state.rows, cols: state.cols, direction: state.direction,
+      subject: state.subject, practice: state.practice, ladders: state.ladders,
+      snakes: state.snakes, cells: state.cells, pos: state.pos, turn: state.turn
+    };
+  }
+
+  function netApplyBoard(payload) {
+    clearActiveTimers(); closeModal();
+    Object.assign(state, {
+      rows: payload.rows, cols: payload.cols, direction: payload.direction,
+      subject: payload.subject, practice: payload.practice, ladders: payload.ladders || {},
+      snakes: payload.snakes || {}, cells: payload.cells || {},
+      pos: payload.pos || { blue: 0, red: 0 }, turn: payload.turn || 'blue',
+      total: payload.rows * payload.cols, moving: false
+    });
+    if (rowsEl) {
+      rowsEl.value = state.rows; colsEl.value = state.cols; directionEl.value = state.direction;
+      subjectEl.value = state.subject; practiceModeEl.value = state.practice;
+    }
+    renderBoardFromState();
+    updateTags(); updatePresenceUI();
+    requestAnimationFrame(() => {
+      drawAll(); placeToken('blue'); placeToken('red');
+      const turnName = state.turn === 'blue' ? 'آبی' : 'قرمز';
+      const isMine = net.myColor === state.turn;
+      setStatus(`تخته همگام شد — نوبت ${turnName} ${isMine ? '(نوبت شماست! تاس بریزید)' : '(نوبت همبازی...)'}`);
+    });
+  }
+
+  function netOnData(data) {
+    if (data.type === 'hello') {
+      netSend({ type: 'pong', role: net.role });
+      if (net.role === 'host') netSend(netSnapshotBoard());
+    } else if (data.type === 'pong' && net.role === 'host') {
+      netSend(netSnapshotBoard());
+    } else if (data.type === 'board' && net.role === 'guest') {
+      netApplyBoard(data);
+      netSend({ type: 'board_ack' });
+    } else if (data.type === 'roll_start' && data.player !== net.myColor) {
+      state.turn = data.player; state.moving = true;
+      updateTags(); updatePresenceUI();
+      rollDiceVisualToValue(data.value, () => {
+        boardEl.querySelectorAll('.cell.highlight').forEach(c => c.classList.remove('highlight'));
+        if (data.target && data.target <= state.total) {
+          const cell = boardEl.querySelector(`[data-logical="${data.target}"]`);
+          if (cell) cell.classList.add('highlight');
+          if (data.hasQuestion && state.cells[data.target]) openSpectatorModal(data.target, state.cells[data.target]);
+        }
+      });
+    } else if (data.type === 'typing' && data.player !== net.myColor && mathModal.classList.contains('show')) {
+      modalInputEl.value = data.text || '';
+    } else if (data.type === 'move_confirmed' && data.player !== net.myColor) {
+      boardEl.querySelectorAll('.cell.highlight').forEach(c => c.classList.remove('highlight'));
+      if (data.hadQuestion) {
+        sfxCorrect();
+        modalFeedbackEl.textContent = `🌟 همبازی پاسخ درست (${data.givenText || ''}) را نوشت!`;
+        modalFeedbackEl.className = 'modal-feedback correct';
+        setTimeout(() => { closeModal(); runMove(data.player, data.from, data.target, data.roll); }, 800);
+      } else { closeModal(); runMove(data.player, data.from, data.target, data.roll); }
+    } else if (data.type === 'overshoot' && data.player !== net.myColor) {
+      closeModal(); setStatus(`تاس ${AM.toFa(data.roll)} — از خانهٔ پایانی رد شد!`); endTurn();
+    } else if (data.type === 'penalty' && data.player !== net.myColor) {
+      sfxWrong();
+      modalFeedbackEl.textContent = data.diagText || '❌ پاسخ همبازی اشتباه بود!';
+      modalFeedbackEl.className = 'modal-feedback wrong';
+      setTimeout(() => {
+        closeModal(); state.pos[data.player] = data.pos; placeToken(data.player);
+        setStatus(data.message); state.turn = data.nextTurn; state.moving = false;
+        updateTags(); updatePresenceUI();
+      }, 1500);
+    } else if (data.type === 'reaction') {
+      showReactionToast(`${data.fromName}: ${data.emoji}`);
+      playTone(720, 0.08, 'sine', 0.08);
+    }
+  }
+
+  function netCleanupChannels() {
+    if (net.heartbeatTimer) { clearInterval(net.heartbeatTimer); net.heartbeatTimer = null; }
+    if (net.bc) { try { net.bc.close(); } catch (e) {} net.bc = null; }
+    if (net.ntfyWs) { try { net.ntfyWs.close(); } catch (e) {} net.ntfyWs = null; }
+    net.mqttSockets.forEach(ws => { try { ws.close(); } catch (e) {} });
+    net.mqttSockets = []; net.peerOnline = false;
+  }
+
+  function netDisconnect(resetUI = true) {
+    netCleanupChannels();
+    if (resetUI) {
+      net.role = 'local'; net.myColor = null; net.roomCode = '';
+      netRoleEl.value = 'local'; document.body.classList.remove('online-active');
+      netSetStatus('⚪ آفلاین (تک‌دیوایس)'); state.moving = false; updatePresenceUI();
+    }
+  }
+
+  const sanitizeRoomCode = raw => AM.toEn(raw || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase().slice(0, 6);
+
+  function netConnect() {
+    const selectedRole = netRoleEl.value;
+    if (selectedRole === 'local') { netDisconnect(true); return; }
+    let code = sanitizeRoomCode(netRoomEl.value);
+    if (selectedRole === 'host' && !code) code = String(1000 + Math.floor(Math.random() * 9000));
+    if (!code) { netSetStatus('🟡 کد ۴رقمی اتاق را وارد کنید', 'waiting'); netRoomEl.focus(); return; }
+    netRoomEl.value = AM.toFa(code);
+
+    netCleanupChannels();
+    net.role = selectedRole; net.roomCode = code;
+    net.myColor = selectedRole === 'host' ? 'blue' : 'red';
+    document.body.classList.add('online-active');
+    updatePresenceUI();
+    netSetStatus(`🟡 اتاق ${AM.toFa(code)} فعال شد — منتظر همبازی...`, 'waiting');
+
+    if ('BroadcastChannel' in window) {
+      net.bc = new BroadcastChannel('aftab_mpp_ch_' + code);
+      net.bc.onmessage = ev => handleIncomingEnvelope(ev.data);
+    }
+    const topic = 'aftab/marpelle/v3/' + code;
+    connectMqttBroker('wss://broker.emqx.io:8084/mqtt', topic);
+    connectMqttBroker('wss://broker.hivemq.com:8884/mqtt', topic);
+
+    try {
+      const nws = new WebSocket('wss://ntfy.sh/aftab_mpp_v3_' + code + '/ws');
+      nws.onmessage = ev => { try { const w = JSON.parse(ev.data); if (w.message) handleIncomingEnvelope(JSON.parse(w.message)); } catch (e) {} };
+      net.ntfyWs = nws;
+    } catch (e) {}
+
+    setTimeout(() => netSend({ type: 'hello', role: net.role }), 150);
+    net.heartbeatTimer = setInterval(() => {
+      netSend({ type: net.peerOnline ? 'ping' : 'hello', role: net.role });
+      if (net.peerOnline && Date.now() - net.lastPeerSeen > 12000) {
+        net.peerOnline = false;
+        netSetStatus(`🟡 ارتباط با همبازی موقتاً قطع شد (اتاق ${AM.toFa(code)})`, 'waiting');
+        updatePresenceUI();
+      }
+    }, 2500);
+  }
+
+  window.addEventListener('storage', ev => {
+    if (net.roomCode && ev.key === 'aftab_mpp_evt_' + net.roomCode && ev.newValue) {
+      try { handleIncomingEnvelope(JSON.parse(ev.newValue)); } catch (e) {}
+    }
+  });
+
+  /* ── تاس سه‌بعدی با اصلاح وجوه ۲ و ۵ ──────────────────────────────────── */
+  const DICE_ORIENT = {
+    1: { x: 0, y: 0 }, 2: { x: 90, y: 0 }, 3: { x: 0, y: -90 },
+    4: { x: 0, y: 90 }, 5: { x: -90, y: 0 }, 6: { x: 180, y: 0 }
+  };
+  let diceSpinX = 0, diceSpinY = 0;
+
+  function setDiceFace(value, animate) {
+    const o = DICE_ORIENT[value] || DICE_ORIENT[1];
+    if (animate) {
+      diceSpinX += 360 * (2 + Math.floor(Math.random() * 2));
+      diceSpinY += 360 * (1 + Math.floor(Math.random() * 2));
+    }
+    diceCube.style.transform = `rotateX(${diceSpinX + o.x - 15}deg) rotateY(${diceSpinY + o.y + 20}deg)`;
+  }
+
+  function rollDiceVisualToValue(finalValue, onDone) {
+    if (diceTimer) clearInterval(diceTimer);
+    diceCube.classList.add('rolling');
+    sfxDice();
+    let frames = 0;
+    diceTimer = setInterval(() => {
+      setDiceFace(1 + Math.floor(Math.random() * 6), true);
+      if (++frames > 8) {
+        clearInterval(diceTimer); diceTimer = null;
+        diceCube.classList.remove('rolling');
+        setDiceFace(finalValue, true);
+        setTimeout(() => onDone(finalValue), 400);
+      }
+    }, 80);
+  }
+  setDiceFace(1, false);
+
+  /* ── سیستم مختصات مارپیچی تخته ────────────────────────────────────────── */
+  function logicalToGrid(n) {
+    const idx = n - 1;
+    const rowFromBottom = Math.floor(idx / state.cols);
+    const row = state.rows - 1 - rowFromBottom;
+    let col = idx % state.cols;
+    const reverse = rowFromBottom % 2 === 1;
+    if (state.direction === 'ltr') { if (reverse) col = state.cols - 1 - col; }
+    else { if (!reverse) col = state.cols - 1 - col; }
+    return { row, col };
+  }
+
+  function cellCenter(n) {
+    if (n < 1) n = 1;
+    const { row, col } = logicalToGrid(n);
+    const cell = boardEl.querySelector(`[data-r="${row}"][data-c="${col}"]`);
+    if (!cell) return { x: 40, y: 40 };
+    const wrap = wrapEl.getBoundingClientRect();
+    const cs = getComputedStyle(wrapEl);
+    const ox = wrap.left + parseFloat(cs.borderLeftWidth);
+    const oy = wrap.top  + parseFloat(cs.borderTopWidth);
+    const rect = cell.getBoundingClientRect();
+    return { x: rect.left - ox + rect.width / 2, y: rect.top - oy + rect.height / 2 };
+  }
+
+  /* ── تولید سوال با هسته AftabMathKit و پشتیبانی از CSV کتاب درسی ───────── */
+  function makeQuestion(n, total) {
+    if (n === 1) return { html: '<span class="label">شروع</span>', normAnswer: null, type: 'start' };
+    if (n === total) return { html: '<span class="label">برنده!</span>', normAnswer: null, type: 'finish' };
+
+    if (state.subject === 'csv' && state.uploadedCsv.length > 0) {
+      const item = state.uploadedCsv[(n - 2) % state.uploadedCsv.length];
+      return {
+        html: AM.verticalizeHTML(item.q),
+        normAnswer: AM.normalizeValue(item.a),
+        displayAnswer: item.a,
+        speech: item.q,
+        hint: item.hint || 'با دقت حساب کن.',
+        type: 'normal'
+      };
+    }
+
+    let sub = state.subject;
+    if (sub === 'mixed') sub = ['multiply', 'add', 'divide', 'fraction'][Math.floor(Math.random() * 4)];
+
+    if (sub === 'multiply') {
+      const a = 2 + Math.floor(Math.random() * 8), b = 2 + Math.floor(Math.random() * 9);
+      const ans = a * b;
+      return {
+        html: `<span class="math-expr">${AM.toFa(a)} × ${AM.toFa(b)}</span>`,
+        normAnswer: AM.normalizeValue(ans),
+        displayAnswer: AM.toFa(ans),
+        speech: `${a} × ${b}`,
+        hint: 'راهنما: تعداد دسته‌های مساوی را در هم ضرب کن.',
+        meta: { op: 'multiply', a, b, ans },
+        type: 'normal'
+      };
+    }
+
+    if (sub === 'add') {
+      const a = 5 + Math.floor(Math.random() * 20), b = 3 + Math.floor(Math.random() * 15);
+      if (Math.random() > 0.45) {
+        return {
+          html: `<span class="math-expr">${AM.toFa(a)} + ${AM.toFa(b)}</span>`,
+          normAnswer: AM.normalizeValue(a + b),
+          displayAnswer: AM.toFa(a + b),
+          speech: `${a} + ${b}`,
+          hint: 'راهنما: دهگان‌ها و یکان‌ها را با دقت جمع کن.',
+          meta: { op: 'add', a, b, ans: a + b },
+          type: 'normal'
+        };
+      }
+      return {
+        html: `<span class="math-expr">${AM.toFa(a + b)} − ${AM.toFa(b)}</span>`,
+        normAnswer: AM.normalizeValue(a),
+        displayAnswer: AM.toFa(a),
+        speech: `${a + b} - ${b}`,
+        hint: 'راهنما: از عدد اول به اندازهٔ عدد دوم کم کن.',
+        meta: { op: 'sub', a: a + b, b, ans: a },
+        type: 'normal'
+      };
+    }
+
+    if (sub === 'divide') {
+      const b = 2 + Math.floor(Math.random() * 8), q = 2 + Math.floor(Math.random() * 9), a = b * q;
+      return {
+        html: `<span class="math-expr">${AM.toFa(a)} ÷ ${AM.toFa(b)}</span>`,
+        normAnswer: AM.normalizeValue(q),
+        displayAnswer: AM.toFa(q),
+        speech: `${a} ÷ ${b}`,
+        hint: `راهنما: چه عددی ضربدر ${AM.toFa(b)} برابر ${AM.toFa(a)} می‌شود؟`,
+        meta: { op: 'divide', a, b, ans: q },
+        type: 'normal'
+      };
+    }
+
+    if (sub === 'fraction') {
+      const den = [3, 4, 5, 6, 7, 8][Math.floor(Math.random() * 6)];
+      const n1 = 1 + Math.floor(Math.random() * Math.max(1, den - 2));
+      const n2 = 1 + Math.floor(Math.random() * Math.max(1, den - n1));
+      const sumNum = n1 + n2;
+      const fracStr = `${sumNum}/${den}`;
+      return {
+        html: `<span class="math-expr">${AM.verticalizeHTML(n1 + '/' + den)} + ${AM.verticalizeHTML(n2 + '/' + den)}</span>`,
+        normAnswer: AM.normalizeValue(fracStr),
+        displayAnswer: sumNum === den ? '۱' : `${AM.toFa(sumNum)}/${AM.toFa(den)}`,
+        speech: `${n1}/${den} + ${n2}/${den}`,
+        hint: `پاسخ را به صورت کسر (مثلاً ${AM.toFa(sumNum)}/${AM.toFa(den)}) بنویس.`,
+        meta: { op: 'frac_add', n1, n2, den, sumNum },
+        type: 'normal'
+      };
+    }
+    return { html: `<span class="math-expr">${AM.toFa(n)}</span>`, normAnswer: AM.normalizeValue(n), displayAnswer: AM.toFa(n), type: 'normal' };
+  }
+
+  function diagnoseMistake(q, rawInput) {
+    const m = q.meta;
+    const givenNum = AM.evaluate(rawInput);
+    if (!m) return { text: `اشتباه بود — پاسخ درست ${q.displayAnswer} است.`, code: null };
+
+    if (m.op === 'multiply' && givenNum === m.a + m.b) {
+      return {
+        text: `دقت کن! دو عدد را جمع کردی (${AM.toFa(m.a)}+${AM.toFa(m.b)})، اما علامت ضرب (×) است؛ پاسخ درست: ${q.displayAnswer}`,
+        code: 'add_instead_of_mult'
+      };
+    }
+    if (m.op === 'frac_add') {
+      const clean = AM.toEn(rawInput).trim();
+      if (clean === `${m.n1 + m.n2}/${m.den + m.den}`) {
+        return {
+          text: `در جمع کسرهای هم‌مخرج، مخرج (${AM.toFa(m.den)}) تغییر نمی‌کند و فقط صورت‌ها جمع می‌شوند! پاسخ درست: ${q.displayAnswer}`,
+          code: 'E_FRAC_ADD_ACROSS'
+        };
+      }
+      if (givenNum === m.sumNum) {
+        return {
+          text: `صورت کسر (${AM.toFa(m.sumNum)}) را درست پیدا کردی، اما مخرج (/${AM.toFa(m.den)}) را ننوشتی! پاسخ درست: ${q.displayAnswer}`,
+          code: 'M-FRAC-NO-DEN'
+        };
+      }
+    }
+    return { text: `پاسخ درست ${q.displayAnswer} است — در نوبت بعدی جبران کن!`, code: null };
+  }
+
+  /* ── ساخت تخته و رسم مار و نردبان ──────────────────────────────────────── */
+  function renderBoardFromState() {
+    boardEl.style.gridTemplateColumns = `repeat(${state.cols}, 1fr)`;
+    boardEl.style.gridTemplateRows    = `repeat(${state.rows}, 1fr)`;
+    boardEl.innerHTML = ''; svgEl.innerHTML = '';
+
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell'; cell.dataset.r = r; cell.dataset.c = c;
+        boardEl.appendChild(cell);
+      }
+    }
+
+    for (let n = 1; n <= state.total; n++) {
+      const { row, col } = logicalToGrid(n);
+      const cell = boardEl.querySelector(`[data-r="${row}"][data-c="${col}"]`);
+      if (!cell) continue;
+      cell.dataset.logical = n;
+      const q = state.cells[n];
+      if (q.type === 'start' || q.type === 'finish') {
+        cell.classList.add(q.type); cell.innerHTML = q.html;
+      } else {
+        cell.innerHTML = `<span class="num">${AM.toFa(n)}</span>${q.html}`;
+      }
+    }
+  }
+
+  function buildBoard() {
+    clearActiveTimers();
+    state.total = state.rows * state.cols;
+    state.cells = {};
+    for (let n = 1; n <= state.total; n++) state.cells[n] = makeQuestion(n, state.total);
+    renderBoardFromState();
+    state.pos = { blue: 0, red: 0 }; state.turn = 'blue'; state.moving = false;
+    updateTags(); updatePresenceUI();
+  }
+
+  function drawAll() {
+    svgEl.innerHTML = '';
+    const rect = boardEl.getBoundingClientRect();
+    if (rect.width < 20) return;
+    svgEl.setAttribute('width', rect.width); svgEl.setAttribute('height', rect.height);
+    svgEl.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
+    svgEl.style.width = rect.width + 'px'; svgEl.style.height = rect.height + 'px';
+    Object.entries(state.ladders).forEach(([a, b]) => drawLadder(+a, +b));
+    Object.entries(state.snakes).forEach(([a, b])  => drawSnake(+a, +b));
+  }
+
+  function drawLadder(from, to) {
+    const p1 = cellCenter(from), p2 = cellCenter(to);
+    const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+    const ox = -dy / len * 10, oy = dx / len * 10;
+    [[ox,oy],[-ox,-oy]].forEach(([oxv,oyv]) => {
+      const rail = document.createElementNS('http://www.w3.org/2000/svg','line');
+      rail.setAttribute('x1', p1.x+oxv); rail.setAttribute('y1', p1.y+oyv);
+      rail.setAttribute('x2', p2.x+oxv); rail.setAttribute('y2', p2.y+oyv);
+      rail.setAttribute('stroke','#ef6c00'); rail.setAttribute('stroke-width','6'); rail.setAttribute('stroke-linecap','round');
+      svgEl.appendChild(rail);
+    });
+    const steps = Math.max(4, Math.floor(len / 18));
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps, x = p1.x + dx * t, y = p1.y + dy * t;
+      const rung = document.createElementNS('http://www.w3.org/2000/svg','line');
+      rung.setAttribute('x1', x+ox); rung.setAttribute('y1', y+oy);
+      rung.setAttribute('x2', x-ox); rung.setAttribute('y2', y-oy);
+      rung.setAttribute('stroke','#ffb74d'); rung.setAttribute('stroke-width','4'); rung.setAttribute('stroke-linecap','round');
+      svgEl.appendChild(rung);
+    }
+  }
+
+  function drawSnake(from, to) {
+    const p1 = cellCenter(from), p2 = cellCenter(to);
+    const cx1 = p1.x + (p2.x-p1.x)*0.32 + (p2.y-p1.y)*0.42, cy1 = p1.y + (p2.y-p1.y)*0.32 - (p2.x-p1.x)*0.42;
+    const cx2 = p1.x + (p2.x-p1.x)*0.68 - (p2.y-p1.y)*0.35, cy2 = p1.y + (p2.y-p1.y)*0.68 + (p2.x-p1.x)*0.35;
+    const d = `M ${p1.x} ${p1.y} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${p2.x} ${p2.y}`;
+    const body = document.createElementNS('http://www.w3.org/2000/svg','path');
+    body.setAttribute('d', d); body.setAttribute('stroke','#2e7d32'); body.setAttribute('stroke-width','14');
+    body.setAttribute('fill','none'); body.setAttribute('stroke-linecap','round');
+    svgEl.appendChild(body);
+    const head = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    head.setAttribute('cx', p1.x); head.setAttribute('cy', p1.y); head.setAttribute('r', 12); head.setAttribute('fill','#1b5e20');
+    svgEl.appendChild(head);
+  }
+
+  function randomize(broadcast = true) {
+    state.ladders = {}; state.snakes = {};
+    const used = new Set([1, state.total]);
+    const lMax = Math.min(+ladderCountEl?.value || 3, Math.floor(state.total / 3));
+    const sMax = Math.min(+snakeCountEl?.value  || 3, Math.floor(state.total / 3));
+
+    let tries = 0;
+    while (Object.keys(state.ladders).length < lMax && tries < 180) {
+      tries++;
+      const from = 2 + Math.floor(Math.random() * (state.total - 5));
+      const to = from + 1 + Math.floor(Math.random() * (state.total - from - 1));
+      if (to >= state.total || used.has(from) || used.has(to)) continue;
+      state.ladders[from] = to; used.add(from); used.add(to);
+    }
+    tries = 0;
+    while (Object.keys(state.snakes).length < sMax && tries < 180) {
+      tries++;
+      const from = 3 + Math.floor(Math.random() * (state.total - 3));
+      const to = 1 + Math.floor(Math.random() * (from - 2));
+      if (used.has(from) || used.has(to)) continue;
+      state.snakes[from] = to; used.add(from); used.add(to);
+    }
+    drawAll(); placeToken('blue'); placeToken('red');
+    setStatus(`تخته آماده است (${AM.toFa(Object.keys(state.ladders).length)} نردبان و ${AM.toFa(Object.keys(state.snakes).length)} مار) — نوبت ${state.turn === 'blue' ? 'آبی' : 'قرمز'}`);
+    if (broadcast && net.role === 'host') netSend(netSnapshotBoard());
+  }
+
+  function placeToken(color, hopping = false) {
+    const token = color === 'blue' ? tokenBlue : tokenRed;
+    const c = cellCenter(state.pos[color] || 1);
+    const off = color === 'blue' ? -11 : 11;
+    if (hopping) token.classList.add('moving');
+    const half = token.offsetWidth / 2;
+    token.style.left = (c.x - half + off) + 'px';
+    token.style.top  = (c.y - half) + 'px';
+    if (hopping) setTimeout(() => token.classList.remove('moving'), 200);
+  }
+
+  function updateTags() {
+    tagBlue.classList.toggle('active', state.turn === 'blue');
+    tagRed.classList.toggle('active', state.turn === 'red');
+  }
+  const setStatus = msg => { statusEl.textContent = msg; };
+
+  function rollDice() {
+    if (state.moving) return;
+    if (net.role !== 'local' && (!net.peerOnline || (net.myColor && state.turn !== net.myColor))) return;
+    ensureAudio();
+    state.moving = true;
+    updatePresenceUI();
+
+    const final = 1 + Math.floor(Math.random() * 6);
+    const player = state.turn, cur = state.pos[player];
+    const target = cur === 0 ? final : cur + final;
+    const q = target <= state.total ? state.cells[target] : null;
+    const hasQuestion = Boolean(state.practice === 'before' && q && q.normAnswer !== null);
+
+    if (net.role !== 'local') netSend({ type: 'roll_start', player, value: final, target, hasQuestion });
+
+    rollDiceVisualToValue(final, () => {
+      if (target > state.total) {
+        setStatus(`تاس ${AM.toFa(final)} — از خانهٔ پایانی رد شد!`);
+        if (net.role !== 'local') netSend({ type: 'overshoot', player, roll: final });
+        endTurn();
+        return;
+      }
+      const cell = boardEl.querySelector(`[data-logical="${target}"]`);
+      if (cell) cell.classList.add('highlight');
+
+      if (hasQuestion) {
+        openModal(target, q, (givenText) => {
+          if (cell) cell.classList.remove('highlight');
+          sfxCorrect();
+          state.analytics.correctCount++;
+          if (net.role !== 'local') netSend({ type: 'move_confirmed', player, from: cur, target, roll: final, hadQuestion: true, givenText });
+          runMove(player, cur, target, final);
+        }, (diagObj) => {
+          if (cell) cell.classList.remove('highlight');
+          sfxWrong();
+          state.analytics.wrongCount++;
+          state.analytics.errorsByCell[target] = (state.analytics.errorsByCell[target] || 0) + 1;
+          if (diagObj.code) state.analytics.misconceptions.push(diagObj.code);
+
+          const msg = `پاسخ اشتباه — ${player === 'blue' ? 'آبی' : 'قرمز'} این نوبت در جای خود ماند`;
+          setStatus(msg);
+          if (net.role !== 'local') {
+            netSend({ type: 'penalty', player, pos: state.pos[player], nextTurn: player === 'blue' ? 'red' : 'blue', message: msg, diagText: diagObj.text });
+          }
+          endTurn();
+        });
+      } else {
+        if (cell) cell.classList.remove('highlight');
+        if (net.role !== 'local') netSend({ type: 'move_confirmed', player, from: cur, target, roll: final, hadQuestion: false });
+        runMove(player, cur, target, final);
+      }
+    });
+  }
+
+  function runMove(player, from, target, roll) {
+    const path = [];
+    for (let i = 1; i <= roll; i++) path.push(from === 0 ? i : from + i);
+    let i = 0;
+    const step = () => {
+      if (i >= path.length) {
+        let final = target;
+        if (state.snakes[final]) { final = state.snakes[final]; sfxSnake(); setStatus(`🐍 مار! ${player === 'blue' ? 'آبی' : 'قرمز'} به خانهٔ ${AM.toFa(final)} برگشت`); }
+        else if (state.ladders[final]) { final = state.ladders[final]; sfxLadder(); setStatus(`🪜 نردبان! ${player === 'blue' ? 'آبی' : 'قرمز'} به خانهٔ ${AM.toFa(final)} صعود کرد`); }
+        else { setStatus(`${player === 'blue' ? 'آبی' : 'قرمز'} به خانهٔ ${AM.toFa(target)} رفت`); }
+
+        state.pos[player] = final;
+        placeToken(player);
+        if (final === state.total) {
+          setStatus(`🎉 بازیکن ${player === 'blue' ? 'آبی' : 'قرمز'} برنده شد!`);
+          state.moving = false; btnRoll.disabled = true; celebrate(); return;
+        }
+        endTurn(); return;
+      }
+      state.pos[player] = path[i++];
+      placeToken(player, true); sfxMove();
+      moveStepTimer = setTimeout(step, 210);
+    };
+    step();
+  }
+
+  function endTurn() {
+    state.moving = false;
+    state.turn = state.turn === 'blue' ? 'red' : 'blue';
+    updateTags(); updatePresenceUI();
+    setStatus(`نوبت بازیکن ${state.turn === 'blue' ? 'آبی' : 'قرمز'}`);
+  }
+
+  /* ── مودال سؤال و ارزیابی با حساب گویای AftabMathKit ──────────────────── */
+  let onOk = null, onFail = null, currentModalQuestion = null, isSpectatorModal = false;
+
+  function openModal(cellNum, q, okCb, failCb) {
+    closeModal();
+    isSpectatorModal = false;
+    modalBoxEl.classList.remove('spectator-mode');
+    currentModalQuestion = q;
+    modalCellEl.textContent = AM.toFa(cellNum);
+    modalExprEl.innerHTML   = q.html;
+    modalHintEl.textContent = q.hint || '';
+    modalInputEl.value      = '';
+    modalInputEl.disabled   = false;
+    modalFeedbackEl.textContent = '';
+    modalSubmitEl.style.display = 'block';
+    mathModal.hidden = false; mathModal.classList.add('show');
+    onOk = okCb; onFail = failCb;
+    setTimeout(() => modalInputEl.focus(), 100);
+  }
+
+  function openSpectatorModal(cellNum, q) {
+    closeModal();
+    isSpectatorModal = true;
+    modalBoxEl.classList.add('spectator-mode');
+    currentModalQuestion = q;
+    modalCellEl.textContent = AM.toFa(cellNum);
+    modalExprEl.innerHTML   = q.html;
+    modalHintEl.textContent = 'در حال مشاهدهٔ زندهٔ پاسخ همبازی...';
+    modalInputEl.value      = '';
+    modalInputEl.disabled   = true;
+    modalSubmitEl.style.display = 'none';
+    mathModal.hidden = false; mathModal.classList.add('show');
+  }
+
+  function closeModal() {
+    mathModal.classList.remove('show');
+    mathModal.hidden = true;
+    isSpectatorModal = false;
+  }
+
+  modalInputEl.addEventListener('input', function() {
+    persianizeInput(this);
+    if (!isSpectatorModal && net.role !== 'local') netSend({ type: 'typing', player: state.turn, text: this.value });
+  });
+
+  btnSpeakQuestion.addEventListener('click', () => {
+    if (currentModalQuestion?.speech) speakText(currentModalQuestion.speech);
+  });
+
+  modalSubmitEl.addEventListener('click', () => {
+    if (isSpectatorModal) return;
+    const raw = modalInputEl.value.trim();
+    if (!raw) return;
+
+    const givenNorm = AM.normalizeValue(raw);
+    modalInputEl.disabled = true;
+    modalSubmitEl.style.display = 'none';
+
+    // مقایسه دقیق بر پایه ارزش نرمال‌شده (حساب گویا: ۲/۴ و ۱/۲ و ۰٫۵ همگی پذیرفته می‌شوند)
+    if (givenNorm === currentModalQuestion.normAnswer) {
+      modalFeedbackEl.textContent = '🌟 آفرین! پاسخ درست بود.';
+      modalFeedbackEl.className = 'modal-feedback correct';
+      setTimeout(() => { closeModal(); if (onOk) onOk(raw); }, 800);
+    } else {
+      const diag = diagnoseMistake(currentModalQuestion, raw);
+      modalFeedbackEl.textContent = diag.text;
+      modalFeedbackEl.className = 'modal-feedback wrong';
+      setTimeout(() => { closeModal(); if (onFail) onFail(diag); }, 2200);
+    }
+  });
+
+  modalInputEl.addEventListener('keydown', e => { if (e.key === 'Enter') modalSubmitEl.click(); });
+
+  /* ── خروجی ایزوله دانش‌آموز (حذف فیزیکی پنل معلم و دکمه‌های مدیریتی) ─── */
+  btnDownloadStu.addEventListener('click', () => {
+    sfxClick();
+    let code = sanitizeRoomCode(netRoomEl.value);
+    if (!code) { code = String(1000 + Math.floor(Math.random() * 9000)); netRoomEl.value = AM.toFa(code); }
+
+    const preset = { studentLocked: true, roomCode: code, board: netSnapshotBoard() };
+    const cloneDoc = document.documentElement.cloneNode(true);
+
+    // حذف فیزیکی پنل معلم و دکمه‌های مخصوص معلم از DOM دانش‌آموز
+    cloneDoc.querySelector('#teacherPanel')?.remove();
+    cloneDoc.querySelector('#btnTeacher')?.remove();
+    cloneDoc.querySelector('#btnStudent')?.remove();
+    cloneDoc.querySelector('#btnDownloadStudentApp')?.remove();
+    cloneDoc.querySelector('#btnCopyStudentLink')?.remove();
+    cloneDoc.querySelector('body')?.classList.add('locked-student', 'student-mode');
+
+    const presetScript = cloneDoc.querySelector('#studentPresetScript');
+    if (presetScript) presetScript.textContent = `window.__AFTAB_STUDENT_PRESET__ = ${JSON.stringify(preset)};`;
+
+    const blob = new Blob(['<!DOCTYPE html>\n' + cloneDoc.outerHTML], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `mar-pelle-student-room-${code}.html`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    setStatus(`📥 فایل ایزوله دانش‌آموز (کد اتاق ${AM.toFa(code)}) دانلود شد!`);
+  });
+
+  /* ── خروجی کارنامه استاندارد Schema v1.0 آفتاب ─────────────────────────── */
+  btnExportAnalyt.addEventListener('click', () => {
+    sfxClick();
+    const report = AM.buildAnalyticsSchemaV1({
+      mode: net.role !== 'local' ? 'online_room' : 'offline_solo',
+      subject: state.subject,
+      session: state.analytics,
+      misconceptions: state.analytics.misconceptions,
+      errorsByCell: state.analytics.errorsByCell
+    });
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `mar-pelle-analytics-${Date.now()}.json`;
+    a.click();
+    setStatus('📊 کارنامه استاندارد Schema v1.0 ذخیره شد.');
+  });
+
+  /* ── رویدادهای رابط کاربری و چاپ ───────────────────────────────────────── */
+  function generate() {
+    state.rows = Math.max(3, Math.min(8, +rowsEl.value || 5));
+    state.cols = Math.max(3, Math.min(8, +colsEl.value || 5));
+    state.direction = directionEl.value;
+    state.subject = subjectEl.value;
+    state.practice = practiceModeEl.value;
+    buildBoard();
+    requestAnimationFrame(() => randomize(true));
+  }
+
+  $('csvUpload')?.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const rows = AM.parseCurriculumCSV(ev.target.result);
+      if (!rows.length) { setStatus('فایل CSV معتبر نبود.'); return; }
+      state.uploadedCsv = rows;
+      subjectEl.value = 'csv';
+      setStatus(`${AM.toFa(rows.length)} سؤال از اکسل بارگذاری شد.`);
+      generate();
+    };
+    reader.readAsText(file, 'UTF-8');
+  });
+
+  boardEl.addEventListener('click', () => { state.analytics.uiMisclicks++; });
+  btnTeacher?.addEventListener('click', () => { document.body.classList.remove('student-mode'); btnTeacher.classList.add('active'); btnStudent.classList.remove('active'); requestAnimationFrame(() => { drawAll(); placeToken('blue'); placeToken('red'); }); });
+  btnStudent?.addEventListener('click', () => { document.body.classList.add('student-mode'); btnStudent.classList.add('active'); btnTeacher.classList.remove('active'); requestAnimationFrame(() => { drawAll(); placeToken('blue'); placeToken('red'); }); });
+  $('btnGenerate')?.addEventListener('click', () => { sfxClick(); generate(); });
+  $('btnRandom')?.addEventListener('click', () => { sfxClick(); randomize(true); });
+  $('btnQuick')?.addEventListener('click', () => { rowsEl.value = 4; colsEl.value = 4; subjectEl.value = 'multiply'; ladderCountEl.value = 2; snakeCountEl.value = 2; generate(); });
+  btnRoll.addEventListener('click', rollDice);
+  $('btnNetConnect').addEventListener('click', () => { sfxClick(); netConnect(); });
+  $('btnNetDisconnect').addEventListener('click', () => { sfxClick(); netDisconnect(true); });
+  $('btnCopyRoom').addEventListener('click', () => {
+    let code = sanitizeRoomCode(netRoomEl.value) || String(1000 + Math.floor(Math.random() * 9000));
+    netRoomEl.value = AM.toFa(code);
+    navigator.clipboard?.writeText(code).catch(() => {});
+    setStatus(`📋 کد اتاق ${AM.toFa(code)} کپی شد.`);
+  });
+  btnMute.addEventListener('click', () => { soundMuted = !soundMuted; btnMute.textContent = soundMuted ? '🔇 صدا: خاموش' : '🔊 صدا: روشن'; });
+  document.querySelectorAll('.react-chip').forEach(btn => btn.addEventListener('click', () => {
+    const emoji = btn.dataset.react, myName = net.myColor === 'red' ? 'قرمز' : 'آبی';
+    showReactionToast(`${myName}: ${emoji}`);
+    if (net.role !== 'local') netSend({ type: 'reaction', fromName: myName, emoji });
+  }));
+
+  ['a5', 'a4', 'a3'].forEach(sz => {
+    $('btnPrint' + sz.toUpperCase())?.addEventListener('click', () => {
+      document.body.classList.add(sz === 'a5' ? 'print-a5' : `print-${sz}-${state.cols >= state.rows ? 'landscape' : 'portrait'}`);
+      drawAll();
+      setTimeout(() => { window.print(); document.body.className = document.body.className.replace(/print-\S+/g, ''); drawAll(); }, 250);
+    });
+  });
+
+  window.addEventListener('resize', () => requestAnimationFrame(() => { drawAll(); placeToken('blue'); placeToken('red'); }));
+
+  function initApp() {
+    const preset = window.__AFTAB_STUDENT_PRESET__;
+    if (preset?.board) {
+      document.body.classList.add('locked-student', 'student-mode');
+      netApplyBoard(preset.board);
+      if (preset.roomCode) netRoomEl.value = AM.toFa(preset.roomCode);
+      setLiveActivity('🎯 تختهٔ معلم بارگذاری شد! نقش خود را انتخاب کنید و «اتصال» را بزنید.');
+      return;
+    }
+    generate();
+    updatePresenceUI();
+  }
+  initApp();
+})();
+</script>
+</body>
+</html>

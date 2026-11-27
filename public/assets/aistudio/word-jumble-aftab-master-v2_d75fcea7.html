@@ -1,0 +1,1805 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="cyber-neon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="جورچین واژگان فارسی آفتاب (Word Jumble Pro) — نسخه نهایی یکپارچه بر پایه کارتریج منجمد AFTAB-CARTRIDGE-WORD-JUMBLE-V1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>جورچین واژگان فارسی آفتاب | Word Jumble Pro</title>
+
+  <script id="aftab-math-kit">
+/* ═══════════════════════════════════════════════════════════════════════════
+   AftabMath v2.2 & AvakhanNorm — هسته مشترک ریاضی و پردازش واژگان فارسی آفتاب
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function (root, factory) {
+  const kit = factory();
+  if (typeof module === 'object' && module.exports) module.exports = kit;
+  if (root) {
+    root.AftabMath = kit;
+    root.PersianMath = kit;
+  }
+})(typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : this), function () {
+  'use strict';
+
+  const FA = '۰۱۲۳۴۵۶۷۸۹';
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+
+  function toFa(n) {
+    return String(n ?? '')
+      .replace(/\d/g, d => FA[+d])
+      .replace(/\./g, '٫');
+  }
+
+  function toEn(s) {
+    return String(s ?? '')
+      .replace(/[۰-۹]/g, d => String(FA.indexOf(d)))
+      .replace(/[٠-٩]/g, d => String(AR.indexOf(d)))
+      .replace(/٫/g, '.')
+      .replace(/٬/g, '');
+  }
+
+  const ONES     = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+  const TENS     = ['', 'ده', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+  const TEENS    = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+  const HUNDREDS = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+  const SCALE    = [[1000000000, 'میلیارد'], [1000000, 'میلیون'], [1000, 'هزار']];
+
+  function under1000(n) {
+    if (n === 0) return '';
+    if (n < 10) return ONES[n];
+    if (n < 20) return TEENS[n - 10];
+    if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? ' و ' + ONES[n % 10] : '');
+    const h = Math.floor(n / 100), r = n % 100;
+    return HUNDREDS[h] + (r ? ' و ' + under1000(r) : '');
+  }
+
+  function numToWord(input) {
+    if (input === null || input === undefined || input === '') return '';
+    const raw = toEn(String(input)).trim();
+    const n = parseInt(raw, 10);
+    if (Number.isNaN(n)) return String(input);
+    if (n < 0) return 'منفی ' + numToWord(-n);
+    if (n === 0) return 'صفر';
+    if (n < 1000) return under1000(n);
+    for (const [val, name] of SCALE) {
+      if (n >= val) {
+        const q = Math.floor(n / val), r = n % val;
+        const head = (q === 1 ? (val === 1000 ? 'هزار' : 'یک ' + name) : numToWord(q) + ' ' + name);
+        return head + (r ? ' و ' + numToWord(r) : '');
+      }
+    }
+    return toFa(n);
+  }
+
+  /* موتور نرمال‌سازی و آواشناسی واژگان فارسی (AvakhanNorm) */
+  const AvakhanNorm = {
+    normalizePersian(str) {
+      return String(str ?? '')
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, '') // حذف اعراب و کشیدگی
+        .replace(/[يیۍې]/g, 'ی')
+        .replace(/[كک]/g, 'ک')
+        .replace(/[أإٱآ]/g, 'ا')
+        .replace(/ؤ/g, 'و')
+        .replace(/ئ/g, 'ی')
+        .replace(/ة/g, 'ه')
+        .replace(/\u200c+/g, '\u200c')
+        .trim();
+    },
+    normalizeDisplay(str) {
+      return String(str ?? '')
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+        .replace(/[يۍې]/g, 'ی')
+        .replace(/[ك]/g, 'ک')
+        .replace(/ة/g, 'ه')
+        .trim();
+    },
+    tokenize(word) {
+      const clean = this.normalizeDisplay(word).replace(/[\s\u200c]/g, '');
+      return Array.from(clean);
+    },
+    equals(w1, w2) {
+      return this.normalizePersian(w1) === this.normalizePersian(w2);
+    }
+  };
+
+  /* گروه‌های حروف هم‌آوا برای تشخیص هوشمند خطای املایی */
+  const HOMOPHONE_GROUPS = [
+    ['س', 'ص', 'ث'],
+    ['ت', 'ط'],
+    ['ز', 'ذ', 'ض', 'ظ'],
+    ['ح', 'ه'],
+    ['غ', 'ق'],
+    ['ا', 'ع']
+  ];
+
+  function areHomophones(c1, c2) {
+    if (!c1 || !c2 || c1 === c2) return false;
+    return HOMOPHONE_GROUPS.some(g => g.includes(c1) && g.includes(c2));
+  }
+
+  /* تشخیص چندفرضیه‌ای کژفهمی املایی و ساختاری واژه */
+  function diagnoseWordError(targetWord, submittedWord, historyEvents) {
+    const tChars = AvakhanNorm.tokenize(targetWord);
+    const sChars = AvakhanNorm.tokenize(submittedWord);
+    const tNorm = AvakhanNorm.normalizePersian(targetWord);
+    const sNorm = AvakhanNorm.normalizePersian(submittedWord);
+
+    if (tNorm === sNorm) return { topCode: null, confidence: 0, candidates: [] };
+
+    const candidates = [];
+    const pushCand = (code, basePrior) => {
+      if (!code || candidates.some(c => c.code === code)) return;
+      candidates.push({ code, basePrior });
+    };
+
+    if (sChars.length < tChars.length) {
+      pushCand('incomplete_word_length', 0.78);
+    } else if (sChars.length > tChars.length) {
+      pushCand('extra_letter_added', 0.72);
+    }
+
+    if (sChars.length === tChars.length) {
+      let homophoneHits = 0;
+      let diffCount = 0;
+      for (let i = 0; i < tChars.length; i++) {
+        if (AvakhanNorm.normalizePersian(tChars[i]) !== AvakhanNorm.normalizePersian(sChars[i])) {
+          diffCount++;
+          if (areHomophones(tChars[i], sChars[i])) homophoneHits++;
+        }
+      }
+      if (homophoneHits > 0) pushCand('homophone_letter_confusion', 0.82);
+
+      const tSorted = tChars.map(c => AvakhanNorm.normalizePersian(c)).sort().join('');
+      const sSorted = sChars.map(c => AvakhanNorm.normalizePersian(c)).sort().join('');
+      if (tSorted === sSorted && diffCount >= 2) {
+        pushCand('letter_transposition', 0.85);
+      }
+      if (diffCount > 0 && homophoneHits === 0 && tSorted !== sSorted) {
+        pushCand('orthographic_substitution', 0.62);
+      }
+    }
+
+    if (!candidates.length) pushCand('orthographic_mismatch', 0.55);
+
+    const past = Array.isArray(historyEvents) ? historyEvents : [];
+    const scored = candidates.map(c => {
+      const priorHits = past.filter(e => e && !e.correct && e.code === c.code).length;
+      const confidence = Math.min(0.96, Number((c.basePrior + priorHits * 0.12).toFixed(2)));
+      return { code: c.code, confidence, prior_occurrences: priorHits };
+    }).sort((a, b) => b.confidence - a.confidence);
+
+    return {
+      topCode: scored[0].code,
+      confidence: scored[0].confidence,
+      candidates: scored
+    };
+  }
+
+  function buildAnalyticsSchemaV1(input) {
+    const o = (input && typeof input === 'object' && !Array.isArray(input)) ? input : {};
+    const events = Array.isArray(o.events) ? o.events : [];
+    const byCode = {}, bySkill = {};
+    let correct = 0, wrong = 0;
+    for (const e of events) {
+      if (!e || typeof e !== 'object') continue;
+      const ok = e.correct === true;
+      if (ok) correct++; else wrong++;
+      const c = e.code || (ok ? 'OK' : 'UNKNOWN');
+      byCode[c] = (byCode[c] || 0) + 1;
+      const sk = e.skill || 'word_building';
+      bySkill[sk] = bySkill[sk] || { tried: 0, correct: 0 };
+      bySkill[sk].tried++;
+      if (ok) bySkill[sk].correct++;
+    }
+    const total = correct + wrong;
+    return {
+      schema: 'aftab.analytics/v1',
+      schemaVersion: 1,
+      generatedAt: o.generatedAt || new Date().toISOString(),
+      student: null,
+      grade: o.grade == null ? null : o.grade,
+      game: o.game || 'aftab_word_jumble_pro',
+      session: o.session || null,
+      summary: {
+        attempts: total,
+        correct,
+        wrong,
+        accuracy: total ? Math.round((correct / total) * 100) : 0,
+        mastery_assessed: false,
+        mastered: [],
+        needsWork: [],
+        byCode
+      },
+      bySkill,
+      events
+    };
+  }
+
+  return {
+    kit: 'aftab-math-kit',
+    version: '2.2.0-avakhan',
+    FA, AR, toFa, toEn, numToWord,
+    AvakhanNorm, diagnoseWordError, buildAnalyticsSchemaV1
+  };
+});
+  </script>
+
+  <script id="student-preset" type="application/json">null</script>
+
+  <style>
+/* ============================================================================
+   سیستم طراحی یکپارچه آفتاب (Aftab Universal Shell v6.3) — ۳ پوسته پروجکتور و موبایل
+   ========================================================================== */
+:root, :root[data-theme="cyber-neon"] {
+  --bg:#09131d; --bg2:#0c1d28; --surface:#122732; --surface-alt:#18333f; --surface-high:#204450;
+  --ink:#edf8f7; --muted:#a8c2c6; --line:#2b4b55; --brand:#7ce8d9; --brand-deep:#153e39;
+  --on-brand:#082522; --accent:#ffd07d; --warn:#ff9c9c; --warn-bg:#452d34; --ok:#91eed0;
+  --tile-bg:#1b3b49; --tile-border:#407587; --tile-shadow:#051017;
+  --shadow:0 18px 45px rgba(0,0,0,.22); --radius:18px;
+}
+:root[data-theme="solar-green"] {
+  --bg:#edf6ef; --bg2:#dfeee2; --surface:#fffefa; --surface-alt:#f1f7f0; --surface-high:#dceee0;
+  --ink:#15392e; --muted:#426256; --line:#b5cec0; --brand:#096b50; --brand-deep:#d2eadd;
+  --on-brand:#ffffff; --accent:#915400; --warn:#a21f31; --warn-bg:#ffedf0; --ok:#096b50;
+  --tile-bg:#ffffff; --tile-border:#74a88e; --tile-shadow:#b6d4c3;
+  --shadow:0 18px 38px rgba(25,70,45,.09);
+}
+:root[data-theme="plasma-contrast"] {
+  --bg:#000000; --bg2:#0a0a0a; --surface:#121212; --surface-alt:#222222; --surface-high:#303030;
+  --ink:#ffffff; --muted:#ededed; --line:#8a8a8a; --brand:#ffe45e; --brand-deep:#4a4100;
+  --on-brand:#111111; --accent:#ffe45e; --warn:#ffb0b0; --warn-bg:#451c22; --ok:#a7ffd2;
+  --tile-bg:#1c1c1c; --tile-border:#ffe45e; --tile-shadow:#000000;
+  --shadow:none;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink);
+  font-family: "Vazirmatn", "Vazir", "IRANSans", Tahoma, "Segoe UI", system-ui, sans-serif;
+  background: radial-gradient(circle at 12% 0%, var(--bg2), transparent 42%), var(--bg);
+  line-height: 1.75; font-size: 15px; -webkit-text-size-adjust: 100%;
+}
+button, input, select, textarea { font: inherit; }
+button, select { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: not-allowed; opacity: 0.45; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+
+body.sensory-calm *, body.sensory-calm *::before, body.sensory-calm *::after {
+  animation: none !important; transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
+
+.skip {
+  position: fixed; top: -100px; right: 10px; background: var(--brand); color: var(--on-brand);
+  padding: 10px 15px; border-radius: 8px; z-index: 100; font-weight: 800;
+}
+.skip:focus { top: 10px; }
+
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 40; }
+.topbar-inner {
+  max-width: 1380px; padding: 10px 24px; margin: auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-symbol {
+  display: grid; place-items: center; width: 40px; height: 40px; background: var(--brand);
+  border-radius: 11px; flex: none; color: var(--on-brand); font-weight: 900; font-size: 20px;
+}
+.brand-name { font-size: 14.5px; font-weight: 900; white-space: nowrap; }
+.brand-name span { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--brand); vertical-align: middle; margin: 0 5px; }
+.brand-sub { font-size: 12px; color: var(--muted); }
+.role-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 800; border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--accent);
+}
+body.student-mode .role-pill {
+  border-color: var(--brand); background: color-mix(in srgb, var(--brand) 14%, var(--surface)); color: var(--brand);
+}
+
+.header-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.theme-label { font-size: 12px; color: var(--muted); }
+.header-tools select, .teacher-panel select, .field input[type=file] {
+  border: 1px solid var(--line); background: var(--surface-alt); color: var(--ink);
+  border-radius: 10px; min-height: 44px; padding: 7px 10px; font-size: 13px; font-weight: 700;
+}
+.icon-button, .teacher-trigger {
+  display: inline-flex; gap: 6px; align-items: center; justify-content: center;
+  min-height: 44px; padding: 7px 11px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface-alt); color: var(--ink); font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.icon-button:hover, .teacher-trigger:hover { border-color: var(--brand); }
+.teacher-trigger span { color: var(--brand); }
+
+.page { max-width: 1320px; padding: 22px 26px; margin: auto; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+/* بنر مهربانانه پایش خستگی شناختی (180 ثانیه) */
+.fatigue-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 13px 18px; margin-bottom: 16px; border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  border: 2px solid var(--accent); color: var(--ink);
+}
+.fatigue-banner strong { color: var(--accent); display: block; font-size: 14px; }
+.fatigue-banner p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+/* نوار پیشرفت و وضعیت کلاسی */
+.progress-strip { display: flex; align-items: center; padding: 13px 20px; gap: 20px; margin-bottom: 18px; flex-wrap: wrap; }
+.progress-item { display: flex; align-items: center; gap: 10px; min-width: max-content; }
+.progress-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 10px; background: var(--surface-alt); color: var(--brand); font-size: 18px; }
+.progress-item small { display: block; color: var(--muted); font-size: 11px; }
+.progress-item strong { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+.progress-bar-block { flex: 1; min-width: 140px; }
+.progress-caption { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.progress-track { height: 8px; background: var(--surface-high); border-radius: 20px; overflow: hidden; }
+.progress-track > div { height: 100%; width: 0; background: var(--brand); border-radius: 20px; transition: width .35s ease; }
+.live-class-code {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px;
+  font-family: Tahoma, monospace; font-size: 11.5px; font-weight: 800;
+  background: var(--surface-alt); border: 1px solid var(--line); color: var(--brand);
+}
+
+/* فضای کار دو ستونه */
+.workspace { display: grid; grid-template-columns: minmax(0, 1.35fr) 360px; gap: 18px; align-items: start; }
+.main-column { display: grid; gap: 16px; min-width: 0; }
+.stage-card, .side-card { padding: 22px; }
+.section-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.eyebrow { color: var(--brand); font-weight: 800; font-size: 12px; }
+.grade-tag {
+  background: var(--brand-deep); color: var(--brand); border: 1px solid var(--line);
+  border-radius: 8px; padding: 3px 10px; font-size: 12px; font-weight: 800;
+}
+
+/* نوار پیش‌نمایش واژه و خانه‌های حروف */
+.word-preview-box {
+  margin-top: 14px; padding: 16px; border-radius: 16px;
+  background: var(--bg2); border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.clue-box {
+  width: 100%; padding: 10px 14px; border-radius: 12px;
+  background: var(--surface-alt); border-right: 4px solid var(--accent);
+  font-size: 14px; font-weight: 700; color: var(--ink);
+}
+.slots-row {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  min-height: 64px; direction: rtl;
+}
+.letter-slot {
+  width: 52px; height: 58px; border-radius: 13px;
+  border: 2px dashed var(--line); background: var(--surface);
+  display: grid; place-items: center; font-size: 24px; font-weight: 900; color: var(--brand);
+  transition: transform .15s ease, border-color .15s ease;
+}
+.letter-slot.filled {
+  border-style: solid; border-color: var(--brand);
+  background: var(--brand-deep); color: var(--ink);
+  transform: translateY(-2px);
+}
+.preview-word-text {
+  font-size: 22px; font-weight: 900; letter-spacing: 0.02em; color: var(--accent);
+  min-height: 32px;
+}
+
+/* ماتریس کاشی‌های لمسی حروف الفبای فارسی (۳بعدی و ارگانیک) */
+.tiles-grid {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+  margin-top: 18px; padding: 10px 4px; direction: rtl;
+}
+.letter-tile {
+  position: relative; width: 64px; height: 68px; border-radius: 16px;
+  border: 2px solid var(--tile-border);
+  background: linear-gradient(160deg, var(--tile-bg), var(--surface-alt));
+  color: var(--ink); font-size: 26px; font-weight: 900;
+  box-shadow: 0 5px 0 var(--tile-shadow), 0 8px 16px rgba(0,0,0,0.22);
+  display: grid; place-items: center;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+}
+.letter-tile:hover:not(:disabled) {
+  border-color: var(--brand);
+  transform: translateY(-3px) rotate(0deg);
+}
+.letter-tile.selected {
+  border-color: var(--accent);
+  background: var(--brand-deep);
+  color: var(--accent);
+  box-shadow: 0 2px 0 var(--tile-shadow);
+  transform: translateY(2px) rotate(0deg);
+}
+.letter-tile.hint-glow {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent), 0 0 22px color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: pulse-tile 1.1s ease-in-out infinite;
+}
+@keyframes pulse-tile {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.step-bubble {
+  position: absolute; top: -8px; left: -8px; width: 24px; height: 24px;
+  border-radius: 50%; background: var(--accent); color: #111;
+  font-size: 12px; font-weight: 900; display: grid; place-items: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+
+.stage-actions {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px;
+}
+.button {
+  min-height: 46px; border-radius: 12px; padding: 9px 16px;
+  font-weight: 800; font-size: 14px; border: 1px solid var(--line);
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+}
+.button.primary { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.button.primary:hover:not(:disabled) { filter: brightness(0.95); }
+.button.secondary { background: var(--surface-alt); color: var(--ink); }
+.button.secondary:hover:not(:disabled) { border-color: var(--brand); }
+
+/* کشوی کمکی کارگاه آواکشی و بخش‌شناسی */
+.helper-drawer {
+  margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-alt);
+}
+.helper-drawer summary {
+  padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer; min-height: 44px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.helper-body { padding: 4px 14px 14px; font-size: 13px; color: var(--muted); }
+.syllable-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.syllable-pill {
+  padding: 5px 12px; border-radius: 999px; background: var(--surface);
+  border: 1px solid var(--brand); color: var(--brand); font-weight: 800; font-size: 13px;
+}
+
+/* جدول واژگان کشف‌شده */
+.discovered-list { display: grid; gap: 9px; margin-top: 12px; }
+.word-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 13px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--line);
+}
+.word-card.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface-alt)); }
+.word-card.solved { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--surface-alt)); }
+.word-card strong { font-size: 16px; display: block; }
+.word-card small { font-size: 11.5px; color: var(--muted); display: block; }
+
+/* کارت بازخورد برج کنترل */
+.feedback { display: flex; align-items: center; gap: 12px; padding: 14px 17px; border-right: 4px solid var(--brand); }
+.feedback-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: var(--brand-deep); color: var(--brand); font-size: 20px; flex: none; }
+.feedback strong { font-size: 14px; }
+.feedback p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.feedback.warn { border-right-color: var(--warn); }
+.feedback.warn .feedback-icon { background: var(--warn-bg); color: var(--warn); }
+.feedback.ok { border-right-color: var(--ok); }
+
+/* پنل معلم و دیالوگ‌ها */
+.teacher-panel { padding: 20px; margin-bottom: 18px; }
+.teacher-grid { display: grid; grid-template-columns: 1fr 1.4fr 1.2fr; gap: 14px; align-items: start; margin-top: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field label { font-size: 12px; font-weight: 800; }
+.field input[type=text], .field textarea {
+  width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-alt); color: var(--ink); padding: 7px 10px;
+}
+.teacher-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.csv-errors { margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-alt); font-size: 12px; }
+.csv-errors summary { cursor: pointer; font-weight: 800; color: var(--warn); }
+
+.dialog {
+  max-width: 540px; width: calc(100% - 28px); border: 1px solid var(--line); border-radius: 20px;
+  background: var(--surface); color: var(--ink); padding: 24px; box-shadow: 0 25px 90px #0009; max-height: 90vh; overflow: auto;
+}
+.dialog::backdrop { background: rgba(0,0,0,0.74); }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; }
+.close-dialog { border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface-alt); width: 42px; height: 42px; font-size: 22px; }
+.report-tabs { display: flex; gap: 6px; margin: 14px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 10px; flex-wrap: wrap; }
+.tab-btn { flex: 1; min-height: 42px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-alt); color: var(--ink); font-weight: 800; font-size: 12px; padding: 6px 10px; }
+.tab-btn.active { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.report-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+.report-metrics div { background: var(--surface-alt); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.report-metrics small { display: block; color: var(--muted); font-size: 11px; }
+.report-metrics strong { font-size: 19px; color: var(--brand); }
+.parent-letter { background: var(--surface-alt); border: 2px dashed var(--brand); border-radius: 14px; padding: 15px; font-size: 13px; line-height: 1.95; }
+.parent-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+.scenario-card { background: var(--surface); border-right: 3px solid var(--accent); border-radius: 8px; padding: 9px 12px; margin-top: 8px; font-size: 12.5px; line-height: 1.85; }
+.report-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.backup-box { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+
+@media (max-width: 900px) {
+  .workspace { grid-template-columns: 1fr; }
+  .teacher-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .topbar { position: static; }
+  .page { padding: 14px; }
+  .letter-tile { width: 54px; height: 58px; font-size: 22px; }
+  .letter-slot { width: 44px; height: 50px; font-size: 20px; }
+  .report-metrics { grid-template-columns: 1fr; }
+}
+  </style>
+</head>
+<body>
+<a class="skip" href="#stageCard">رفتن به میز واژه‌سازی</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-symbol" aria-hidden="true">آ</span>
+      <div>
+        <div class="brand-name">آفتاب <span></span> جورچین واژگان فارسی (Word Jumble Pro)</div>
+        <div class="brand-sub">واژه‌آموزی، املا و آواشناسی (پایه‌های ۱ تا ۶) · <span class="role-pill" id="rolePill">👩‍🏫 محیط آموزگار</span></div>
+      </div>
+    </div>
+    <div class="header-tools">
+      <label class="theme-label" for="themeSelect">پوسته</label>
+      <select id="themeSelect" aria-label="انتخاب پوسته رنگی">
+        <option value="cyber-neon">شبکهٔ سایبر نئون</option>
+        <option value="solar-green">مزرعهٔ انرژی سبز</option>
+        <option value="plasma-contrast">راکتور کنتراست بالا</option>
+      </select>
+      <button class="icon-button" id="btnPronounce" type="button" aria-label="خواندن سرنخ و واژه"><span>🔊 خواندن</span></button>
+      <button class="icon-button" id="btnSound" type="button" aria-pressed="true" aria-label="صدای کاشی‌ها روشن است"><span>🔔 صدا روشن</span></button>
+      <button class="icon-button" id="btnCalmSensory" type="button" aria-pressed="false" aria-label="حالت آرامش حسی"><span>🧘 آرامش حسی</span></button>
+      <button class="icon-button" id="btnOpenBuilder" type="button" aria-label="ساخت معمای واژه توسط دانش‌آموز"><span>🛠️ ساخت واژه من</span></button>
+      <button class="icon-button" id="btnQuickRestart" type="button" aria-label="شروع دور جدید با واژه‌های تازه"><span>🔄 دور جدید</span></button>
+      <button class="teacher-trigger" id="btnTeacher" data-teacher-only type="button" aria-expanded="false" aria-controls="teacherPanel">پنل معلم <span aria-hidden="true">↗</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="page" id="appRoot">
+  <!-- بنر مهربانانه پایش خستگی شناختی (Fatigue Watchdog > 180s) -->
+  <div class="fatigue-banner" id="fatigueBanner" hidden role="region" aria-label="یادآور استراحت چشم">
+    <div>
+      <strong>🌿 وقت یک استراحت کوتاه برای چشم‌هاست!</strong>
+      <p>بیش از ۳ دقیقه است که با دقت مشغول واژه‌سازی هستی. چند ثانیه به دور دست نگاه کن و نفس عمیق بکش.</p>
+    </div>
+    <button class="button primary" id="btnDismissFatigue" type="button">استراحت کردم، ادامه می‌دهم</button>
+  </div>
+
+  <!-- پنل معلم (در خروجی دانش‌آموز کاملاً حذف می‌شود) -->
+  <section class="teacher-panel panel" id="teacherPanel" data-teacher-only hidden aria-labelledby="teacherTitle">
+    <div class="section-top">
+      <div><div class="eyebrow">پنل مدیریت آموزگار (AMFE v6.3)</div><h2 id="teacherTitle" style="margin:4px 0">تنظیم پایه، خشاب CSV و هم‌آفرینی</h2></div>
+      <span class="grade-tag">آفلاین و محلی</span>
+    </div>
+    <div class="teacher-grid">
+      <div class="field">
+        <label for="gradeSelect">پایهٔ تحصیلی فارسی دبستان</label>
+        <select id="gradeSelect">
+          <option value="1">پایهٔ اول (واژگان آغازین و دو بخشی)</option>
+          <option value="2" selected>پایهٔ دوم (واژگان هم‌خانواده و ساده)</option>
+          <option value="3">پایهٔ سوم (واژگان درسی و حروف هم‌آوا)</option>
+          <option value="4">پایهٔ چهارم (واژگان علمی و ادبی)</option>
+          <option value="5">پایهٔ پنجم (واژگان چندبخشی و املایی)</option>
+          <option value="6">پایهٔ ششم (واژگان پیشرفتهٔ ادبی و علمی)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="csvInput">بارگذاری واژگان کلاس از CSV (UTF-8)</label>
+        <input type="file" id="csvInput" accept=".csv,.txt,text/csv,text/plain">
+        <span style="font-size:11.5px;color:var(--muted)">ستون‌ها: پایه (۱ تا ۶)، واژه هدف، سرنخ معنایی، بخش‌بندی اختیاری</span>
+        <button id="btnClearCSV" class="button secondary" type="button" style="margin-top:4px">🧹 حذف CSV از تنظیمات جدید</button>
+      </div>
+      <div class="field">
+        <label for="coDesignSession">ثبت جلسه هم‌آفرینی معلمان (L3.C2)</label>
+        <select id="coDesignSession">
+          <option value="none">بدون ثبت جلسه</option>
+          <option value="session_1">جلسه هم‌آفرینی ۱</option>
+          <option value="session_2">جلسه هم‌آفرینی ۲</option>
+          <option value="session_3">جلسه هم‌آفرینی ۳</option>
+        </select>
+        <textarea id="coDesignNote" rows="2" placeholder="یادداشت آموزگار درباره واژگان یا نمایش کاشی‌ها..."></textarea>
+      </div>
+    </div>
+    <div class="teacher-actions">
+      <button id="btnReloadDeck" class="button primary" type="button">شروع با تنظیمات جدید</button>
+      <button id="btnDownloadStudent" class="button secondary" type="button">دریافت فایل دانش‌آموز</button>
+      <button id="btnExportReport" class="button secondary" type="button">دیدن کارنامه و نامه والدین</button>
+      <button id="btnPrivacyPolicy" class="button secondary" type="button">🔒 منشور حریم خصوصی</button>
+    </div>
+    <p id="teacherMessage" style="font-size:12px;color:var(--muted);margin-top:8px" role="status" aria-live="polite">CSV فقط روی همین دستگاه پردازش می‌شود (حداکثر ۲۵۶ کیلوبایت و ۲۰۰ ردیف).</p>
+    <details id="csvErrors" class="csv-errors" hidden><summary id="csvErrorSummary">خطاهای CSV</summary><ul id="csvErrorList"></ul></details>
+  </section>
+
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap">
+    <div>
+      <div class="eyebrow">● کارگاه زبان و ادب فارسی / منظومهٔ آفتاب</div>
+      <h2 style="font-size:clamp(21px,2.2vw,28px);margin:4px 0 2px">یک واژه، یک کشف تازه ✳</h2>
+      <p style="margin:0;color:var(--muted);font-size:13px">کاشی‌های حروف فارسی را به ترتیب بچین تا واژهٔ رمزگشایی شود و تلفظ آن را بشنوی.</p>
+    </div>
+    <div style="border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:12px;border-radius:50px;padding:6px 14px;white-space:nowrap">● تمرین آفلاین · بدون باخت و بدون تایمر استرس‌زا</div>
+  </div>
+
+  <!-- نوار وضعیت بالای صفحه -->
+  <section class="progress-strip panel" aria-label="پیشرفت واژه‌سازی">
+    <div class="progress-item"><span class="progress-icon" aria-hidden="true">📚</span><div><small>واژهٔ فعلی</small><strong><span id="hudCurrent">۱</span> از <span id="hudTotal">۵</span></strong></div></div>
+    <div class="progress-bar-block">
+      <div class="progress-caption"><span>واژگان کشف‌شده در این دور</span><span id="progressLabel">۰ از ۵</span></div>
+      <div class="progress-track" role="progressbar" id="progressBar" aria-label="واژگان کشف‌شده" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="progressFill"></div></div>
+    </div>
+    <div class="progress-item"><span class="progress-icon" aria-hidden="true">✦</span><div><small>امتیاز تلاش</small><strong id="hudScore">۰</strong></div></div>
+    <div class="progress-item"><span class="progress-icon" aria-hidden="true">🧭</span><div><small>کد وضعیت کلاسی معلم</small><strong id="liveClassCode" class="live-class-code" dir="ltr">G2-W1/5 | OK</strong></div></div>
+    <div class="progress-item"><span class="progress-icon" aria-hidden="true">◷</span><div><small>زمان آرام</small><strong id="hudTimer" dir="ltr">۰۰:۰۰</strong></div></div>
+  </section>
+
+  <!-- فضای کار اصلی -->
+  <div class="workspace">
+    <div class="main-column">
+      <section class="stage-card panel" id="stageCard" aria-labelledby="stageTitle">
+        <div class="section-top">
+          <div>
+            <div class="eyebrow">میز کار واژه‌سازی و املا</div>
+            <h1 id="stageTitle" style="font-size:20px;margin:4px 0 0">کاشی‌های حروف را به ترتیب بچین</h1>
+          </div>
+          <span class="grade-tag" id="gradeBadge">پایهٔ دوم</span>
+        </div>
+
+        <!-- کانتینر رندر اختصاصی کارتریج (window.AFTAB_CARTRIDGE.renderStage) -->
+        <div id="cartridgeStageHost"></div>
+
+        <!-- کشوی کمکی کارتریج (window.AFTAB_CARTRIDGE.renderHelper) -->
+        <details class="helper-drawer" id="helperDrawer">
+          <summary><span>🧩 کارگاه بخش‌شناسی و آواکشی واژه (اختیاری)</span><span aria-hidden="true">＋</span></summary>
+          <div class="helper-body" id="cartridgeHelperHost"></div>
+        </details>
+      </section>
+
+      <!-- کارت بازخورد -->
+      <div class="feedback panel" id="feedbackBox" role="status" aria-live="polite" aria-atomic="true">
+        <div class="feedback-icon" id="feedbackIcon" aria-hidden="true">✦</div>
+        <div><strong id="feedbackTitle">آمادهٔ واژه‌سازی</strong><p id="feedbackText">حروف واژه را به ترتیب لمس کن یا با صفحه‌کلید تایپ کن، سپس «تأیید واژه» را بزن.</p></div>
+      </div>
+    </div>
+
+    <!-- ستون کناری: جدول واژگان کشف‌شده و دکمه‌های راهنما -->
+    <aside class="side-card panel" aria-labelledby="discoveredTitle">
+      <div class="section-top">
+        <div>
+          <div class="eyebrow">دفترچهٔ کشف‌ها</div>
+          <h2 id="discoveredTitle" style="font-size:17px;margin:4px 0 0">جدول واژگان این دور</h2>
+        </div>
+        <button class="button secondary" id="btnReview" type="button" style="min-height:38px;padding:5px 10px;font-size:12px">کارنامه</button>
+      </div>
+      <div class="discovered-list" id="discoveredList"></div>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)">
+        💡 راهنمای صفحه‌کلید: تایپ مستقیم حروف فارسی = انتخاب کاشی · Backspace = پاک کردن آخرین حرف · Enter = تأیید واژه.
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- دیالوگ ساخت معمای واژه توسط دانش‌آموز (L2.C2 Creative Agency) -->
+<dialog class="dialog" id="builderDialog" aria-labelledby="builderTitle">
+  <div class="dialog-head"><div class="eyebrow">عاملیت خلاقانه دانش‌آموز (L2.C2)</div><button class="close-dialog" type="button" id="btnCloseBuilder" aria-label="بستن">×</button></div>
+  <h2 id="builderTitle" style="margin:10px 0 6px">🛠️ ساخت معمای واژه برای هم‌کلاسی!</h2>
+  <p style="font-size:13px;color:var(--muted)">یک واژهٔ فارسی و سرنخ معنایی بنویس تا حروفش درهم ریخته شوند و دوستت آن را کشف کند:</p>
+  <div class="field" style="margin-top:10px">
+    <label for="bldWord">واژهٔ فارسی (۲ تا ۸ حرف، بدون فاصله)</label>
+    <input type="text" id="bldWord" placeholder="مثلاً: پروانه یا ستاره" maxlength="12">
+  </div>
+  <div class="field" style="margin-top:10px">
+    <label for="bldClue">سرنخ معنایی برای هم‌کلاسی</label>
+    <input type="text" id="bldClue" placeholder="مثلاً: حشره‌ای زیبا با بال‌های رنگارنگ که روی گل‌ها می‌نشیند." maxlength="140">
+  </div>
+  <p id="bldStatusMsg" style="font-size:12px;color:var(--warn);margin-top:8px" role="status"></p>
+  <div class="report-actions">
+    <button class="button primary" id="btnSaveCustomWord" type="button">➕ افزودن به جدول و شروع</button>
+    <button class="button secondary" id="btnCancelBuilder" type="button">انصراف</button>
+  </div>
+</dialog>
+
+<!-- دیالوگ تأیید بومی (Native Confirm Dialog) -->
+<dialog class="dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+  <div class="dialog-head"><div class="eyebrow">محافظت از پیشرفت</div><button class="close-dialog" type="button" id="btnCloseConfirm" aria-label="بستن">×</button></div>
+  <h2 id="confirmTitle" style="margin:10px 0 6px">جایگزینی دور فعلی؟</h2>
+  <p id="confirmText" style="font-size:13.5px;color:var(--muted)">پیشرفت فعلی پاک می‌شود. آیا مطمئن هستید؟</p>
+  <div class="report-actions">
+    <button class="button secondary" id="btnConfirmCancel" type="button">لغو</button>
+    <button class="button primary" id="btnConfirmProceed" type="button">بله، ادامه بده</button>
+  </div>
+</dialog>
+
+<!-- مودال کارنامه ۳ زبانه استاندارد (معلم، والدین، حریم خصوصی + پشتیبان) -->
+<dialog class="dialog" id="analyticsModal" aria-labelledby="anModalTitle">
+  <div class="dialog-head"><div class="eyebrow">گزارش چندلایه یادگیری (CCEAAP v2.0)</div><button class="close-dialog" type="button" id="btnCloseModal" aria-label="بستن">×</button></div>
+  <h2 id="anModalTitle" style="margin:10px 0 6px">کارنامهٔ واژه‌آموزی و پل خانه–مدرسه</h2>
+  <div class="report-tabs" role="tablist">
+    <button class="tab-btn active" id="tabBtnTeacher" type="button" role="tab" aria-selected="true">👩‍🏫 کارنامه و اقدام معلم (L3.C3)</button>
+    <button class="tab-btn" id="tabBtnParent" type="button" role="tab" aria-selected="false">🏡 نامه به خانه والدین (L3.C4)</button>
+    <button class="tab-btn" id="tabBtnPrivacy" type="button" role="tab" aria-selected="false">🔒 حریم خصوصی (L4.C1)</button>
+  </div>
+  <div id="anContent"></div>
+  <div id="parentContent" hidden></div>
+  <div id="privacyContent" hidden>
+    <div class="parent-letter">
+      <strong>🔒 منشور حریم خصوصی کودک و اخلاق داده (L4.C1)</strong>
+      <div class="parent-box">
+        • <strong>۱۰۰٪ آفلاین و بدون سرور:</strong> هیچ صوت، تایپ یا داده‌ای از دستگاه خارج نمی‌شود (<code>CSP: default-src 'none'</code>).<br>
+        • <strong>بدون نام و شناسهٔ کودک:</strong> هیچ اطلاعات هویتی ذخیره نمی‌شود.<br>
+        • <strong>عدم برچسب‌زنی بالینی (L4.C2):</strong> تشخیص‌های املایی صرفاً الگوی احتمالی برای راهنمایی معلم هستند (<code>mastery_assessed: false</code>).
+      </div>
+    </div>
+  </div>
+  <div class="report-actions">
+    <button class="button primary" id="btnDownloadJson" type="button">دریافت کارنامه JSON</button>
+    <button class="button secondary" id="btnCopyParentLetter" type="button">📋 کپی نامه والدین</button>
+    <button class="button secondary" id="btnNewRoundFromModal" type="button">🔄 شروع دور جدید</button>
+    <button class="button secondary" id="btnCloseReport" type="button">بستن</button>
+  </div>
+  <section class="backup-box">
+    <strong style="font-size:13px;color:var(--brand)">💾 ذخیره و بازیابی محلی پیشرفت (Checkpoint)</strong>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button class="button secondary" id="btnSaveCheckpoint" type="button">📥 ذخیرهٔ فایل پیشرفت</button>
+      <input id="checkpointInput" type="file" accept=".json,application/json" style="flex:1;min-width:180px">
+    </div>
+    <p id="checkpointMessage" style="font-size:11.5px;color:var(--muted);margin-top:6px" role="status"></p>
+  </section>
+</dialog>
+
+<script id="word-jumble-cartridge">
+/* ═══════════════════════════════════════════════════════════════════════════
+   کارتریج منجمد ۵تابعی بازی «جورچین واژگان فارسی آفتاب»
+   شناسه: AFTAB-CARTRIDGE-WORD-JUMBLE-V1 (window.AFTAB_CARTRIDGE)
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function (root) {
+  'use strict';
+  const A = root.AftabMath;
+  const Norm = A.AvakhanNorm;
+
+  const meta = {
+    id: 'word-jumble',
+    codeId: 'AFTAB-CARTRIDGE-WORD-JUMBLE-V1',
+    title: 'جورچین واژگان فارسی آفتاب',
+    grades: [1, 2, 3, 4, 5, 6],
+    itemsPerRound: 5,
+    defaultHint: 'حروف واژه را به ترتیب بچین تا کلمهٔ هدف ساخته شود.'
+  };
+
+  /* بانک واژگان استاندارد کتب فارسی دبستان (پایه‌های ۱ تا ۶) با برچسب صادقانه illustrative_unverified */
+  const rawBank = [
+    // پایه اول (۱۰ واژه)
+    { id: 'wj-g1-01', grade: 1, word: 'بابا', clue: 'پدر مهربان خانواده', syllables: ['با', 'با'], skill: 'cv_repetition', source: 'illustrative_unverified' },
+    { id: 'wj-g1-02', grade: 1, word: 'باران', clue: 'قطره‌های آبی که از ابر می‌بارد', syllables: ['با', 'ران'], skill: 'long_vowels', source: 'illustrative_unverified' },
+    { id: 'wj-g1-03', grade: 1, word: 'انار', clue: 'میوهٔ پاییزی با دانه‌های قرمز یاقوتی', syllables: ['اَ', 'نار'], skill: 'initial_vowel', source: 'illustrative_unverified' },
+    { id: 'wj-g1-04', grade: 1, word: 'دریا', clue: 'پهنهٔ بزرگ آب شور با موج‌های آبی', syllables: ['دَر', 'یا'], skill: 'consonant_cluster', source: 'illustrative_unverified' },
+    { id: 'wj-g1-05', grade: 1, word: 'ستاره', clue: 'نقطهٔ نورانی در آسمان شب', syllables: ['سِ', 'تا', 'ره'], skill: 'final_heh', source: 'illustrative_unverified' },
+    { id: 'wj-g1-06', grade: 1, word: 'مادر', clue: 'فرشتهٔ مهربان خانه', syllables: ['ما', 'دَر'], skill: 'long_vowels', source: 'illustrative_unverified' },
+    { id: 'wj-g1-07', grade: 1, word: 'ایران', clue: 'نام کشور زیبا و عزیز ما', syllables: ['ای', 'ران'], skill: 'initial_vowel', source: 'illustrative_unverified' },
+    { id: 'wj-g1-08', grade: 1, word: 'لیوان', clue: 'ظرفی که در آن آب یا شیر می‌ریزیم', syllables: ['لی', 'وان'], skill: 'long_vowels', source: 'illustrative_unverified' },
+    { id: 'wj-g1-09', grade: 1, word: 'کبوتر', clue: 'پرندهٔ صلح و دوستی', syllables: ['کَ', 'بو', 'تَر'], skill: 'three_syllables', source: 'illustrative_unverified' },
+    { id: 'wj-g1-10', grade: 1, word: 'مداد', clue: 'وسیله‌ای برای نوشتن و نقاشی در دفتر', syllables: ['مِ', 'داد'], skill: 'word_building', source: 'illustrative_unverified' },
+
+    // پایه دوم (۱۰ واژه)
+    { id: 'wj-g2-01', grade: 2, word: 'کتاب', clue: 'یار مهربان که در آن داستان و دانش می‌خوانیم', syllables: ['کِ', 'تاب'], skill: 'word_building', source: 'illustrative_unverified' },
+    { id: 'wj-g2-02', grade: 2, word: 'مدرسه', clue: 'خانهٔ دوم ما برای یادگیری و دوستی', syllables: ['مَد', 'رِ', 'سه'], skill: 'final_heh', source: 'illustrative_unverified' },
+    { id: 'wj-g2-03', grade: 2, word: 'دانش', clue: 'علم و آگاهی که با خواندن به دست می‌آید', syllables: ['دا', 'نِش'], skill: 'word_building', source: 'illustrative_unverified' },
+    { id: 'wj-g2-04', grade: 2, word: 'معلم', clue: 'آموزگار دلسوزی که خواندن و نوشتن را یاد می‌دهد', syllables: ['مُ', 'عَل', 'لِم'], skill: 'tashdid_letters', source: 'illustrative_unverified' },
+    { id: 'wj-g2-05', grade: 2, word: 'قلم', clue: 'ابزاری که با آن روی کاغذ می‌نویسیم', syllables: ['قَ', 'لَم'], skill: 'homophone_ghaf', source: 'illustrative_unverified' },
+    { id: 'wj-g2-06', grade: 2, word: 'دوستی', clue: 'مهربانی و همدلی میان هم‌کلاسی‌ها', syllables: ['دوس', 'تی'], skill: 'consonant_cluster', source: 'illustrative_unverified' },
+    { id: 'wj-g2-07', grade: 2, word: 'مسجد', clue: 'خانهٔ خدا و محل عبادت مسلمانان', syllables: ['مَس', 'جِد'], skill: 'word_building', source: 'illustrative_unverified' },
+    { id: 'wj-g2-08', grade: 2, word: 'ورزش', clue: 'فعالیت بدنی برای سلامتی و نشاط', syllables: ['وَر', 'زِش'], skill: 'word_building', source: 'illustrative_unverified' },
+    { id: 'wj-g2-09', grade: 2, word: 'پاییز', clue: 'فصل برگ‌ریزان و بازگشایی مدرسه‌ها', syllables: ['پا', 'ییز'], skill: 'double_yeh', source: 'illustrative_unverified' },
+    { id: 'wj-g2-10', grade: 2, word: 'نوروز', clue: 'جشن آغاز بهار و سال نو ایرانیان', syllables: ['نو', 'روز'], skill: 'word_building', source: 'illustrative_unverified' },
+
+    // پایه سوم (۱۰ واژه)
+    { id: 'wj-g3-01', grade: 3, word: 'پرچم', clue: 'نماد سه‌رنگ و افتخار کشور عزیزمان ایران', syllables: ['پَر', 'چَم'], skill: 'word_building', source: 'illustrative_unverified' },
+    { id: 'wj-g3-02', grade: 3, word: 'فداکار', clue: 'کسی که برای نجات دیگران از خود می‌گذرد', syllables: ['فَ', 'دا', 'کار'], skill: 'compound_simple', source: 'illustrative_unverified' },
+    { id: 'wj-g3-03', grade: 3, word: 'پروانه', clue: 'حشره‌ای زیبا با بال‌های رنگارنگ روی گل‌ها', syllables: ['پَر', 'وا', 'نه'], skill: 'final_heh', source: 'illustrative_unverified' },
+    { id: 'wj-g3-04', grade: 3, word: 'صداقت', clue: 'راست‌گویی و درستی در گفتار و رفتار', syllables: ['صِ', 'دا', 'قَت'], skill: 'homophone_sad', source: 'illustrative_unverified' },
+    { id: 'wj-g3-05', grade: 3, word: 'طبیعت', clue: 'جنگل، کوه، رودخانه و همهٔ آفریده‌های زیبای زمین', syllables: ['طَ', 'بی', 'عَت'], skill: 'homophone_ta', source: 'illustrative_unverified' },
+    { id: 'wj-g3-06', grade: 3, word: 'بلدرچین', clue: 'پرندهٔ کوچکی که در داستان‌های فارسی با جوجهٔ خود لانه ساخت', syllables: ['بُل', 'دَر', 'چین'], skill: 'three_syllables', source: 'illustrative_unverified' },
+    { id: 'wj-g3-07', grade: 3, word: 'همدلی', clue: 'درک کردن احساس دیگران و یاری رساندن به آن‌ها', syllables: ['هَم', 'دِ', 'لی'], skill: 'word_building', source: 'illustrative_unverified' },
+    { id: 'wj-g3-08', grade: 3, word: 'آسمان', clue: 'پهنهٔ آبی بالای سر ما که خورشید و ماه در آن‌اند', syllables: ['آ', 'سِ', 'مان'], skill: 'long_vowels', source: 'illustrative_unverified' },
+    { id: 'wj-g3-09', grade: 3, word: 'کشاورز', clue: 'کسی که در مزرعه گندم، میوه و سبزی می‌کارد', syllables: ['کِ', 'شا', 'وَرز'], skill: 'consonant_cluster', source: 'illustrative_unverified' },
+    { id: 'wj-g3-10', grade: 3, word: 'کتابخانه', clue: 'مکانی آرام پر از کتاب برای مطالعه', syllables: ['کِ', 'تاب', 'خا', 'نه'], skill: 'compound_simple', source: 'illustrative_unverified' },
+
+    // پایه چهارم (۱۰ واژه)
+    { id: 'wj-g4-01', grade: 4, word: 'خورشید', clue: 'ستارهٔ درخشان و گرما‌بخش منظومهٔ ما', syllables: ['خور', 'شید'], skill: 'silent_vav', source: 'illustrative_unverified' },
+    { id: 'wj-g4-02', grade: 4, word: 'شجاعت', clue: 'دلیری و نترسیدن در برابر سختی‌ها', syllables: ['شُ', 'جا', 'عَت'], skill: 'homophone_eyn', source: 'illustrative_unverified' },
+    { id: 'wj-g4-03', grade: 4, word: 'فضانورد', clue: 'دانشمندی که با سفینه به مدار زمین سفر می‌کند', syllables: ['فَ', 'ضا', 'نَوَرد'], skill: 'homophone_zad', source: 'illustrative_unverified' },
+    { id: 'wj-g4-04', grade: 4, word: 'گنجشک', clue: 'پرندهٔ کوچک و بازیگوش روی شاخه‌های درخت', syllables: ['گُن', 'جِشک'], skill: 'consonant_cluster', source: 'illustrative_unverified' },
+    { id: 'wj-g4-05', grade: 4, word: 'همکاری', clue: 'یاری رساندن به یکدیگر برای انجام کار گروهی', syllables: ['هَم', 'کا', 'ری'], skill: 'word_building', source: 'illustrative_unverified' },
+    { id: 'wj-g4-06', grade: 4, word: 'هوشمند', clue: 'زیرک و باهوش در حل مسائل', syllables: ['هوش', 'مَند'], skill: 'suffix_mand', source: 'illustrative_unverified' },
+    { id: 'wj-g4-07', grade: 4, word: 'سرسبز', clue: 'پوشیده از درختان و گیاهان شاداب', syllables: ['سَر', 'سَبز'], skill: 'consonant_cluster', source: 'illustrative_unverified' },
+    { id: 'wj-g4-08', grade: 4, word: 'میهمان', clue: 'کسی که به خانهٔ ما دعوت می‌شود و عزیز است', syllables: ['میه', 'مان'], skill: 'word_building', source: 'illustrative_unverified' },
+    { id: 'wj-g4-09', grade: 4, word: 'پرستو', clue: 'پرندهٔ مهاجری که مژدهٔ بهار می‌آورد', syllables: ['پَ', 'رَس', 'تو'], skill: 'three_syllables', source: 'illustrative_unverified' },
+    { id: 'wj-g4-10', grade: 4, word: 'آفرینش', clue: 'خلقت شگفت‌انگیز جهان و موجودات', syllables: ['آ', 'فَ', 'ری', 'نِش'], skill: 'four_syllables', source: 'illustrative_unverified' },
+
+    // پایه پنجم (۱۰ واژه)
+    { id: 'wj-g5-01', grade: 5, word: 'استقلال', clue: 'آزادی و خودکفایی یک ملت در تصمیم‌گیری', syllables: ['اِس', 'تِق', 'لال'], skill: 'homophone_ghaf', source: 'illustrative_unverified' },
+    { id: 'wj-g5-02', grade: 5, word: 'سازندگی', clue: 'تلاش برای آبادانی و ساختن آینده‌ای روشن', syllables: ['سا', 'زَن', 'دِ', 'گی'], skill: 'word_building', source: 'illustrative_unverified' },
+    { id: 'wj-g5-03', grade: 5, word: 'دانشمند', clue: 'پژوهشگری که رازهای علم را کشف می‌کند', syllables: ['دا', 'نِش', 'مَند'], skill: 'suffix_mand', source: 'illustrative_unverified' },
+    { id: 'wj-g5-04', grade: 5, word: 'سرزمین', clue: 'میهن و خاک پهناور محل زندگی ما', syllables: ['سَر', 'زَ', 'مین'], skill: 'word_building', source: 'illustrative_unverified' },
+    { id: 'wj-g5-05', grade: 5, word: 'مسئولیت', clue: 'وظیفه‌شناسی و تعهد در انجام کارها', syllables: ['مَس', 'ئو', 'لی', 'یَت'], skill: 'hamzeh_orthography', source: 'illustrative_unverified' },
+    { id: 'wj-g5-06', grade: 5, word: 'تماشاگر', clue: 'کسی که یک مسابقه یا نمایش را می‌بیند', syllables: ['تَ', 'ما', 'شا', 'گَر'], skill: 'suffix_gar', source: 'illustrative_unverified' },
+    { id: 'wj-g5-07', grade: 5, word: 'خوشنویسی', clue: 'هنر زیبا نوشتن خط فارسی', syllables: ['خوش', 'نِ', 'وی', 'سی'], skill: 'silent_vav', source: 'illustrative_unverified' },
+    { id: 'wj-g5-08', grade: 5, word: 'همبستگی', clue: 'اتحاد و پیوند استوار میان مردم', syllables: ['هَم', 'بَس', 'تِ', 'گی'], skill: 'four_syllables', source: 'illustrative_unverified' },
+    { id: 'wj-g5-09', grade: 5, word: 'سپاسگزار', clue: 'قدردان و شکرگزار خوبی‌های دیگران', syllables: ['سِ', 'پاس', 'گُ', 'زار'], skill: 'homophone_zal_ze', source: 'illustrative_unverified' },
+    { id: 'wj-g5-10', grade: 5, word: 'انجمن', clue: 'گروهی که برای هم‌فکری و کار فرهنگی گرد هم می‌آیند', syllables: ['اَن', 'جُ', 'مَن'], skill: 'three_syllables', source: 'illustrative_unverified' },
+
+    // پایه ششم (۱۰ واژه)
+    { id: 'wj-g6-01', grade: 6, word: 'پژوهشگر', clue: 'محقق و جست‌وجوگر حقیقت‌های علمی', syllables: ['پَ', 'ژو', 'هِش', 'گَر'], skill: 'suffix_gar', source: 'illustrative_unverified' },
+    { id: 'wj-g6-02', grade: 6, word: 'فرهنگستان', clue: 'نهاد علمی پاسداری و گسترش زبان فارسی', syllables: ['فَر', 'هَن', 'گِس', 'تان'], skill: 'suffix_stan', source: 'illustrative_unverified' },
+    { id: 'wj-g6-03', grade: 6, word: 'خودباوری', clue: 'ایمان به توانایی‌ها و استعدادهای خویش', syllables: ['خود', 'با', 'وَ', 'ری'], skill: 'silent_vav', source: 'illustrative_unverified' },
+    { id: 'wj-g6-04', grade: 6, word: 'اندیشمند', clue: 'متفکر و صاحب‌نظر در مسائل علمی و اجتماعی', syllables: ['اَن', 'دیش', 'مَند'], skill: 'suffix_mand', source: 'illustrative_unverified' },
+    { id: 'wj-g6-05', grade: 6, word: 'میراث', clue: 'یادگارهای ارزشمند فرهنگی و تاریخی گذشتگان', syllables: ['می', 'راث'], skill: 'homophone_se', source: 'illustrative_unverified' },
+    { id: 'wj-g6-06', grade: 6, word: 'ابتکار', clue: 'نوآوری و آفریدن روش یا ایدهٔ تازه', syllables: ['اِب', 'تِ', 'کار'], skill: 'three_syllables', source: 'illustrative_unverified' },
+    { id: 'wj-g6-07', grade: 6, word: 'گفتگو', clue: 'تبادل اندیشه و سخن گفتن محترمانه با یکدیگر', syllables: ['گُف', 'تِ', 'گو'], skill: 'three_syllables', source: 'illustrative_unverified' },
+    { id: 'wj-g6-08', grade: 6, word: 'شایستگی', clue: 'لیاقت و توانمندی در انجام مسئولیت‌ها', syllables: ['شا', 'یِس', 'تِ', 'گی'], skill: 'four_syllables', source: 'illustrative_unverified' },
+    { id: 'wj-g6-09', grade: 6, word: 'درخشندگی', clue: 'تابش و نورانی بودن', syllables: ['دِ', 'رَخ', 'شَن', 'دِ', 'گی'], skill: 'five_syllables', source: 'illustrative_unverified' },
+    { id: 'wj-g6-10', grade: 6, word: 'ستایشگر', clue: 'کسی که زیبایی‌ها و نیکی‌ها را تحسین می‌کند', syllables: ['سِ', 'تا', 'یِش', 'گَر'], skill: 'suffix_gar', source: 'illustrative_unverified' }
+  ];
+
+  const DISTRACTOR_POOL = ['ا', 'ب', 'پ', 'ت', 'ث', 'ج', 'چ', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ک', 'گ', 'ل', 'م', 'ن', 'و', 'ه', 'ی'];
+
+  function buildTileBoard(item, roundDeck) {
+    const targetChars = Norm.tokenize(item.word);
+    // جمع‌آوری حروف سایر کلمات این دور + حروف هم‌آوای انحرافی برای ساخت ماتریس ۱۲ تا ۱۵ کاشی
+    const pool = targetChars.slice();
+    if (Array.isArray(roundDeck)) {
+      roundDeck.forEach(other => {
+        if (other && other.id !== item.id) {
+          Norm.tokenize(other.word).slice(0, 2).forEach(ch => {
+            if (pool.length < 13) pool.push(ch);
+          });
+        }
+      });
+    }
+    let idx = 0;
+    while (pool.length < 14 && idx < DISTRACTOR_POOL.length) {
+      const cand = DISTRACTOR_POOL[(idx * 7 + targetChars.length) % DISTRACTOR_POOL.length];
+      if (!pool.includes(cand)) pool.push(cand);
+      idx++;
+    }
+    // بُر زدن با الگوریتم Fisher-Yates
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const tilts = [-3, 2, -2, 3, -1, 2.5, -2.5, 1.5];
+    return pool.map((ch, i) => ({
+      tileId: i,
+      char: ch,
+      tilt: tilts[i % tilts.length]
+    }));
+  }
+
+  let activeTiles = [];
+  let selectedTileIds = [];
+  let hintTier = 0;
+
+  function renderStage(stageEl, item, submitAnswer, calmMode, roundDeck) {
+    stageEl.replaceChildren();
+    const targetChars = Norm.tokenize(item.word);
+    if (!item._tiles || item._lastWord !== item.word) {
+      item._tiles = buildTileBoard(item, roundDeck);
+      item._lastWord = item.word;
+      selectedTileIds = [];
+      hintTier = 0;
+    }
+    activeTiles = item._tiles;
+
+    // ۱. کادر سرنخ معنایی و خانه‌های حروف واژه
+    const previewBox = document.createElement('div');
+    previewBox.className = 'word-preview-box';
+
+    const clueBox = document.createElement('div');
+    clueBox.className = 'clue-box';
+    clueBox.textContent = '💡 سرنخ معنایی: ' + (item.clue || 'واژهٔ مناسب را از میان حروف بساز.');
+    previewBox.appendChild(clueBox);
+
+    const slotsRow = document.createElement('div');
+    slotsRow.className = 'slots-row';
+    slotsRow.setAttribute('aria-label', `جایگاه‌های ${A.toFa(targetChars.length)} حرف واژه هدف`);
+
+    for (let i = 0; i < targetChars.length; i++) {
+      const slot = document.createElement('div');
+      const tid = selectedTileIds[i];
+      const tileObj = tid != null ? activeTiles.find(t => t.tileId === tid) : null;
+      slot.className = 'letter-slot' + (tileObj ? ' filled' : '');
+      slot.textContent = tileObj ? tileObj.char : '؟';
+      slotsRow.appendChild(slot);
+    }
+    previewBox.appendChild(slotsRow);
+
+    const previewText = document.createElement('div');
+    previewText.className = 'preview-word-text';
+    previewText.id = 'previewWordText';
+    const currentBuilt = selectedTileIds.map(id => activeTiles.find(t => t.tileId === id)?.char || '').join('');
+    previewText.textContent = currentBuilt ? 'واژهٔ چیده‌شده: ' + currentBuilt : 'حروف را به ترتیب انتخاب کن...';
+    previewBox.appendChild(previewText);
+
+    stageEl.appendChild(previewBox);
+
+    // ۲. ماتریس کاشی‌های لمسی حروف فارسی
+    const grid = document.createElement('div');
+    grid.className = 'tiles-grid';
+    grid.setAttribute('role', 'group');
+    grid.setAttribute('aria-label', 'کاشی‌های حروف الفبای فارسی');
+
+    activeTiles.forEach(tile => {
+      const orderIdx = selectedTileIds.indexOf(tile.tileId);
+      const isSelected = orderIdx !== -1;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'letter-tile' + (isSelected ? ' selected' : '');
+      btn.dataset.tileId = String(tile.tileId);
+      btn.dataset.char = tile.char;
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.setAttribute('aria-label', `کاشی حرف ${tile.char}` + (isSelected ? ` (انتخاب ${A.toFa(orderIdx + 1)})` : ''));
+      if (!calmMode) btn.style.setProperty('--tilt', tile.tilt + 'deg');
+
+      btn.textContent = tile.char;
+      if (isSelected) {
+        const badge = document.createElement('span');
+        badge.className = 'step-bubble';
+        badge.textContent = A.toFa(orderIdx + 1);
+        btn.appendChild(badge);
+      }
+
+      btn.addEventListener('click', () => {
+        if (isSelected) {
+          selectedTileIds = selectedTileIds.filter(id => id !== tile.tileId);
+          if (root.WordJumbleApp) root.WordJumbleApp.playTone('undo');
+        } else {
+          if (selectedTileIds.length >= targetChars.length + 2) return;
+          selectedTileIds.push(tile.tileId);
+          if (root.WordJumbleApp) root.WordJumbleApp.playTone('pick');
+        }
+        renderStage(stageEl, item, submitAnswer, calmMode, roundDeck);
+      });
+      grid.appendChild(btn);
+    });
+    stageEl.appendChild(grid);
+
+    // ۳. نوار دکمه‌های کنترلی مرحله (تأیید واژه، پاک کردن، راهنمای دو سطحی)
+    const actions = document.createElement('div');
+    actions.className = 'stage-actions';
+
+    const btnSubmit = document.createElement('button');
+    btnSubmit.type = 'button';
+    btnSubmit.className = 'button primary';
+    btnSubmit.id = 'btnSubmitWord';
+    btnSubmit.disabled = selectedTileIds.length === 0;
+    btnSubmit.textContent = '✓ تأیید واژه';
+    btnSubmit.addEventListener('click', () => {
+      const wordAttempt = selectedTileIds.map(id => activeTiles.find(t => t.tileId === id)?.char || '').join('');
+      submitAnswer(wordAttempt, hintTier);
+    });
+
+    const btnBackspace = document.createElement('button');
+    btnBackspace.type = 'button';
+    btnBackspace.className = 'button secondary';
+    btnBackspace.disabled = selectedTileIds.length === 0;
+    btnBackspace.textContent = '⌫ حذف آخرین حرف';
+    btnBackspace.addEventListener('click', () => {
+      if (!selectedTileIds.length) return;
+      selectedTileIds.pop();
+      if (root.WordJumbleApp) root.WordJumbleApp.playTone('undo');
+      renderStage(stageEl, item, submitAnswer, calmMode, roundDeck);
+    });
+
+    const btnClear = document.createElement('button');
+    btnClear.type = 'button';
+    btnClear.className = 'button secondary';
+    btnClear.disabled = selectedTileIds.length === 0;
+    btnClear.textContent = '↺ پاک کردن همه';
+    btnClear.addEventListener('click', () => {
+      selectedTileIds = [];
+      if (root.WordJumbleApp) root.WordJumbleApp.playTone('undo');
+      renderStage(stageEl, item, submitAnswer, calmMode, roundDeck);
+    });
+
+    const btnHint = document.createElement('button');
+    btnHint.type = 'button';
+    btnHint.className = 'button secondary';
+    btnHint.id = 'btnStageHint';
+    btnHint.textContent = hintTier === 0 ? '💡 راهنمای ۱ (بخش‌شناسی)' : '✨ راهنمای ۲ (حرف آغازین)';
+    btnHint.addEventListener('click', () => {
+      hintTier = Math.min(2, hintTier + 1);
+      highlightHint(stageEl, item, hintTier);
+    });
+
+    actions.append(btnSubmit, btnBackspace, btnClear, btnHint);
+    stageEl.appendChild(actions);
+
+    if (hintTier >= 2) applyFirstLetterGlow(stageEl, item);
+  }
+
+  function applyFirstLetterGlow(stageEl, item) {
+    const targetChars = Norm.tokenize(item.word);
+    // پیدا کردن اولین حرفی که هنوز درست در جایگاه قرار نگرفته
+    let nextNeededChar = targetChars[0];
+    for (let i = 0; i < targetChars.length; i++) {
+      const tid = selectedTileIds[i];
+      const chosen = tid != null ? activeTiles.find(t => t.tileId === tid)?.char : null;
+      if (!chosen || !Norm.equals(chosen, targetChars[i])) {
+        nextNeededChar = targetChars[i];
+        break;
+      }
+    }
+    stageEl.querySelectorAll('.letter-tile').forEach(btn => btn.classList.remove('hint-glow'));
+    const candidateBtn = Array.from(stageEl.querySelectorAll('.letter-tile:not(.selected)')).find(
+      btn => Norm.equals(btn.dataset.char, nextNeededChar)
+    );
+    if (candidateBtn) candidateBtn.classList.add('hint-glow');
+  }
+
+  function highlightHint(stageEl, item, tier) {
+    const level = tier || 1;
+    const syl = Array.isArray(item.syllables) && item.syllables.length
+      ? item.syllables.join(' - ')
+      : `${A.toFa(Norm.tokenize(item.word).length)} حرف`;
+    if (level === 1) {
+      if (root.WordJumbleApp) {
+        root.WordJumbleApp.setFeedback('', '💡 راهنمای ۱ (بخش‌شناسی واژه)', `این واژه ${A.toFa(Norm.tokenize(item.word).length)} حرف دارد و بخش‌بندی آن به صورت «${syl}» است.`);
+      }
+    } else {
+      applyFirstLetterGlow(stageEl, item);
+      if (root.WordJumbleApp) {
+        root.WordJumbleApp.setFeedback('', '✨ راهنمای ۲ (درخشش کاشی بعدی)', 'کاشیِ حرفِ بعدی که باید انتخاب کنی با هالهٔ طلایی روشن شد.');
+      }
+    }
+  }
+
+  function renderHelper(bodyEl, item, grade) {
+    bodyEl.replaceChildren();
+    const chars = Norm.tokenize(item.word);
+    const syls = Array.isArray(item.syllables) && item.syllables.length ? item.syllables : [item.word];
+
+    const p = document.createElement('p');
+    p.style.margin = '4px 0 8px';
+    p.textContent = `واژهٔ هدف دارای ${A.toFa(chars.length)} حرف و ${A.toFa(syls.length)} بخش (هجا) است. بخش‌ها را با دست‌زدن بشمار:`;
+    bodyEl.appendChild(p);
+
+    const pills = document.createElement('div');
+    pills.className = 'syllable-pills';
+    syls.forEach((s, idx) => {
+      const sp = document.createElement('span');
+      sp.className = 'syllable-pill';
+      sp.textContent = `بخش ${A.toFa(idx + 1)}: ${s}`;
+      pills.appendChild(sp);
+    });
+    bodyEl.appendChild(pills);
+  }
+
+  function selectByKeyboard(keyChar, stageEl, item, submitAnswer, calmMode, roundDeck) {
+    const normKey = Norm.normalizePersian(keyChar);
+    if (!normKey || normKey.length !== 1) return false;
+    const match = activeTiles.find(t => !selectedTileIds.includes(t.tileId) && Norm.normalizePersian(t.char) === normKey);
+    if (!match) return false;
+    selectedTileIds.push(match.tileId);
+    if (root.WordJumbleApp) root.WordJumbleApp.playTone('pick');
+    renderStage(stageEl, item, submitAnswer, calmMode, roundDeck);
+    return true;
+  }
+
+  function backspaceByKeyboard(stageEl, item, submitAnswer, calmMode, roundDeck) {
+    if (!selectedTileIds.length) return false;
+    selectedTileIds.pop();
+    if (root.WordJumbleApp) root.WordJumbleApp.playTone('undo');
+    renderStage(stageEl, item, submitAnswer, calmMode, roundDeck);
+    return true;
+  }
+
+  function submitByKeyboard(submitAnswer) {
+    if (!selectedTileIds.length) return false;
+    const wordAttempt = selectedTileIds.map(id => activeTiles.find(t => t.tileId === id)?.char || '').join('');
+    submitAnswer(wordAttempt, hintTier);
+    return true;
+  }
+
+  root.AFTAB_CARTRIDGE = Object.freeze({
+    meta,
+    rawBank,
+    renderStage,
+    highlightHint,
+    renderHelper,
+    selectByKeyboard,
+    backspaceByKeyboard,
+    submitByKeyboard
+  });
+})(window);
+</script>
+
+<script id="aftab-universal-shell">
+/* ═══════════════════════════════════════════════════════════════════════════
+   پوستهٔ یکپارچهٔ کارخانهٔ آفتاب (Aftab Universal Shell v6.3 / AMFE)
+   - بدون باخت و جان (حذف کامل شمارندهٔ جان و باخت)
+   - پایش خستگی شناختی ۱۸۰ ثانیه (Fatigue Watchdog)
+   - تلفظ صوتی آواخوان (AvakhanEngine) + سنتز Web Audio
+   - کارنامه ۳ زبانه (معلم + سناریوی فردا، نامه به خانه والدین، منشور حریم خصوصی)
+   - صادرات ایزوله دانش‌آموز بدون تورم Base64
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  const A = window.AftabMath;
+  const Norm = A.AvakhanNorm;
+  const Cart = window.AFTAB_CARTRIDGE;
+  const $ = id => document.getElementById(id);
+
+  let preset = null;
+  try { preset = JSON.parse($('student-preset').textContent); } catch (_) { preset = null; }
+  const isStudent = !!(preset && preset.studentLocked === true);
+
+  let state = {
+    grade: 2,
+    deck: [],
+    idx: 0,
+    solvedIds: [],
+    score: 0,
+    events: [],
+    misclicks: 0,
+    fatigueShown: false
+  };
+
+  let soundEnabled = true;
+  let calmMode = false;
+  let audioCtx = null;
+  let clock = { stored: 0, mark: performance.now(), running: true };
+
+  /* موتور تلفظ صوتی آواخوان (AvakhanEngine) + افکت‌های Web Audio */
+  const AvakhanEngine = {
+    play(word, clue) {
+      if (!soundEnabled || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const voices = window.speechSynthesis.getVoices();
+        const faVoice = voices.find(v => /^fa(?:-|_|$)/i.test(v.lang));
+        const text = clue ? `${word}. ${clue}` : word;
+        const u = new SpeechSynthesisUtterance(text);
+        if (faVoice) { u.voice = faVoice; u.lang = faVoice.lang; }
+        else { u.lang = 'fa-IR'; }
+        u.rate = 0.88;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  };
+
+  function playTone(kind) {
+    if (!soundEnabled) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      if (kind === 'success') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f, now + idx * 0.06);
+          g.gain.setValueAtTime(0.07, now + idx * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.06 + 0.25);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now + idx * 0.06); o.stop(now + idx * 0.06 + 0.27);
+        });
+        return;
+      }
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine';
+      if (kind === 'pick') {
+        o.frequency.setValueAtTime(580, now);
+        o.frequency.exponentialRampToValueAtTime(760, now + 0.07);
+      } else if (kind === 'undo') {
+        o.frequency.setValueAtTime(440, now);
+        o.frequency.exponentialRampToValueAtTime(310, now + 0.07);
+      } else {
+        o.frequency.setValueAtTime(320, now);
+        o.frequency.exponentialRampToValueAtTime(260, now + 0.14);
+      }
+      g.gain.setValueAtTime(0.045, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + 0.16);
+    } catch (_) {}
+  }
+
+  function elapsedSec() {
+    return (clock.stored + (clock.running ? performance.now() - clock.mark : 0)) / 1000;
+  }
+
+  function shouldClockRun() {
+    const anyModalOpen = ['builderDialog', 'confirmDialog', 'analyticsModal'].some(id => $(id) && $(id).open);
+    const teacherOpen = $('teacherPanel') && !$('teacherPanel').hidden;
+    const fatigueOpen = $('fatigueBanner') && !$('fatigueBanner').hidden;
+    return !document.hidden && !anyModalOpen && !teacherOpen && !fatigueOpen && state.solvedIds.length < state.deck.length;
+  }
+
+  function syncClock() {
+    const now = performance.now();
+    if (clock.running) clock.stored += Math.max(0, now - clock.mark);
+    clock.mark = now;
+    clock.running = shouldClockRun();
+    const sec = Math.floor(elapsedSec());
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    $('hudTimer').textContent = A.toFa(mm) + ':' + A.toFa(ss);
+
+    // پایش خستگی شناختی پس از ۱۸۰ ثانیه مداوم (Fatigue Watchdog)
+    if (sec >= 180 && !state.fatigueShown) {
+      state.fatigueShown = true;
+      $('fatigueBanner').hidden = false;
+      syncClock();
+    }
+  }
+
+  function setFeedback(kind, title, text) {
+    const box = $('feedbackBox');
+    box.className = 'feedback panel' + (kind ? ' ' + kind : '');
+    $('feedbackTitle').textContent = title;
+    $('feedbackText').textContent = text;
+    $('feedbackIcon').textContent = kind === 'warn' ? '◇' : kind === 'ok' ? '✦' : '💡';
+  }
+
+  function renderDiscoveredList() {
+    const host = $('discoveredList');
+    host.replaceChildren();
+    state.deck.forEach((item, i) => {
+      const isSolved = state.solvedIds.includes(item.id);
+      const isActive = i === state.idx;
+      const card = document.createElement('div');
+      card.className = 'word-card' + (isSolved ? ' solved' : isActive ? ' active' : '');
+
+      const info = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = isSolved ? `✓ ${item.word}` : `واژهٔ ${A.toFa(i + 1)} (${A.toFa(Norm.tokenize(item.word).length)} حرف)`;
+      const small = document.createElement('small');
+      small.textContent = isSolved ? (Array.isArray(item.syllables) ? item.syllables.join(' - ') : item.clue) : item.clue;
+      info.append(strong, small);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'button secondary';
+      btn.style.minHeight = '36px';
+      btn.style.padding = '4px 10px';
+      btn.style.fontSize = '12px';
+      btn.textContent = isSolved ? '🔊' : (isActive ? 'در حال ساخت' : 'انتخاب');
+      btn.setAttribute('aria-label', isSolved ? `تلفظ واژه ${item.word}` : `انتخاب واژه ${A.toFa(i + 1)}`);
+      btn.addEventListener('click', () => {
+        if (isSolved) {
+          AvakhanEngine.play(item.word, item.clue);
+        } else {
+          state.idx = i;
+          renderAll();
+        }
+      });
+
+      card.append(info, btn);
+      host.appendChild(card);
+    });
+  }
+
+  function handleWordSubmit(submittedWord, hintTier) {
+    const item = state.deck[state.idx];
+    if (!item || state.solvedIds.includes(item.id)) return;
+
+    const ok = Norm.equals(item.word, submittedWord);
+    const diag = ok ? { topCode: null, confidence: 0, candidates: [] } : A.diagnoseWordError(item.word, submittedWord, state.events);
+
+    state.events.push({
+      question_id: item.id,
+      grade: item.grade,
+      skill: item.skill || 'word_building',
+      correct: ok,
+      submitted: submittedWord,
+      expected: item.word,
+      code: diag.topCode,
+      confidence: diag.confidence,
+      hint_level: hintTier || 0
+    });
+
+    if (ok) {
+      state.solvedIds.push(item.id);
+      state.score += 100;
+      playTone('success');
+      AvakhanEngine.play(item.word, '');
+      setFeedback('ok', `آفرین! واژهٔ «${item.word}» کشف شد!`, `تلفظ واژه پخش شد. ${state.solvedIds.length < state.deck.length ? 'به واژهٔ بعدی برویم!' : 'همهٔ واژگان این دور کشف شدند!'}`);
+
+      const nextUnsolved = state.deck.findIndex(w => !state.solvedIds.includes(w.id));
+      if (nextUnsolved !== -1) {
+        state.idx = nextUnsolved;
+      } else {
+        setTimeout(() => showReport('teacher'), 650);
+      }
+      renderAll();
+    } else {
+      playTone('retry');
+      const hintsMap = {
+        incomplete_word_length: `تعداد حروف انتخابی کمتر از ${A.toFa(Norm.tokenize(item.word).length)} حرفِ واژهٔ هدف است.`,
+        extra_letter_added: `تعداد حروف بیشتر از ${A.toFa(Norm.tokenize(item.word).length)} حرف است؛ حرف اضافی را بردار.`,
+        homophone_letter_confusion: 'به حروف هم‌آوا (مثل س/ص/ث، ت/ط، ز/ذ/ض/ظ یا ق/غ) دقت بیشتری کن!',
+        letter_transposition: 'همهٔ حروف درست‌اند، فقط جای دو حرف جابه‌جا شده است!',
+        orthographic_substitution: 'یکی از حروف با املای درست واژه تفاوت دارد؛ دوباره بخش‌شناسی کن.'
+      };
+      const msg = hintsMap[diag.topCode] || 'ترتیب حروف را دوباره بررسی کن؛ هیچ امتیازی کم نشد!';
+      setFeedback('warn', 'نزدیک شدی! دوباره تلاش کن', msg);
+      renderAll();
+    }
+  }
+
+  function renderAll() {
+    const item = state.deck[state.idx];
+    if (!item) return;
+
+    $('gradeBadge').textContent = 'پایهٔ ' + A.numToWord(item.grade);
+    $('hudCurrent').textContent = A.toFa(state.idx + 1);
+    $('hudTotal').textContent = A.toFa(state.deck.length);
+    $('hudScore').textContent = A.toFa(state.score);
+    $('progressLabel').textContent = `${A.toFa(state.solvedIds.length)} از ${A.toFa(state.deck.length)}`;
+    $('progressBar').setAttribute('aria-valuemax', String(state.deck.length));
+    $('progressBar').setAttribute('aria-valuenow', String(state.solvedIds.length));
+    $('progressFill').style.width = (100 * state.solvedIds.length / state.deck.length) + '%';
+
+    const lastEv = state.events[state.events.length - 1];
+    const statusTag = state.solvedIds.length === state.deck.length ? 'DONE' : (lastEv && !lastEv.correct ? 'RETRY' : 'OK');
+    $('liveClassCode').textContent = `G${item.grade}-W${state.idx + 1}/${state.deck.length} | ${statusTag}`;
+
+    Cart.renderStage($('cartridgeStageHost'), item, handleWordSubmit, calmMode, state.deck);
+    Cart.renderHelper($('cartridgeHelperHost'), item, item.grade);
+    renderDiscoveredList();
+    syncClock();
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function startRound(grade, customDeck) {
+    const g = Number(grade) || 2;
+    const pool = Array.isArray(customDeck) && customDeck.length
+      ? customDeck
+      : Cart.rawBank.filter(w => w.grade === g);
+    const chosen = shuffleArray(pool).slice(0, Cart.meta.itemsPerRound).map(w => {
+      const copy = Object.assign({}, w);
+      delete copy._tiles;
+      delete copy._lastWord;
+      return copy;
+    });
+    if (!chosen.length) return false;
+
+    state = {
+      grade: g,
+      deck: chosen,
+      idx: 0,
+      solvedIds: [],
+      score: 0,
+      events: [],
+      misclicks: 0,
+      fatigueShown: false
+    };
+    $('fatigueBanner').hidden = true;
+    clock = { stored: 0, mark: performance.now(), running: true };
+    setFeedback('', 'آمادهٔ واژه‌سازی', 'حروف واژه را به ترتیب لمس کن یا با صفحه‌کلید تایپ کن.');
+    renderAll();
+    return true;
+  }
+
+  /* پشتیبانی کامل از صفحه‌کلید فیزیکی (WCAG 2.2 AA) */
+  document.addEventListener('keydown', e => {
+    const activeTag = document.activeElement && document.activeElement.tagName;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
+    if (['builderDialog', 'confirmDialog', 'analyticsModal'].some(id => $(id) && $(id).open)) return;
+
+    const item = state.deck[state.idx];
+    if (!item || state.solvedIds.includes(item.id)) return;
+
+    if (e.key === 'Backspace') {
+      if (Cart.backspaceByKeyboard($('cartridgeStageHost'), item, handleWordSubmit, calmMode, state.deck)) {
+        e.preventDefault();
+      }
+    } else if (e.key === 'Enter') {
+      if (Cart.submitByKeyboard(handleWordSubmit)) {
+        e.preventDefault();
+      }
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (Cart.selectByKeyboard(e.key, $('cartridgeStageHost'), item, handleWordSubmit, calmMode, state.deck)) {
+        e.preventDefault();
+      }
+    }
+  });
+
+  /* کارنامه ۳ زبانه (معلم + سناریوی فردا، نامه به خانه والدین، منشور حریم خصوصی) */
+  function buildReport() {
+    const base = A.buildAnalyticsSchemaV1({
+      grade: state.grade,
+      game: 'aftab_word_jumble_pro',
+      session: {
+        words_total: state.deck.length,
+        words_discovered: state.solvedIds.length,
+        score: state.score,
+        time_total_sec: Math.floor(elapsedSec()),
+        ui_misclicks: state.misclicks
+      },
+      events: state.events
+    });
+    if (window.__AFTAB_CO_DESIGN_LOG__) base.co_design_log = window.__AFTAB_CO_DESIGN_LOG__;
+    return base;
+  }
+
+  function buildParentLetter() {
+    const done = state.solvedIds.length, total = state.deck.length;
+    return {
+      title: '🏡 نامه به خانه — گزارش واژه‌آموزی فرزند شما',
+      summary: `فرزند شما امروز در بازی «جورچین واژگان فارسی آفتاب» (پایهٔ ${A.numToWord(state.grade)})، ${A.toFa(done)} واژه از ${A.toFa(total)} واژهٔ درسی را با موفقیت کشف و تلفظ کرد. در این بازی هیچ نمرهٔ منفی یا باختی وجود ندارد.`,
+      activities: [
+        '🔤 بازی بخش‌شناسی در خانه: هنگام خواندن داستان شب، ۳ کلمهٔ جدید را انتخاب کنید و با دست زدن، تعداد بخش‌های هر کلمه را بشمارید.',
+        '✍️ بازی کارت حروف: حروف یک کلمهٔ ۵ حرفی را روی تکه‌های کاغذ بنویسید، به هم بریزید و از کودک بخواهید کلمه را بسازد.',
+        '👂 بازی حروف هم‌آوا: با هم کلماتی که صدای «ز» یا «س» دارند (مثل سبز، صابون، زمین) پیدا کنید و شکل نوشتن آن‌ها را مقایسه نمایید.'
+      ]
+    };
+  }
+
+  function showReport(tabName) {
+    const r = buildReport();
+    const an = $('anContent');
+    an.replaceChildren();
+
+    const metrics = document.createElement('div');
+    metrics.className = 'report-metrics';
+    [
+      ['واژگان کشف‌شده', `${A.toFa(state.solvedIds.length)} از ${A.toFa(state.deck.length)}`],
+      ['تعداد تلاش‌ها', A.toFa(r.summary.attempts)],
+      ['زمان آرام', $('hudTimer').textContent]
+    ].forEach(([lbl, val]) => {
+      const box = document.createElement('div');
+      const sm = document.createElement('small'); sm.textContent = lbl;
+      const st = document.createElement('strong'); st.textContent = val;
+      box.append(sm, st); metrics.appendChild(box);
+    });
+
+    const sc = document.createElement('div');
+    sc.className = 'scenario-card';
+    sc.innerHTML = '<strong>پیشنهاد دست‌ورزی CPA و سناریوی اقدام کلاسی فردا (L3.C3):</strong><br>' +
+      '• گام ۱ (پای تخته — ۵ دقیقه): واژگان دارای حروف هم‌آوا یا چندبخشی این دور را بخش‌بندی کنید.<br>' +
+      '• گام ۲ (دست‌ورزی با کارت حروف): دانش‌آموزان با کارت‌های مقوایی حروف مقطع، واژگان هم‌خانواده بسازند.<br>' +
+      '• گام ۳ (پرسش تکوینی فردا): ساخت یک جملهٔ کوتاه با دو واژه از واژگان کشف‌شدهٔ امروز.';
+
+    an.append(metrics, sc);
+
+    const pData = buildParentLetter();
+    const pPane = $('parentContent');
+    pPane.replaceChildren();
+    const pCard = document.createElement('div');
+    pCard.className = 'parent-letter';
+    const ph = document.createElement('strong'); ph.style.color = 'var(--brand)'; ph.textContent = pData.title;
+    const pp = document.createElement('p'); pp.textContent = pData.summary;
+    const pBox = document.createElement('div'); pBox.className = 'parent-box';
+    pData.activities.forEach(act => {
+      const ap = document.createElement('p'); ap.style.margin = '4px 0'; ap.textContent = act; pBox.appendChild(ap);
+    });
+    pCard.append(ph, pp, pBox);
+    pPane.appendChild(pCard);
+
+    switchReportTab(tabName || 'teacher');
+    if (!$('analyticsModal').open) $('analyticsModal').showModal();
+    syncClock();
+  }
+
+  function switchReportTab(name) {
+    [['teacher', 'tabBtnTeacher', 'anContent'], ['parent', 'tabBtnParent', 'parentContent'], ['privacy', 'tabBtnPrivacy', 'privacyContent']].forEach(([key, bId, pId]) => {
+      const active = key === name;
+      $(bId).classList.toggle('active', active);
+      $(bId).setAttribute('aria-selected', String(active));
+      $(pId).hidden = !active;
+    });
+  }
+
+  /* دیالوگ تأیید بومی + تله فوکوس */
+  let pendingConfirm = null;
+  function requestConfirm(msg, action) {
+    if (state.events.length === 0) { action(); return; }
+    pendingConfirm = action;
+    $('confirmText').textContent = msg;
+    $('confirmDialog').showModal();
+    $('btnConfirmCancel').focus();
+    syncClock();
+  }
+
+  $('btnConfirmCancel')?.addEventListener('click', () => { pendingConfirm = null; $('confirmDialog').close(); syncClock(); });
+  $('btnCloseConfirm')?.addEventListener('click', () => { pendingConfirm = null; $('confirmDialog').close(); syncClock(); });
+  $('btnConfirmProceed')?.addEventListener('click', () => {
+    const fn = pendingConfirm; pendingConfirm = null; $('confirmDialog').close(); syncClock(); if (fn) fn();
+  });
+
+  function trapFocus(dlg) {
+    if (!dlg) return;
+    dlg.addEventListener('keydown', e => {
+      if (e.key !== 'Tab') return;
+      const nodes = [...dlg.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])')].filter(n => !n.hidden);
+      if (!nodes.length) return;
+      const first = nodes[0], last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
+  ['builderDialog', 'confirmDialog', 'analyticsModal'].forEach(id => trapFocus($(id)));
+
+  /* رویدادهای عمومی رابط کاربری */
+  $('btnPronounce').addEventListener('click', () => {
+    const item = state.deck[state.idx];
+    if (item) AvakhanEngine.play(state.solvedIds.includes(item.id) ? item.word : '', item.clue);
+  });
+
+  $('btnSound').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    $('btnSound').setAttribute('aria-pressed', String(soundEnabled));
+    $('btnSound').querySelector('span').textContent = soundEnabled ? '🔔 صدا روشن' : '🔕 صدا خاموش';
+    if (!soundEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  });
+
+  $('btnCalmSensory').addEventListener('click', () => {
+    calmMode = document.body.classList.toggle('sensory-calm');
+    $('btnCalmSensory').setAttribute('aria-pressed', String(calmMode));
+    $('btnCalmSensory').querySelector('span').textContent = calmMode ? '🧘 آرامش حسی: فعال' : '🧘 آرامش حسی';
+    renderAll();
+  });
+
+  $('btnDismissFatigue').addEventListener('click', () => {
+    $('fatigueBanner').hidden = true;
+    syncClock();
+  });
+
+  $('themeSelect').addEventListener('change', e => {
+    document.documentElement.dataset.theme = e.target.value;
+  });
+
+  $('btnQuickRestart').addEventListener('click', () => {
+    requestConfirm('شروع مجدد، واژگان کشف‌شدهٔ این دور را بازنشانی می‌کند. ادامه می‌دهید؟', () => {
+      startRound(state.grade, isStudent ? preset.deck : null);
+    });
+  });
+
+  /* کارگاه ساخت واژه توسط دانش‌آموز (L2.C2) */
+  $('btnOpenBuilder').addEventListener('click', () => {
+    $('bldStatusMsg').textContent = '';
+    $('builderDialog').showModal();
+    syncClock();
+  });
+  $('btnCloseBuilder').addEventListener('click', () => { $('builderDialog').close(); syncClock(); });
+  $('btnCancelBuilder').addEventListener('click', () => { $('builderDialog').close(); syncClock(); });
+  $('btnSaveCustomWord').addEventListener('click', () => {
+    const rawWord = Norm.normalizeDisplay($('bldWord').value || '');
+    const chars = Norm.tokenize(rawWord);
+    const clue = ($('bldClue').value || 'واژهٔ طراحی‌شدهٔ هم‌کلاسی').trim();
+    if (chars.length < 2 || chars.length > 8 || /[^آ-ی]/.test(chars.join(''))) {
+      $('bldStatusMsg').textContent = 'لطفاً یک واژهٔ فارسی معتبر بین ۲ تا ۸ حرف وارد کن.';
+      return;
+    }
+    const newItem = {
+      id: 'student-word-' + (state.deck.length + 1),
+      grade: state.grade,
+      word: chars.join(''),
+      clue,
+      syllables: [chars.join('')],
+      skill: 'student_co_created',
+      source: 'student_co_created'
+    };
+    state.deck.splice(state.idx, 0, newItem);
+    $('builderDialog').close();
+    setFeedback('ok', '🛠️ معمای واژهٔ تو ساخته شد!', 'حروف واژهٔ جدید درهم ریخته شدند؛ حالا خودت یا دوستت آن را حل کنید.');
+    renderAll();
+  });
+
+  /* کارنامه و پشتیبان */
+  $('btnReview').addEventListener('click', () => showReport('teacher'));
+  $('btnCloseModal').addEventListener('click', () => { $('analyticsModal').close(); syncClock(); });
+  $('btnCloseReport').addEventListener('click', () => { $('analyticsModal').close(); syncClock(); });
+  $('btnNewRoundFromModal')?.addEventListener('click', () => { $('analyticsModal').close(); startRound(state.grade, isStudent ? preset.deck : null); });
+  $('tabBtnTeacher').addEventListener('click', () => switchReportTab('teacher'));
+  $('tabBtnParent').addEventListener('click', () => switchReportTab('parent'));
+  $('tabBtnPrivacy').addEventListener('click', () => switchReportTab('privacy'));
+
+  function downloadText(name, content, type) {
+    const blob = new Blob([content], { type: type + ';charset=utf-8' });
+    const a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  $('btnDownloadJson').addEventListener('click', () => {
+    downloadText('word-jumble-analytics.json', JSON.stringify(buildReport(), null, 2), 'application/json');
+  });
+
+  $('btnCopyParentLetter').addEventListener('click', () => {
+    const p = buildParentLetter();
+    const txt = p.title + '\n' + p.summary + '\n\n' + p.activities.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+    setFeedback('ok', 'نامهٔ والدین کپی شد', 'متن غیرفنی گزارش در حافظه کپی شد و آمادهٔ ارسال به خانواده است.');
+  });
+
+  $('btnSaveCheckpoint').addEventListener('click', () => {
+    const cp = { schema: 'aftab.wordjumble.checkpoint/v1', elapsedSec: elapsedSec(), state };
+    downloadText('word-jumble-progress.json', JSON.stringify(cp, null, 2), 'application/json');
+    $('checkpointMessage').textContent = '✓ فایل پیشرفت ذخیره شد.';
+  });
+
+  $('checkpointInput').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (data && data.schema === 'aftab.wordjumble.checkpoint/v1' && data.state && Array.isArray(data.state.deck)) {
+        state = data.state;
+        clock = { stored: (Number(data.elapsedSec) || 0) * 1000, mark: performance.now(), running: true };
+        $('analyticsModal').close();
+        renderAll();
+        setFeedback('ok', 'پیشرفت بازیابی شد', 'واژگان و امتیازهای ذخیره‌شده بازگردانده شدند.');
+      }
+    } catch (_) {
+      $('checkpointMessage').textContent = 'فایل پشتیبان معتبر نیست.';
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  $('appRoot').addEventListener('click', e => {
+    if (e.detail > 0 && e.target instanceof Element && !e.target.closest('button,input,select,textarea,summary,dialog')) {
+      state.misclicks++;
+    }
+  });
+
+  document.addEventListener('visibilitychange', syncClock);
+  setInterval(syncClock, 500);
+
+  if (isStudent) {
+    document.body.classList.add('student-mode');
+    $('rolePill').textContent = '🎓 ایستگاه واژه‌سازی دانش‌آموز';
+    if (preset.theme) { document.documentElement.dataset.theme = preset.theme; $('themeSelect').value = preset.theme; }
+    startRound(preset.grade || 2, preset.deck);
+  } else {
+    startRound(2, null);
+  }
+
+  window.WordJumbleApp = { getState: () => state, startRound, setFeedback, playTone, downloadText, requestConfirm };
+})();
+</script>
+
+<script id="word-jumble-teacher" data-teacher-only>
+/* ═══════════════════════════════════════════════════════════════════════════
+   لایهٔ آموزگار (Teacher Layer) — پارسر CSV و صادرات فایل ایزوله دانش‌آموز بدون تورم
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  const A = window.AftabMath, Norm = A.AvakhanNorm, app = window.WordJumbleApp, $ = id => document.getElementById(id);
+  if (!app) return;
+
+  const cleanTemplate = document.documentElement.cloneNode(true);
+  let importedDeck = [];
+
+  function parseWordCSV(text) {
+    const raw = String(text || '').replace(/^\uFEFF/, '');
+    if (raw.length > 262144) return { items: [], errors: ['حجم فایل بیش از ۲۵۶ کیلوبایت است.'] };
+    const lines = raw.split(/\r?\n/).filter(l => l.trim());
+    if (lines.length > 201) return { items: [], errors: ['بیش از ۲۰۰ ردیف در فایل وجود دارد.'] };
+    const items = [], errors = [];
+    lines.forEach((line, idx) => {
+      const cols = line.split(/[,;\t]/).map(c => c.replace(/^"|"$/g, '').trim());
+      const gStr = A.toEn(cols[0] || '');
+      if (idx === 0 && /^(grade|پایه|پايه)$/i.test(gStr)) return;
+      if (!/^[1-6]$/.test(gStr)) { errors.push(`ردیف ${A.toFa(idx + 1)}: پایه باید بین ۱ تا ۶ باشد.`); return; }
+      const word = Norm.tokenize(cols[1] || '').join('');
+      const clue = (cols[2] || '').trim();
+      const syl = (cols[3] || '').split(/[-|]/).map(s => s.trim()).filter(Boolean);
+      if (word.length < 2 || word.length > 10 || !clue) {
+        errors.push(`ردیف ${A.toFa(idx + 1)}: واژه (۲ تا ۱۰ حرف) یا سرنخ معنایی نامعتبر است.`);
+        return;
+      }
+      items.push({
+        id: 'csv-wj-' + (idx + 1),
+        grade: Number(gStr),
+        word,
+        clue,
+        syllables: syl.length ? syl : [word],
+        skill: 'teacher_csv_word',
+        source: 'teacher_csv_unverified'
+      });
+    });
+    return { items, errors };
+  }
+
+  $('btnTeacher').addEventListener('click', () => {
+    const p = $('teacherPanel');
+    p.hidden = !p.hidden;
+    $('btnTeacher').setAttribute('aria-expanded', String(!p.hidden));
+  });
+
+  $('btnClearCSV').addEventListener('click', () => {
+    $('csvInput').value = '';
+    importedDeck = [];
+    $('csvErrors').hidden = true;
+    $('teacherMessage').textContent = 'فایل CSV پاک شد؛ «شروع با تنظیمات جدید» را بزنید.';
+  });
+
+  $('csvInput').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const res = parseWordCSV(await f.text());
+      const errBox = $('csvErrors'), errList = $('csvErrorList');
+      errList.replaceChildren();
+      errBox.hidden = !res.errors.length;
+      res.errors.forEach(msg => { const li = document.createElement('li'); li.textContent = msg; errList.appendChild(li); });
+      if (!res.items.length) {
+        $('teacherMessage').textContent = 'هیچ واژهٔ معتبری در فایل یافت نشد.';
+        return;
+      }
+      importedDeck = res.items;
+      const g = Number($('gradeSelect').value);
+      const matching = importedDeck.filter(x => x.grade === g);
+      app.startRound(g, matching.length ? matching : importedDeck);
+      $('teacherMessage').textContent = `${A.toFa(res.items.length)} واژه از CSV بارگذاری شد.`;
+    } catch (_) {
+      $('teacherMessage').textContent = 'خطا در خواندن فایل UTF-8.';
+    }
+  });
+
+  $('btnReloadDeck').addEventListener('click', () => {
+    const g = Number($('gradeSelect').value);
+    const custom = importedDeck.filter(x => x.grade === g);
+    app.requestConfirm('با تغییر پایه، پیشرفت فعلی جایگزین می‌شود. ادامه می‌دهید؟', () => {
+      app.startRound(g, custom.length ? custom : null);
+      $('teacherMessage').textContent = `دور جدید برای پایهٔ ${A.numToWord(g)} آماده شد.`;
+    });
+  });
+
+  $('coDesignSession')?.addEventListener('change', syncCoDesign);
+  $('coDesignNote')?.addEventListener('input', syncCoDesign);
+  function syncCoDesign() {
+    window.__AFTAB_CO_DESIGN_LOG__ = {
+      session_id: $('coDesignSession').value,
+      note: ($('coDesignNote').value || '').trim(),
+      at: new Date().toISOString()
+    };
+  }
+
+  $('btnExportReport').addEventListener('click', () => $('btnReview').click());
+  $('btnPrivacyPolicy').addEventListener('click', () => {
+    $('btnReview').click();
+    $('tabBtnPrivacy').click();
+  });
+
+  /* صادرات ایزوله فایل دانش‌آموز بدون تورم حجم (Zero-Bloat Student Exporter) */
+  $('btnDownloadStudent').addEventListener('click', () => {
+    const s = app.getState();
+    const presetObj = {
+      studentLocked: true,
+      grade: s.grade,
+      theme: document.documentElement.dataset.theme,
+      deck: (importedDeck.filter(x => x.grade === s.grade).length ? importedDeck.filter(x => x.grade === s.grade) : Cart.rawBank.filter(x => x.grade === s.grade))
+    };
+    const clone = cleanTemplate.cloneNode(true);
+    clone.querySelectorAll('[data-teacher-only]').forEach(el => el.remove());
+    clone.querySelectorAll('dialog[open]').forEach(el => el.removeAttribute('open'));
+    clone.querySelector('body').classList.add('student-mode');
+    const rp = clone.querySelector('#rolePill');
+    if (rp) rp.textContent = '🎓 ایستگاه واژه‌سازی دانش‌آموز';
+
+    const safeJson = JSON.stringify(presetObj)
+      .replace(/</g, '\\u003c')
+      .replace(/>/g, '\\u003e')
+      .replace(/&/g, '\\u0026')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+    clone.querySelector('#student-preset').textContent = safeJson;
+
+    app.downloadText('word-jumble-student.html', '<!doctype html>\n' + clone.outerHTML, 'text/html');
+    $('teacherMessage').textContent = '✓ فایل ایزولهٔ دانش‌آموز بدون پنل معلم دانلود شد.';
+  });
+})();
+</script>
+</body>
+</html>

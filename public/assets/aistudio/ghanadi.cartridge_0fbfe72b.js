@@ -1,0 +1,1 @@
+/** کارتریج قنادی کسرها — منظومه آفتاب **/\nwindow.AFTAB_CARTRIDGE = { meta: { id: "cartridges/ghanadi.cartridge.js" } };

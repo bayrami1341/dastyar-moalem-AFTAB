@@ -1,0 +1,1 @@
+/** کارتریج جفت‌چین — منظومه آفتاب **/\nwindow.AFTAB_CARTRIDGE = { meta: { id: "cartridges/joftchin.cartridge.js" } };

@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="cyber">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070e1d">
+<title>شکارچی سیارک‌های ریاضی آفتاب | نسخهٔ ۶٫۰</title>
+<style>
+:root,html[data-theme="cyber"]{--bg:#070e1d;--bg2:#0b1830;--surface:#0f1c32;--surface2:#162a47;--line:#334e6b;--text:#f3f8ff;--muted:#b7c9dc;--accent:#6ef0d0;--ink:#042f2a;--gold:#ffd27a;--ok:#4ade80;--bad:#fb923c;--blue:#38bdf8;--red:#f87171;--focus:#ffdf91}
+html[data-theme="emerald"]{--bg:#061812;--bg2:#0a2b22;--surface:#0c241c;--surface2:#123529;--line:#315d4b;--text:#f2fff9;--muted:#b8d9c9;--accent:#8bf1bc;--ink:#062b1c;--gold:#f9d389}
+html[data-theme="plasma"]{--bg:#020409;--bg2:#101426;--surface:#090d19;--surface2:#12182b;--line:#8da8c8;--text:#fff;--muted:#edf5ff;--accent:#ffe45e;--ink:#111;--gold:#ffdb7d}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Vazirmatn","Vazir","IRANSans",Tahoma,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -25%,#1b3d66,transparent 55%),var(--bg);color:var(--text);min-height:100vh;line-height:1.6;-webkit-text-size-adjust:100%;touch-action:manipulation}
+button,select,input,textarea{font:inherit}
+button,select,summary{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* کسر عمودی استاندارد با خط افقی تضمین‌شده در تمام مرورگرها */
+.math-expr{display:inline-flex;align-items:center;justify-content:center;gap:5px;direction:ltr;unicode-bidi:isolate;font-weight:900;vertical-align:middle}
+.frac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;direction:ltr;unicode-bidi:isolate;vertical-align:middle;line-height:1.1;margin:0 5px;font-size:.92em;font-weight:900;min-width:22px}
+.frac-num{padding:0 5px 2px;display:block;width:100%;text-align:center;border-bottom:2.5px solid currentColor}
+.frac-line{display:none}
+.frac-den{padding:2px 5px 0;display:block;width:100%;text-align:center}
+
+/* نوار ابزار بالای صفحه */
+.mode-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:rgba(15,28,50,.96);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:30}
+.mode-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.btn,.field{min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);color:var(--text);font-weight:700;font-size:.83rem;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:800}
+.btn.share-btn{background:#0d3b2e;border-color:#2dd4bf;color:#a7f3d0}
+.btn.on{border-color:var(--accent);color:var(--accent);background:rgba(110,240,208,.14)}
+
+.wrap{max-width:940px;margin:0 auto;padding:10px 14px 32px;display:grid;gap:10px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h2{font-size:1rem;color:var(--accent);margin-bottom:6px}
+.note{color:var(--muted);font-size:.84rem;line-height:1.7}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+
+/* نوار ثابت و همیشه در دسترسِ انتخاب پایه (اول تا ششم) */
+.grade-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:8px}
+.grade-btn{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);color:var(--text);font-weight:800;font-size:.86rem;display:flex;align-items:center;justify-content:center;gap:5px;transition:.15s}
+.grade-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.grade-btn.active{background:var(--accent);color:var(--ink);border-color:var(--accent);box-shadow:0 0 12px rgba(110,240,208,.35)}
+
+/* نوار لابی آنلاین دونفره ۴مسیره (مشابه مار و پله) */
+.online-bar{display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px}
+.online-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.online-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#netRoom{width:108px;text-align:center;letter-spacing:2px;direction:ltr;font-size:.94rem;font-weight:800}
+.net-badge{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:800;padding:5px 12px;border-radius:20px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.net-badge.online{background:rgba(74,222,128,.14);color:var(--ok);border-color:var(--ok)}
+.net-badge.waiting{background:rgba(255,210,122,.14);color:var(--gold);border-color:var(--gold)}
+
+.reaction-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px dashed var(--line);font-size:.8rem}
+.reaction-btns{display:flex;gap:5px;flex-wrap:wrap}
+.react-chip{font:inherit;font-size:.76rem;font-weight:700;padding:4px 10px;border-radius:16px;border:1px solid var(--line);background:var(--surface2);color:var(--text);transition:.12s}
+.react-chip:hover{border-color:var(--gold);transform:scale(1.05)}
+.live-activity{font-weight:700;color:var(--gold);min-height:20px}
+
+.reaction-toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:250;background:#1e293b;color:#fff;border:2px solid var(--accent);padding:8px 20px;border-radius:24px;font-weight:800;font-size:.95rem;box-shadow:0 8px 24px #0009;pointer-events:none;opacity:0;transition:.22s}
+.reaction-toast.show{opacity:1;transform:translateX(-50%) translateY(6px)}
+
+/* نوار وضعیت بازیکنان و امتیاز */
+.hud-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px}
+.players{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.player-tag{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;background:var(--surface2);border:1.5px solid var(--line);font-size:.84rem;font-weight:800}
+.player-tag.me{border-color:var(--accent)}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.dot.blue{background:var(--blue)}.dot.red{background:var(--red)}
+.pres{width:8px;height:8px;border-radius:50%;background:#64748b;display:inline-block}
+.pres.online{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.hud-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-weight:800;font-size:.82rem}
+.pill b{color:var(--accent)}
+
+/* کارت سؤال و صحنهٔ فضایی */
+.mission{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1.5px solid var(--line);border-radius:16px}
+.q-box{flex:1;min-width:190px}
+.q-label{font-size:.82rem;color:var(--accent);font-weight:800}
+.q-prompt{font-size:.88rem;color:var(--muted)}
+.q-target{padding:8px 20px;border-radius:14px;background:#083330;border:2px solid var(--accent);font-size:clamp(1.45rem,4vw,2.05rem);font-weight:900;color:#fff;text-align:center;min-width:140px;box-shadow:0 0 18px rgba(110,240,208,.18)}
+.q-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-height:410px;min-height:280px;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:radial-gradient(ellipse at 50% 115%,#1a557066,transparent 48%),radial-gradient(circle at 20% 20%,#1e3a5f44,transparent 35%),linear-gradient(180deg,#061022,#030710);user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.arena{position:absolute;inset:0;z-index:3}
+.ast{position:absolute;width:min(22vw,96px);height:min(22vw,96px);margin:calc(min(22vw,96px)/-2);border:0;background:transparent;color:#fff;padding:0;transition:transform .14s,opacity .22s}
+.ast:hover:not(:disabled){transform:scale(1.1)}
+.ast .rock{width:100%;height:100%;border-radius:46% 54% 51% 49% / 52% 45% 55% 48%;background:radial-gradient(circle at 32% 28%,#ffe0b5,#d98238 48%,#6b3812 88%);box-shadow:inset -10px -12px 18px #0008,0 10px 24px #000a,0 0 0 2.5px rgba(255,210,122,.38);display:grid;place-items:center;font-weight:900;font-size:clamp(1.05rem,2.7vw,1.38rem);text-shadow:0 2px 4px #000;padding:4px}
+.ast.hint-glow .rock{box-shadow:0 0 26px var(--gold),0 0 0 3.5px var(--gold)}
+
+/* سفینه و لولهٔ پرتابگر متحرک با شعلهٔ پیشران */
+.ship-wrap{position:absolute;left:50%;bottom:14px;width:86px;height:66px;margin-left:-43px;z-index:3;pointer-events:none;transition:left .18s ease-out}
+.gun{position:absolute;left:50%;bottom:24px;width:12px;height:46px;margin-left:-6px;transform-origin:50% 100%;transition:transform .12s cubic-bezier(.2,.85,.2,1)}
+.gun i{display:block;width:12px;height:46px;border-radius:6px;background:linear-gradient(90deg,#7dd3fc,#fff 48%,#38bdf8);box-shadow:0 0 14px #6ef0d0aa}
+.ship-body{position:absolute;inset:auto 0 0 0;height:34px;background:linear-gradient(180deg,#38bdf8,#1e3a5f);clip-path:polygon(50% 0%,100% 75%,82% 100%,18% 100%,0% 75%);border-bottom:3px solid var(--accent)}
+.ship-core{position:absolute;left:50%;bottom:8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.ship-flame{position:absolute;left:50%;bottom:-11px;width:18px;height:16px;margin-left:-9px;background:linear-gradient(180deg,#6ef0d0,#fb923c,transparent);clip-path:polygon(20% 0%,80% 0%,50% 100%);animation:flamePulse .22s infinite alternate}
+@keyframes flamePulse{from{transform:scaleY(.8);opacity:.75}to{transform:scaleY(1.25);opacity:1}}
+
+.fb{min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-weight:800;font-size:.95rem;text-align:center;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.fb.ok{border-color:var(--ok);color:var(--ok);background:rgba(74,222,128,.08)}
+.fb.bad{border-color:var(--bad);color:var(--bad);background:rgba(251,146,60,.08)}
+.hint-banner{font-size:.9rem;color:#fff;background:var(--surface2);border:1px dashed var(--gold);border-radius:10px;padding:7px 12px;font-weight:700}
+
+/* چینه و نوار کسر کمکی */
+.helper-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+.helper-box summary{font-weight:800;font-size:.88rem;color:var(--accent);min-height:34px;display:flex;align-items:center;justify-content:space-between}
+.beads-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px;align-items:center}
+.bead-group{display:inline-flex;gap:4px;padding:5px 8px;border-radius:8px;background:var(--surface2);border:1px solid var(--line)}
+.bead{width:15px;height:15px;border-radius:50%;background:var(--accent);box-shadow:0 0 5px var(--accent)}
+.frac-bar{display:flex;width:100%;max-width:340px;height:22px;border:2px solid var(--accent);border-radius:6px;overflow:hidden;direction:ltr;margin-top:6px}
+.frac-bar span{flex:1;border-right:1px solid var(--line);background:var(--surface2)}
+.frac-bar span.on{background:var(--accent)}
+
+/* ضمیمهٔ تنظیمات پیشرفته معلم */
+.adv-box{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:8px}
+.teacher textarea{width:100%;min-height:68px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);font-size:.84rem}
+
+/* دیالوگ‌ها */
+dialog.modal{max-width:min(680px,calc(100vw - 24px));width:100%;border:2px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);padding:18px;margin:auto;box-shadow:0 24px 80px #000c}
+dialog.modal::backdrop{background:rgba(0,4,12,.76)}
+.tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.tab-btn{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-weight:800;font-size:.82rem;padding:6px 10px}
+.tab-btn.active{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.metrics div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.metrics strong{display:block;font-size:1.25rem;color:var(--accent)}
+.scenario{background:var(--bg2);border-right:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:.85rem;line-height:1.8}
+.parent-card{background:var(--bg2);border:2px dashed var(--accent);border-radius:14px;padding:14px;font-size:.88rem;line-height:1.9}
+
+body.locked-student [data-teacher-only]{display:none!important}
+body.sensory-calm *,body.sensory-calm *::before,body.sensory-calm *::after{animation:none!important;transition:none!important}
+@media(max-width:680px){
+  .grade-bar{grid-template-columns:repeat(3,1fr)}
+  .metrics{grid-template-columns:1fr}
+  .mission{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="reaction-toast" id="reactionToast" role="status" aria-live="polite"></div>
+
+<!-- نوار ابزار بالا -->
+<header class="mode-bar">
+  <div class="mode-group">
+    <strong>🚀 شکارچی سیارک‌های آفتاب</strong>
+    <button type="button" class="btn" id="btnTeacher" data-teacher-only>👩‍🏫 پنل معلم</button>
+    <button type="button" class="btn share-btn" id="btnDownloadStu" data-teacher-only>📥 دانلود فایل دانش‌آموز</button>
+    <button type="button" class="btn" id="btnBuilder">🛠️ ساخت سؤال من</button>
+    <button type="button" class="btn" id="btnReportTop">📊 کارنامه و نامهٔ والدین</button>
+  </div>
+  <div class="mode-group">
+    <select id="themeSelect" class="field" aria-label="پوستهٔ صفحه">
+      <option value="cyber">پوسته: آسمان شب</option>
+      <option value="emerald">پوسته: زمردی</option>
+      <option value="plasma">پوسته: کنتراست بالا</option>
+    </select>
+    <button type="button" class="btn" id="btnCalm">🧘 آرامش حسی</button>
+    <button type="button" class="btn on" id="btnSound">🔊 صدا: روشن</button>
+  </div>
+</header>
+
+<main class="wrap" id="appRoot">
+  <!-- پنل معلم (خلوت + ضمیمهٔ تنظیمات پیشرفته با تیک) -->
+  <section class="card teacher" id="teacherPanel" data-teacher-only hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h2>👩‍🏫 میز کار سادهٔ آموزگار</h2>
+      <button type="button" class="btn" id="btnCloseTeacher">✕ بستن پنل معلم</button>
+    </div>
+    <div class="row">
+      <label class="note">پایهٔ تحصیلی:
+        <select id="gradeSelect" class="field">
+          <option value="1">پایهٔ اول</option><option value="2">پایهٔ دوم</option>
+          <option value="3">پایهٔ سوم</option><option value="4">پایهٔ چهارم</option>
+          <option value="5" selected>پایهٔ پنجم</option><option value="6">پایهٔ ششم</option>
+        </select>
+      </label>
+      <label class="note">بارگذاری اکسل (CSV):
+        <input type="file" id="csvFile" accept=".csv,.txt" class="field">
+      </label>
+      <button type="button" class="btn" id="btnSampleCsv">📥 نمونه CSV</button>
+      <button type="button" class="btn primary" id="btnApplyTeacher">▶ شروع با این تنظیمات</button>
+    </div>
+    <p class="note" id="teacherMsg" style="margin-top:6px;color:var(--gold)">۱۰ سؤال استاندارد برای هر پایه آماده است.</p>
+
+    <div class="row">
+      <label style="display:flex;align-items:center;gap:7px;font-weight:800;font-size:.86rem;cursor:pointer;color:var(--accent)">
+        <input type="checkbox" id="chkAdvanced" style="width:17px;height:17px;accent-color:var(--accent)">
+        <span>⚙️ نمایش ضمیمه و تنظیمات پیشرفتهٔ معلم</span>
+      </label>
+    </div>
+    <div id="advancedAppendix" class="adv-box" hidden>
+      <label style="display:flex;align-items:center;gap:6px;font-size:.84rem;font-weight:700">
+        <input type="checkbox" id="procToggle" style="width:16px;height:16px;accent-color:var(--accent)">
+        افزودن ۵ سؤالِ جدید با مولد هوشمند به انتهای آزمون
+      </label>
+      <div>
+        <label class="note">ورود متنی سؤال (هر خط: <code>سؤال | جواب درست | گزینه ۲ | گزینه ۳ | راهنما</code>):</label>
+        <textarea id="customBank" dir="ltr" placeholder="1/2 + 1/4 = ? | 3/4 | 2/6 | 1/6 | مخرج مشترک چهار است"></textarea>
+        <button type="button" class="btn" id="btnApplyCustom" style="margin-top:4px">اعمال سؤال‌های متنی</button>
+      </div>
+      <div class="row">
+        <label class="note">یادداشت معلم در کارنامه:
+          <input type="text" id="coDesignNote" class="field" style="min-width:240px" placeholder="نکتهٔ آموزشی برای ذخیره در گزارش...">
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- نوار ثابت انتخاب پایه (پایه‌های اول تا ششم — همیشه قابل کلیک) -->
+  <nav class="grade-bar" id="gradeBar" aria-label="انتخاب پایهٔ تحصیلی">
+    <button type="button" class="grade-btn" data-grade="1">⭐ پایهٔ اول</button>
+    <button type="button" class="grade-btn" data-grade="2">⭐ پایهٔ دوم</button>
+    <button type="button" class="grade-btn" data-grade="3">⭐ پایهٔ سوم</button>
+    <button type="button" class="grade-btn" data-grade="4">⭐ پایهٔ چهارم</button>
+    <button type="button" class="grade-btn active" data-grade="5">⭐ پایهٔ پنجم</button>
+    <button type="button" class="grade-btn" data-grade="6">⭐ پایهٔ ششم</button>
+  </nav>
+
+  <!-- نوار بازی دونفره آنلاین ۴مسیره (در دو لوکیشن مجزا مانند مار و پله) -->
+  <section class="online-bar" aria-label="اتاق بازی دونفره آنلاین">
+    <div class="online-row">
+      <div class="online-controls">
+        <select id="netRole" class="field" aria-label="انتخاب حالت بازی">
+          <option value="local">📱 بازی تک‌نفره (روی همین دستگاه)</option>
+          <option value="host">🟦 میزبان آنلاین (آبی — ساخت اتاق)</option>
+          <option value="guest">🟥 مهمان آنلاین (قرمز — ورود به اتاق)</option>
+        </select>
+        <input type="text" id="netRoom" class="field" maxlength="6" inputmode="numeric" placeholder="کد (مثلاً ۴۸۲۹)">
+        <button type="button" class="btn primary" id="btnNetConnect">اتصال / ساخت اتاق</button>
+        <button type="button" class="btn" id="btnCopyRoom">📋 کپی کد</button>
+        <button type="button" class="btn" id="btnNetDisconnect">قطع اتصال</button>
+      </div>
+      <div class="net-badge" id="netStatus" role="status" aria-live="polite">⚪ تک‌نفره (آفلاین)</div>
+    </div>
+    <div class="reaction-bar">
+      <div class="live-activity" id="liveActivityText">💡 برای بازی دونفره از دو مکان مختلف، یک نفر «میزبان» و دیگری «مهمان» شود و کد ۴رقمی یکسان بزند.</div>
+      <div class="reaction-btns">
+        <button type="button" class="react-chip" data-react="👏 آفرین!">👏 آفرین!</button>
+        <button type="button" class="react-chip" data-react="🚀 چه شلیکی!">🚀 چه شلیکی!</button>
+        <button type="button" class="react-chip" data-react="🤔 خوب فکر کن!">🤔 فکر کن!</button>
+        <button type="button" class="react-chip" data-react="🎉 عالی بود!">🎉 عالی!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- نوار وضعیت بازیکنان و امتیاز -->
+  <div class="hud-bar">
+    <div class="players">
+      <div class="player-tag me" id="tagBlue">
+        <span class="pres online" id="presBlue"></span>
+        <span class="dot blue"></span>
+        <span id="labelBlue">امتیاز من: ۰</span>
+      </div>
+      <div class="player-tag" id="tagRed" hidden>
+        <span class="pres" id="presRed"></span>
+        <span class="dot red"></span>
+        <span id="labelRed">همبازی: ۰</span>
+      </div>
+    </div>
+    <div class="hud-pills">
+      <span class="pill">سؤال <b id="hN">۱</b> از <b id="hT">۱۰</b></span>
+      <span class="pill">سپر محافظ <b id="hSh">۰</b></span>
+      <span class="pill">◷ <b id="hTimer" dir="ltr">۰۰:۰۰</b></span>
+    </div>
+  </div>
+
+  <!-- صحنهٔ اصلی بازی (بلافاصله باز و آمادهٔ شلیک تک‌کلیکی) -->
+  <section id="playArea">
+    <div class="mission">
+      <div class="q-box">
+        <div class="q-label" id="qLabel">سؤال ۱ از ۱۰ · پایهٔ ۵</div>
+        <p class="q-prompt">روی سیارکی که جوابِ این عبارت است کلیک کن تا سفینه شلیک کند:</p>
+      </div>
+      <div class="q-target" id="qTarget" aria-live="polite">—</div>
+      <div class="q-actions">
+        <button type="button" class="btn" id="btnSpeak">🔊 خواندن سؤال</button>
+        <button type="button" class="btn" id="btnHint">💡 راهنما</button>
+        <button type="button" class="btn" id="btnRestartDeck">↻۱۰ سؤال جدید</button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="arena" id="arena" role="group" aria-label="سیارک‌های پاسخ"></div>
+      <div class="ship-wrap" id="shipWrap">
+        <div class="gun" id="gun"><i></i></div>
+        <div class="ship-body"></div>
+        <div class="ship-core"></div>
+        <div class="ship-flame"></div>
+      </div>
+      <canvas id="cv"></canvas>
+    </div>
+
+    <div class="fb" id="fb" role="status" aria-live="polite">
+      <span id="fbText">روی سیارکِ درست کلیک کن تا سفینه شلیک کند!</span>
+      <div id="hintBanner" class="hint-banner" hidden></div>
+    </div>
+
+    <details class="helper-box" id="visualHelper">
+      <summary><span>🧮 شکل و چینه‌های کمکی (بدون کم شدن امتیاز)</span><span>＋</span></summary>
+      <div id="helperBody" style="padding-top:8px"></div>
+    </details>
+  </section>
+</main>
+
+<!-- دیالوگ ۱: کارنامه، نامهٔ والدین و حریم خصوصی (به زبان فارسی ساده و روان) -->
+<dialog class="modal" id="analyticsModal" aria-labelledby="repTitle">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 id="repTitle" style="color:var(--accent)">📊 کارنامهٔ پرواز و نامهٔ خانواده</h2>
+    <button type="button" class="btn" id="btnCloseReport">✕</button>
+  </div>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tabTeacher">👩‍🏫 گزارش آموزگار</button>
+    <button type="button" class="tab-btn" id="tabParent">🏡 نامه به خانه (والدین)</button>
+    <button type="button" class="tab-btn" id="tabPrivacy">🔒 حریم خصوصی و ذخیره</button>
+  </div>
+  <div id="paneTeacher">
+    <div class="metrics" id="repMetrics"></div>
+    <div class="scenario" id="repScenario"></div>
+  </div>
+  <div id="paneParent" hidden>
+    <div class="parent-card" id="parentLetterBox"></div>
+  </div>
+  <div id="panePrivacy" hidden>
+    <div class="parent-card">
+      <strong>🔒 خیال خانواده راحت باشد</strong>
+      <p class="note" style="margin-top:6px">این بازی هیچ نام، شماره تلفن یا اطلاعات شخصی از فرزند شما نمی‌گیرد و تمام مراحل یادگیری با امنیت کامل روی دستگاه خودتان انجام می‌شود.</p>
+      <hr style="border-color:var(--line);margin:10px 0">
+      <strong>💾 ذخیرهٔ بازی برای ادامه در نوبت بعد</strong>
+      <div class="row">
+        <button type="button" class="btn" id="btnSaveCheckpoint">📥 ذخیرهٔ فایل بازی</button>
+        <label class="note">📤 ادامهٔ بازی ذخیره‌شده: <input type="file" id="checkpointInput" accept=".json" class="field"></label>
+      </div>
+      <p class="note" id="cpMsg"></p>
+    </div>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px">
+    <button type="button" class="btn primary" id="btnDownloadJson">📥 ذخیرهٔ کارنامه</button>
+    <button type="button" class="btn" id="btnCopyParent">📋 کپی نامهٔ والدین</button>
+    <button type="button" class="btn" id="btnPlayAgain">↻ بازی دوباره</button>
+  </div>
+</dialog>
+
+<!-- دیالوگ ۲: ساخت سؤال توسط خود دانش‌آموز -->
+<dialog class="modal" id="builderDialog">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 style="color:var(--accent)">🛠️ ساخت سؤال توسط خودت!</h2>
+    <button type="button" class="btn" id="btnCloseBuilder">✕</button>
+  </div>
+  <p class="note">یک سؤال ریاضی بنویس تا سیارک‌هایش در آسمان ظاهر شوند:</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+    <label class="note">صورت سؤال (مثلاً ۱/۴ + ۲/۴):<input type="text" id="bQ" class="field" style="width:100%" dir="ltr" placeholder="1/4 + 2/4"></label>
+    <label class="note">جواب درست:<input type="text" id="bA" class="field" style="width:100%" dir="ltr" placeholder="3/4"></label>
+    <label class="note">گزینهٔ انحرافی اول:<input type="text" id="bW1" class="field" style="width:100%" dir="ltr" placeholder="3/8"></label>
+    <label class="note">گزینهٔ انحرافی دوم:<input type="text" id="bW2" class="field" style="width:100%" dir="ltr" placeholder="1/4"></label>
+    <label class="note" style="grid-column:1/-1">راهنمای دوستانه:<input type="text" id="bH" class="field" style="width:100%" placeholder="مخرج تغییر نمی‌کند و صورت‌ها با هم جمع می‌شوند."></label>
+  </div>
+  <p class="note" id="bMsg" style="color:var(--gold);margin-top:6px"></p>
+  <div class="row" style="justify-content:flex-end">
+    <button type="button" class="btn primary" id="btnSaveBuilder">➕ افزودن به آسمان بازی</button>
+  </div>
+</dialog>
+
+<script id="studentPresetScript">window.__AFTAB_STUDENT_PRESET__ = null;</script>
+
+<script>
+/* ============================================================================
+   بخش اول: هستهٔ ریاضی آفتاب (AftabMath v2.2) با خط کسری افقی تضمین‌شده
+   ============================================================================ */
+window.AftabMath = (function(){
+  'use strict';
+  const FA='۰۱۲۳۴۵۶۷۸۹', AR='٠١٢٣٤٥٦٧٨٩';
+  const toFa=n=>String(n??'').replace(/\d/g,d=>FA[+d]).replace(/\./g,'٫');
+  const toEn=s=>String(s??'').replace(/[۰-۹]/g,d=>String(FA.indexOf(d))).replace(/[٠-٩]/g,d=>String(AR.indexOf(d))).replace(/٫/g,'.').replace(/٬/g,'').replace(/[−–—]/g,'-').replace(/[×✕]/g,'*').replace(/[∕⁄]/g,'/');
+
+  const ONES=['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه'];
+  const TENS=['','ده','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
+  const TEENS=['ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
+  const HUND=['','صد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+  const ORD={2:'دوم',3:'سوم',4:'چهارم',5:'پنجم',6:'ششم',7:'هفتم',8:'هشتم',9:'نهم',10:'دهم',12:'دوازدهم',20:'بیستم',25:'بیست و پنجم',50:'پنجاهم',100:'صدم'};
+
+  function under1000(n){
+    if(!n)return '';if(n<10)return ONES[n];if(n<20)return TEENS[n-10];
+    if(n<100)return TENS[(n/10)|0]+(n%10?' و '+ONES[n%10]:'');
+    return HUND[(n/100)|0]+(n%100?' و '+under1000(n%100):'');
+  }
+  function numToWord(inp){
+    const raw=toEn(inp).trim();
+    const m=raw.match(/^(-?)(\d*)[.,](\d+)$/);
+    if(m){
+      const iP=m[2]===''?'صفر':numToWord(m[2]);
+      const dP=m[3].split('').map(d=>ONES[+d]||'صفر').join(' ');
+      return (m[1]==='-'?'منفی ':'')+iP+' ممیز '+dP;
+    }
+    let n=parseInt(raw,10);if(isNaN(n))return String(inp);
+    if(n<0)return 'منفی '+numToWord(-n);if(n===0)return 'صفر';if(n<1000)return under1000(n);
+    if(n<1e6){const q=(n/1000)|0,r=n%1000;return (q===1?'هزار':numToWord(q)+' هزار')+(r?' و '+numToWord(r):'');}
+    return toFa(n);
+  }
+  function fractionToWord(n,d){
+    const s=(n*d<0)?'منفی ':'';
+    const an=Math.abs(n),ad=Math.abs(d);
+    return s+numToWord(an)+' '+(ORD[ad]||(numToWord(ad)+'م'));
+  }
+
+  /* رندر کسر عمودی با خط افقی واضح در تمام مرورگرها */
+  function formatMath(expr){
+    let s=String(expr??'').trim();
+    s=s.replace(/\*/g,'×').replace(/%/g,'٪').replace(/-/g,'−');
+    s=s.replace(/\d+(?:\.\d+)?/g,m=>toFa(m));
+    s=s.replace(/([−]?[۰-۹]+)\s*[\/⁄∕]\s*([۰-۹]+)/g,(_,n,d)=>(
+      `<span class="frac" dir="ltr"><span class="frac-num">${n}</span><span class="frac-den">${d}</span></span>`
+    ));
+    return `<span class="math-expr" dir="ltr">${s}</span>`;
+  }
+
+  function toSpeakableText(inp){
+    let s=toEn(String(inp??'')).replace(/٪/g,'%').replace(/[؟?]/g,'');
+    s=s.replace(/(-?\d+)\s*\/\s*(\d+)/g,(_,n,d)=>' '+fractionToWord(+n,+d)+' ');
+    s=s.replace(/\d+(?:\.\d+)?/g,m=>numToWord(m));
+    s=s.replace(/%/g,' درصد ').replace(/\*/g,' ضربدر ').replace(/÷/g,' تقسیم بر ').replace(/\+/g,' به علاوه ').replace(/-/g,' منهای ').replace(/=/g,' مساوی ');
+    return s.replace(/\s+/g,' ').trim();
+  }
+
+  /* حساب گویا (Rational Arithmetic) */
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}
+  function normRat(n,d){if(!Number.isFinite(n)||!Number.isFinite(d)||!d)return null;if(d<0){n=-n;d=-d;}const g=gcd(n,d);return {n:n/g,d:d/g};}
+  function opRat(a,b,op){
+    if(!a||!b)return null;
+    if(op==='+')return normRat(a.n*b.d+b.n*a.d,a.d*b.d);
+    if(op==='-')return normRat(a.n*b.d-b.n*a.d,a.d*b.d);
+    if(op==='*')return normRat(a.n*b.n,a.d*b.d);
+    if(op==='÷')return b.n===0?null:normRat(a.n*b.d,a.d*b.n);
+    return null;
+  }
+  function atomRat(str){
+    let s=toEn(str).trim().replace(/٪/g,'%');
+    let pct=false;if(s.endsWith('%')){pct=true;s=s.slice(0,-1).trim();}
+    if(s.includes('/')){
+      const [a,b]=s.split('/');const r=opRat(atomRat(a),atomRat(b),'÷');
+      return pct?opRat(r,{n:1,d:100},'*'):r;
+    }
+    if(!/^[+-]?\d+(?:\.\d+)?$/.test(s))return null;
+    const neg=s.startsWith('-')?-1:1;s=s.replace(/^[+-]/,'');
+    const [ip,fp='']=s.split('.');const den=Math.pow(10,fp.length);
+    const r=normRat(neg*(parseInt(ip||'0',10)*den+parseInt(fp||'0',10)),den);
+    return pct?opRat(r,{n:1,d:100},'*'):r;
+  }
+  function evaluateExact(expr){
+    if(expr===null||expr===undefined)return null;
+    let s=toEn(String(expr)).replace(/[=؟?]/g,'').replace(/٪/g,'%').trim();
+    const direct=atomRat(s);if(direct)return direct;
+    const toks=[];let i=0;
+    while(i<s.length){
+      if(/\s/.test(s[i])){i++;continue;}
+      const m=/^(?:\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?%?)/.exec(s.slice(i));
+      if(m){toks.push({t:'n',v:atomRat(m[0])});i+=m[0].length;}
+      else if('()+-*÷'.includes(s[i])){toks.push({t:s[i]});i++;}
+      else return null;
+    }
+    let p=0;
+    function prim(){
+      if(toks[p]&&toks[p].t==='-'){p++;const x=prim();return x?{n:-x.n,d:x.d}:null;}
+      if(toks[p]&&toks[p].t==='n')return toks[p++].v;
+      if(toks[p]&&toks[p].t==='('){p++;const x=addSub();if(!toks[p]||toks[p].t!==')')return null;p++;return x;}
+      return null;
+    }
+    function mulDiv(){let a=prim();while(a&&toks[p]&&(toks[p].t==='*'||toks[p].t==='÷')){const op=toks[p++].t;a=opRat(a,prim(),op);}return a;}
+    function addSub(){let a=mulDiv();while(a&&toks[p]&&(toks[p].t==='+'||toks[p].t==='-')){const op=toks[p++].t;a=opRat(a,mulDiv(),op);}return a;}
+    const out=addSub();return (out&&p===toks.length)?out:null;
+  }
+  function compareExact(a,b){
+    const x=evaluateExact(a),y=evaluateExact(b);if(!x||!y)return null;
+    const diff=x.n*y.d-y.n*x.d;
+    return diff<0?-1:diff>0?1:0;
+  }
+
+  return {toFa,toEn,numToWord,fractionToWord,formatMath,toSpeakableText,evaluateExact,compareExact};
+})();
+
+/* ============================================================================
+   بخش دوم: موتور شوتر فضایی، انیمیشن زنده و شبکهٔ آنلاین ۴مسیره
+   ============================================================================ */
+(function(){
+  'use strict';
+  const A=window.AftabMath;
+  const $=id=>document.getElementById(id);
+
+  /* بانک ۶۰ سؤال استاندارد (۱۰ سؤال در هر پایه از اول تا ششم) */
+  const RAW_BANK={
+    1:[
+      ['۱ + ۲ = ؟','3',['3','2','4'],'از ۲ یک شماره جلوتر بشمار؛ می‌شود ۳.'],
+      ['۲ + ۲ = ؟','4',['4','3','5'],'دو تا و دو تا کنار هم می‌شوند ۴ تا.'],
+      ['۳ + ۲ = ؟','5',['5','4','6'],'روی دستت ۳ انگشت و ۲ انگشت دیگر را باز کن.'],
+      ['۴ + ۳ = ؟','7',['7','6','8'],'از ۴ سه شماره به جلو بشمار: ۵، ۶، ۷.'],
+      ['۵ + ۱ = ؟','6',['6','4','7'],'۵ تا با ۱ دانه دیگر می‌شود ۶ تا.'],
+      ['۴ + ۴ = ؟','8',['8','6','9'],'دو دستهٔ ۴تایی کنار هم برابر با ۸ است.'],
+      ['۶ − ۲ = ؟','4',['4','5','8'],'از ۶ چینه، ۲ تا بردار؛ ۴ تا می‌ماند.'],
+      ['۷ + ۲ = ؟','9',['9','8','10'],'از ۷ دو شماره جلو برو: ۸ و ۹.'],
+      ['۸ − ۳ = ؟','5',['5','4','6'],'از ۸ سه تا کم کن تا به ۵ برسی.'],
+      ['۵ + ۵ = ؟','10',['10','8','9'],'دو دستِ ۵تایی با هم ۱۰ انگشت می‌شوند.']
+    ],
+    2:[
+      ['۸ + ۸ = ؟','16',['16','14','18'],'دو تا ۸ تا کنار هم می‌شود ۱۶ تا.'],
+      ['۷ + ۵ = ؟','12',['12','11','13'],'۷ با ۳ می‌شود ۱۰؛ با ۲ تای دیگر می‌شود ۱۲.'],
+      ['۹ + ۶ = ؟','15',['15','14','16'],'۱ یکی بده به ۹ تا ۱۰ شود؛ با ۵ می‌شود ۱۵.'],
+      ['۱۴ − ۴ = ؟','10',['10','12','8'],'۴ یکی را از ۱۴ بردار؛ ۱۰ می‌ماند.'],
+      ['۲۰ + ۵ = ؟','25',['25','15','30'],'دو بستهٔ ده‌تایی و ۵ یکی می‌شود ۲۵.'],
+      ['۱۶ − ۷ = ؟','9',['9','8','11'],'از ۷ بشمار تا به ۱۶ برسی؛ ۹ تا فاصله است.'],
+      ['۳۰ + ۲۰ = ؟','50',['50','40','60'],'سه ده‌تایی با دو ده‌تایی می‌شود ۵۰.'],
+      ['۱۸ − ۹ = ؟','9',['9','8','10'],'نصفِ ۱۸ برابر با ۹ است.'],
+      ['۴۵ − ۵ = ؟','40',['40','35','50'],'۵ یکی را بردار تا ۴۰ باقی بماند.'],
+      ['۲۵ + ۱۰ = ؟','35',['35','26','45'],'یک بستهٔ ده‌تایی به ۲۵ اضافه کن تا ۳۵ شود.']
+    ],
+    3:[
+      ['۳ × ۳ = ؟','9',['9','6','12'],'۳ دستهٔ ۳تایی می‌شود ۹.'],
+      ['۴ × ۲ = ؟','8',['8','6','10'],'دو تا ۴ تا با هم می‌شوند ۸ تا.'],
+      ['۵ × ۳ = ؟','15',['15','10','20'],'سه بار ۵ تا بشمار: ۵، ۱۰، ۱۵.'],
+      ['۶ × ۲ = ؟','12',['12','8','14'],'دو تا ۶ تا برابر با ۱۲ است.'],
+      ['۱۲ ÷ ۳ = ؟','4',['4','3','6'],'۱۲ را بین ۳ دسته تقسیم کن؛ هر دسته ۴ تا می‌شود.'],
+      ['۱/۲ + ۱/۲ = ؟','1',['1','1/4','2/4'],'دو تا نصف کنار هم یک واحد کامل (۱) می‌سازند.'],
+      ['۱/۴ + ۲/۴ = ؟','3/4',['3/4','3/8','1/4'],'مخرج ۴ ثابت می‌ماند و ۱ با ۲ جمع می‌شود: ۳/۴.'],
+      ['۱۵ ÷ ۳ = ؟','5',['5','3','6'],'۳ ضربدر ۵ می‌شود ۱۵.'],
+      ['۲۰ ÷ ۴ = ؟','5',['5','4','6'],'۲۰ تقسیم بر ۴ می‌شود ۵.'],
+      ['۶ × ۳ = ؟','18',['18','15','21'],'سه دستهٔ ۶تایی می‌شود ۱۸.']
+    ],
+    4:[
+      ['۱/۲ = ؟','2/4',['2/4','1/4','3/4'],'صورت و مخرجِ ۱/۲ را در ۲ ضرب کن تا کسر هم‌ارز ۲/۴ ساخته شود.'],
+      ['۱/۵ + ۲/۵ = ؟','3/5',['3/5','3/10','2/5'],'مخرج ۵ تغییر نمی‌کند؛ فقط صورت‌ها جمع می‌شوند: ۳/۵.'],
+      ['۳/۴ − ۱/۴ = ؟','2/4',['2/4','2/8','1/4'],'از ۳ قسمت، ۱ قسمت کم کن؛ ۲/۴ می‌ماند.'],
+      ['۳/۱۰ = ؟','0.3',['0.3','0.03','0.13'],'سه دهم را به صورت ۰٫۳ می‌نویسیم.'],
+      ['۱/۴ = ؟','0.25',['0.25','0.4','0.5'],'یک‌چهارم برابر با ۲۵ صدم (۰٫۲۵) است.'],
+      ['۲/۵ = ؟','4/10',['4/10','2/10','3/5'],'صورت و مخرج را در ۲ ضرب کن تا ۴/۱۰ شود.'],
+      ['۷/۱۰ = ؟','0.7',['0.7','0.07','0.17'],'هفت دهم برابر با ۰٫۷ است.'],
+      ['(۲ + ۳) × ۲ = ؟','10',['10','8','7'],'اول داخل پرانتز (۵)، بعد ضرب در ۲ می‌شود ۱۰.'],
+      ['۸ − ۲ × ۳ = ؟','2',['2','18','4'],'اول ضرب (۲×۳=۶)، بعد ۸ منهای ۶ می‌شود ۲.'],
+      ['۳/۴ = ؟','6/8',['6/8','4/6','5/8'],'صورت و مخرجِ ۳/۴ را در ۲ ضرب کن تا ۶/۸ شود.']
+    ],
+    5:[
+      ['۱/۲ = ؟٪','50%',['50%','25%','20%'],'نصفِ هر چیز یعنی ۵۰ درصد (۵۰٪).'],
+      ['۱/۴ = ؟٪','25%',['25%','14%','40%'],'یک‌چهارمِ ۱۰۰ می‌شود ۲۵ درصد.'],
+      ['۳/۴ = ؟٪','75%',['75%','34%','50%'],'سه‌چهارم برابر با ۷۵ درصد است.'],
+      ['۱/۲ + ۱/۴ = ؟','3/4',['3/4','2/6','1/6'],'۱/۲ همان ۲/۴ است؛ با ۱/۴ جمع شود می‌شود ۳/۴.'],
+      ['۴/۵ = ؟٪','80%',['80%','45%','60%'],'چهارپنجم برابر با ۸۰ صدم یا ۸۰٪ است.'],
+      ['۲/۳ = ؟','4/6',['4/6','3/5','2/6'],'صورت و مخرجِ ۲/۳ را در ۲ ضرب کن تا ۴/۶ شود.'],
+      ['۰٫۳ + ۰٫۲ = ؟','1/2',['1/2','1/5','3/4'],'۰٫۳ و ۰٫۲ می‌شود ۰٫۵ که همان ۱/۲ است.'],
+      ['۱۲ − ۲ × ۳ = ؟','6',['6','30','8'],'اول ۲ ضربدر ۳ (۶)، بعد از ۱۲ کم کن (۶).'],
+      ['۱۰۰ − ۲۰ = ؟','80',['80','20','90'],'۲۰ تا از ۱۰۰ کم شود، ۸۰ باقی می‌ماند.'],
+      ['۹/۱۰ = ؟٪','90%',['90%','9%','19%'],'نه دهم یعنی ۹۰ صدم یا ۹۰٪.']
+    ],
+    6:[
+      ['(−۱) − ۲ = ؟','-3',['-3','-1','3'],'از منفی ۱ دو قدم به چپ برو تا به منفی ۳ برسی.'],
+      ['−۴ + ۷ = ؟','3',['3','-3','-11'],'از منفی ۴ هفت قدم به راست برو تا به ۳ برسی.'],
+      ['۱/۲ + ۱/۳ = ؟','5/6',['5/6','2/5','1/6'],'با مخرج مشترک ۶ داریم: ۳/۶ + ۲/۶ = ۵/۶.'],
+      ['۲ × (۳ + ۴) = ؟','14',['14','10','11'],'اول جمع داخل پرانتز (۷)، بعد دو برابرش کن (۱۴).'],
+      ['۱۲ ÷ (۱ + ۲) = ؟','4',['4','14','6'],'اول داخل پرانتز (۳)، بعد ۱۲ تقسیم بر ۳ می‌شود ۴.'],
+      ['۳/۴ − ۱/۲ = ؟','1/4',['1/4','2/2','1/2'],'از سه‌چهارم، دوچهارم (۱/۲) کم کن؛ ۱/۴ می‌ماند.'],
+      ['−۱/۲ = ؟','-0.5',['-0.5','0.5','-0.25'],'منفیِ یک‌دوم همان منفی پنج دهم (۰٫۵−) است.'],
+      ['۱/۳ × ۳ = ؟','1',['1','1/9','3/9'],'سه تا یک‌سوم کنار هم ۱ واحد کامل می‌شود.'],
+      ['۲ − ۳ × ۲ = ؟','-4',['-4','-2','4'],'اول ضرب (۳×۲=۶)، بعد ۲ منهای ۶ می‌شود ۴−.'],
+      ['(۶ − ۲) × (۳ + ۱) = ؟','16',['16','10','24'],'پرانتز اول ۴ و پرانتز دوم ۴ می‌شود؛ ۴×۴ = ۱۶.']
+    ]
+  };
+
+  function shuffle(arr){
+    const a=arr.slice();
+    for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}
+    return a;
+  }
+
+  function buildDeck(g,withProc){
+    const base=(RAW_BANK[g]||RAW_BANK[5]).map((r,idx)=>({
+      id:`G${g}-${idx+1}`,grade:+g,q:r[0],t:r[1],opts:shuffle(r[2]),hint:r[3]
+    }));
+    const list=shuffle(base);
+    if(withProc){
+      for(let i=1;i<=5;i++){
+        const a=2+i,b=1+(i%4),ans=g<=2?(a+b):(a*b),op=g<=2?'+':'×';
+        list.push({id:`P${g}-${i}`,grade:+g,q:`${a} ${op} ${b} = ؟`,t:String(ans),opts:shuffle([String(ans),String(ans+2),String(Math.max(1,ans-1))]),hint:'با دقت حساب کن.'});
+      }
+    }
+    return list;
+  }
+
+  /* ── موتور شبکهٔ بلادرنگ ۴مسیره (BC + Storage + MQTT + ntfy.sh) ── */
+  const MY_ID='sp_'+Math.random().toString(36).slice(2,10);
+  const seenIds=new Set();
+  const net={role:'local',roomCode:'',peerOnline:false,lastPeerSeen:0,bc:null,ntfyWs:null,mqttSockets:[],hbTimer:null};
+
+  let state={grade:5,deck:[],ix:0,score:0,peerScore:0,shield:0,hintLvl:0,itemTries:0,events:[],records:[]};
+  let locked=false,soundOn=true,calmMode=false,AC=null,csvUploaded=null;
+  let projectiles=[],particles=[],floaters=[],stars=[];
+  let clock={stored:0,mark:performance.now(),running:false};
+
+  function ensureAudio(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}
+  function tone(f,d,type,g){
+    if(!soundOn||calmMode)return;
+    try{ensureAudio();const o=AC.createOscillator(),gn=AC.createGain();o.type=type||'sine';o.frequency.value=f;gn.gain.value=g||.05;gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(gn);gn.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(_){}
+  }
+  const sfxShoot=()=>tone(680,.08,'sawtooth',.05);
+  const sfxHit=()=>{tone(523.25,.08,'triangle',.07);setTimeout(()=>tone(783.99,.12,'triangle',.07),65);setTimeout(()=>tone(1046.5,.16,'triangle',.06),130);};
+  const sfxMiss=()=>tone(190,.18,'sine',.06);
+
+  let toastTimer=null;
+  function showToast(msg){
+    const el=$('reactionToast');el.textContent=msg;el.classList.add('show');
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
+  }
+
+  function netSetStatus(msg,cls=''){
+    const el=$('netStatus');el.textContent=msg;
+    el.className='net-badge'+(cls?' '+cls:'');
+  }
+
+  function updateOnlineHUD(){
+    const total=state.deck.length||10,curr=Math.min(state.ix+1,total);
+    $('hN').textContent=A.toFa(curr);
+    $('hT').textContent=A.toFa(total);
+    $('hSh').textContent=A.toFa(state.shield);
+    document.querySelectorAll('.grade-btn').forEach(btn=>{
+      btn.classList.toggle('active',Number(btn.dataset.grade)===state.grade);
+    });
+    if(net.role==='local'){
+      $('tagRed').hidden=true;
+      $('labelBlue').textContent=`امتیاز من: ${A.toFa(state.score)}`;
+    }else{
+      $('tagRed').hidden=false;
+      $('presRed').classList.toggle('online',net.peerOnline);
+      const myTitle=net.role==='host'?'شما (میزبان آبی)':'شما (مهمان قرمز)';
+      const peerTitle=net.peerOnline?'همبازی (آنلاین)':'همبازی (منتظر اتصال...)';
+      $('labelBlue').textContent=`${myTitle}: ${A.toFa(state.score)}`;
+      $('labelRed').textContent=`${peerTitle}: ${A.toFa(state.peerScore)}`;
+    }
+  }
+
+  function encLen(len){const out=[];do{let d=len%128;len=(len/128)|0;if(len>0)d|=128;out.push(d);}while(len>0);return out;}
+  function encStr(str){const b=new TextEncoder().encode(str);return [(b.length>>8)&0xff,b.length&0xff,...b];}
+  function mqttConn(cid){const vh=[0,4,77,81,84,84,4,2,0,60],pl=encStr(cid);return new Uint8Array([0x10,...encLen(vh.length+pl.length),...vh,...pl]);}
+  function mqttSub(top){const vh=[0,1],pl=[...encStr(top),0];return new Uint8Array([0x82,...encLen(vh.length+pl.length),...vh,...pl]);}
+  function mqttPub(top,str){const tb=encStr(top),pb=new TextEncoder().encode(str);return new Uint8Array([0x30,...encLen(tb.length+pb.length),...tb,...pb]);}
+
+  function connectMqtt(url,topic){
+    try{
+      const ws=new WebSocket(url,'mqtt');ws.binaryType='arraybuffer';
+      ws.onopen=()=>ws.send(mqttConn('aftab_sp_'+Math.random().toString(36).slice(2,9)));
+      ws.onmessage=ev=>{
+        const buf=new Uint8Array(ev.data);if(!buf.length)return;
+        const type=buf[0]>>4;
+        if(type===2){ws._ok=true;ws.send(mqttSub(topic));setTimeout(()=>netSend({type:'hello',role:net.role,score:state.score}),80);}
+        else if(type===3){
+          let pos=1,mult=1,rem=0;
+          while(pos<buf.length){const b=buf[pos++];rem+=(b&127)*mult;mult*=128;if((b&128)===0)break;}
+          if(pos+2>buf.length)return;
+          const tLen=(buf[pos]<<8)|buf[pos+1];pos+=2+tLen;
+          try{handleNetData(JSON.parse(new TextDecoder().decode(buf.slice(pos,pos+rem-2-tLen))));}catch(_){}
+        }
+      };
+      net.mqttSockets.push(ws);
+    }catch(_){}
+  }
+
+  function netSend(payload){
+    if(net.role==='local'||!net.roomCode)return;
+    const env={...payload,msgId:MY_ID+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),senderId:MY_ID,room:net.roomCode};
+    seenIds.add(env.msgId);
+    const str=JSON.stringify(env);
+    if(net.bc)try{net.bc.postMessage(env);}catch(_){}
+    try{localStorage.setItem('aftab_sp_evt_'+net.roomCode,str);}catch(_){}
+    const topic='aftab/spaceshooter/v6/'+net.roomCode;
+    net.mqttSockets.forEach(ws=>{if(ws&&ws.readyState===1&&ws._ok)try{ws.send(mqttPub(topic,str));}catch(_){}});
+    try{fetch('https://ntfy.sh/aftab_sp_v6_'+net.roomCode,{method:'POST',body:str}).catch(()=>{});}catch(_){}
+  }
+
+  function handleNetData(data){
+    if(!data||!data.type||!data.msgId||data.senderId===MY_ID)return;
+    if(data.room&&data.room!==net.roomCode)return;
+    if(seenIds.has(data.msgId))return;
+    seenIds.add(data.msgId);
+
+    net.lastPeerSeen=Date.now();
+    if(!net.peerOnline){
+      net.peerOnline=true;
+      netSetStatus(`🟢 متصل به همبازی (اتاق ${A.toFa(net.roomCode)})`,'online');
+      updateOnlineHUD();
+      if(net.role==='host'&&state.deck.length){
+        netSend({type:'deck_sync',grade:state.grade,deck:state.deck,score:state.score});
+      }
+    }
+    if(data.type==='hello'){
+      netSend({type:'pong',score:state.score});
+      if(net.role==='host'&&state.deck.length)netSend({type:'deck_sync',grade:state.grade,deck:state.deck,score:state.score});
+    }else if(data.type==='pong'){
+      if(typeof data.score==='number')state.peerScore=data.score;
+      updateOnlineHUD();
+    }else if(data.type==='deck_sync'&&net.role==='guest'){
+      if(typeof data.score==='number')state.peerScore=data.score;
+      startSession(data.deck,data.grade,true);
+      $('liveActivityText').textContent='🎯 سؤال‌های میزبان دریافت شد — مسابقه شروع شد!';
+    }else if(data.type==='shot'){
+      state.peerScore=data.score||0;
+      updateOnlineHUD();
+      $('liveActivityText').textContent=data.ok
+        ?`🌟 همبازی به سؤال ${A.toFa(data.qNum)} پاسخ درست داد! (امتیاز: ${A.toFa(state.peerScore)})`
+        :`🛡️ همبازی روی سؤال ${A.toFa(data.qNum)} در حال تلاش است...`;
+    }else if(data.type==='reaction'){
+      showToast(`${data.fromName}: ${data.emoji}`);
+      tone(740,.08,'sine',.07);
+    }
+  }
+
+  function netCleanup(){
+    if(net.hbTimer){clearInterval(net.hbTimer);net.hbTimer=null;}
+    if(net.bc){try{net.bc.close();}catch(_){}net.bc=null;}
+    if(net.ntfyWs){try{net.ntfyWs.close();}catch(_){}net.ntfyWs=null;}
+    net.mqttSockets.forEach(w=>{try{w.close();}catch(_){}});
+    net.mqttSockets=[];net.peerOnline=false;
+  }
+
+  function netConnect(){
+    const role=$('netRole').value;
+    if(role==='local'){
+      netCleanup();net.role='local';net.roomCode='';
+      netSetStatus('⚪ تک‌نفره (آفلاین)');updateOnlineHUD();return;
+    }
+    let code=A.toEn($('netRoom').value||'').replace(/[^0-9A-Za-z]/g,'').toUpperCase().slice(0,6);
+    if(role==='host'&&!code)code=String(1000+Math.floor(Math.random()*9000));
+    if(!code){netSetStatus('🟡 کد ۴رقمی اتاق را بنویسید','waiting');$('netRoom').focus();return;}
+    $('netRoom').value=A.toFa(code);
+
+    netCleanup();
+    net.role=role;net.roomCode=code;
+    netSetStatus(`🟡 اتاق ${A.toFa(code)} فعال شد — منتظر همبازی...`,'waiting');
+    updateOnlineHUD();
+
+    if('BroadcastChannel' in window){
+      net.bc=new BroadcastChannel('aftab_sp_ch_'+code);
+      net.bc.onmessage=ev=>handleNetData(ev.data);
+    }
+    const topic='aftab/spaceshooter/v6/'+code;
+    connectMqtt('wss://broker.emqx.io:8084/mqtt',topic);
+    connectMqtt('wss://broker.hivemq.com:8884/mqtt',topic);
+    try{
+      const nws=new WebSocket('wss://ntfy.sh/aftab_sp_v6_'+code+'/ws');
+      nws.onmessage=ev=>{try{const w=JSON.parse(ev.data);if(w.message)handleNetData(JSON.parse(w.message));}catch(_){}};
+      net.ntfyWs=nws;
+    }catch(_){}
+
+    setTimeout(()=>netSend({type:'hello',role:net.role,score:state.score}),150);
+    net.hbTimer=setInterval(()=>{
+      netSend({type:net.peerOnline?'pong':'hello',score:state.score});
+      if(net.peerOnline&&Date.now()-net.lastPeerSeen>14000){
+        net.peerOnline=false;
+        netSetStatus(`🟡 در انتظار اتصال مجدد همبازی (اتاق ${A.toFa(code)})`,'waiting');
+        updateOnlineHUD();
+      }
+    },3000);
+  }
+
+  window.addEventListener('storage',ev=>{
+    if(net.roomCode&&ev.key==='aftab_sp_evt_'+net.roomCode&&ev.newValue){
+      try{handleNetData(JSON.parse(ev.newValue));}catch(_){}
+    }
+  });
+
+  $('btnNetConnect').onclick=netConnect;
+  $('btnNetDisconnect').onclick=()=>{
+    netCleanup();net.role='local';net.roomCode='';$('netRole').value='local';
+    netSetStatus('⚪ تک‌نفره (آفلاین)');updateOnlineHUD();
+  };
+  $('btnCopyRoom').onclick=()=>{
+    let code=A.toEn($('netRoom').value||'').replace(/[^0-9A-Za-z]/g,'')||String(1000+Math.floor(Math.random()*9000));
+    $('netRoom').value=A.toFa(code);
+    navigator.clipboard?.writeText(code).catch(()=>{});
+    showToast(`📋 کد اتاق ${A.toFa(code)} کپی شد`);
+  };
+  document.querySelectorAll('.react-chip').forEach(btn=>btn.addEventListener('click',()=>{
+    const emoji=btn.dataset.react,myName=net.role==='guest'?'مهمان قرمز':'میزبان آبی';
+    showToast(`شما: ${emoji}`);
+    if(net.role!=='local')netSend({type:'reaction',fromName:myName,emoji});
+  }));
+
+  /* ── موتور گرافیک و انیمیشن زندهٔ ۶۰ فریم بر ثانیه ── */
+  const cv=$('cv'),ctx=cv.getContext('2d');
+  let userAiming=false;
+
+  function resizeCanvas(){
+    const st=$('stage');if(!st)return;
+    const r=st.getBoundingClientRect();
+    if(r.width<10)return;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(!stars.length){
+      for(let i=0;i<55;i++){
+        stars.push({x:Math.random()*r.width,y:Math.random()*r.height,r:1+Math.random()*1.8,vy:0.35+Math.random()*0.9,p:Math.random()*6.28});
+      }
+    }
+  }
+  window.addEventListener('resize',resizeCanvas);
+
+  function aimAt(el){
+    const gun=$('gun'),ship=$('shipWrap'),st=$('stage');
+    if(!el||!gun||!st){userAiming=false;if(gun)gun.style.transform='rotate(0deg)';return;}
+    userAiming=true;
+    const sr=st.getBoundingClientRect(),er=el.getBoundingClientRect();
+    const tx=er.left+er.width/2-sr.left,ty=er.top+er.height/2-sr.top;
+    const pct=Math.max(26,Math.min(74,(tx/sr.width)*100));
+    if(!calmMode)ship.style.left=pct+'%';
+    const sx=sr.width*(calmMode?0.5:pct/100),sy=sr.height-36;
+    const deg=Math.atan2(tx-sx,sy-ty)*180/Math.PI;
+    gun.style.transform=`rotate(${Math.max(-55,Math.min(55,deg))}deg)`;
+  }
+
+  function burst(x,y,color,count){
+    if(calmMode)return;
+    for(let i=0;i<count;i++){
+      const ang=Math.random()*Math.PI*2,sp=1.6+Math.random()*4.2;
+      particles.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,life:1,r:2.4+Math.random()*3.5,c:color});
+    }
+  }
+
+  function loop(ts){
+    const st=$('stage');
+    if(st){
+      const r=st.getBoundingClientRect();
+      if(cv.width===0&&r.width>10)resizeCanvas();
+      const t=ts*0.001;
+      ctx.clearRect(0,0,r.width,r.height);
+      /* ستاره‌های متحرک در حال پرواز در فضا */
+      stars.forEach(s=>{
+        if(!calmMode){
+          s.y+=s.vy;
+          if(s.y>r.height){s.y=0;s.x=Math.random()*r.width;}
+        }
+        const al=calmMode?0.45:(0.3+0.5*Math.sin(t*2.4+s.p));
+        ctx.fillStyle=`rgba(215,243,255,${al})`;
+        ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill();
+      });
+      /* حرکت شناور و زندهٔ سیارک‌ها و گشت‌زنی نرم سفینه */
+      if(!calmMode){
+        floaters.forEach((f,i)=>{
+          if(!f.el)return;
+          const nx=f.bx+Math.sin(t*1.45+i*2.1)*5.5;
+          const ny=f.by+Math.cos(t*1.1+i*1.7)*4.2;
+          f.el.style.left=nx+'%';
+          f.el.style.top=ny+'%';
+        });
+        if(!userAiming&&!locked){
+          const ship=$('shipWrap');
+          if(ship)ship.style.left=(50+Math.sin(t*1.2)*12)+'%';
+        }
+      }
+      /* پرواز گلولهٔ لیزر و دنبالهٔ نورانی */
+      for(let i=projectiles.length-1;i>=0;i--){
+        const p=projectiles[i];p.u+=p.sp;if(p.u>1)p.u=1;
+        const x=p.x0+(p.x1-p.x0)*p.u,y=p.y0+(p.y1-p.y0)*p.u;
+        p.trail.push({x,y});if(p.trail.length>14)p.trail.shift();
+        for(let k=0;k<p.trail.length;k++){
+          const tr=p.trail[k],al=(k+1)/p.trail.length;
+          ctx.beginPath();ctx.arc(tr.x,tr.y,2.8*al+1,0,6.28);
+          ctx.fillStyle=`rgba(110,240,208,${0.25+0.65*al})`;ctx.fill();
+        }
+        ctx.beginPath();ctx.arc(x,y,5.5,0,6.28);ctx.fillStyle='#fff';ctx.fill();
+        if(p.u>=1){burst(p.x1,p.y1,p.color,p.n);if(p.cb)p.cb();projectiles.splice(i,1);}
+      }
+      /* ذرات انفجار سیارک */
+      for(let j=particles.length-1;j>=0;j--){
+        const q=particles[j];q.x+=q.vx;q.y+=q.vy;q.vy+=0.05;q.life-=0.025;
+        if(q.life<=0){particles.splice(j,1);continue;}
+        ctx.globalAlpha=Math.max(q.life,0);ctx.beginPath();ctx.arc(q.x,q.y,q.r*q.life,0,6.28);ctx.fillStyle=q.c;ctx.fill();ctx.globalAlpha=1;
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* زمان‌سنج آرام */
+  function elapsedSec(){return (clock.stored+(clock.running?Math.max(0,performance.now()-clock.mark):0))/1000;}
+  function syncClock(){
+    const now=performance.now();
+    if(clock.running)clock.stored+=Math.max(0,now-clock.mark);
+    clock.mark=now;
+    const modalOpen=$('analyticsModal')?.open||$('builderDialog')?.open;
+    clock.running=!document.hidden&&$('teacherPanel').hidden&&!modalOpen&&state.ix<state.deck.length;
+    const s=Math.floor(elapsedSec());
+    $('hTimer').textContent=A.toFa(String((s/60)|0).padStart(2,'0'))+':'+A.toFa(String(s%60).padStart(2,'0'));
+  }
+  setInterval(syncClock,300);
+  document.addEventListener('visibilitychange',syncClock);
+
+  function setFeedback(kind,txt){$('fb').className='fb'+(kind?' '+kind:'');$('fbText').innerHTML=txt;}
+
+  function renderVisualHelper(m){
+    const body=$('helperBody');body.replaceChildren();
+    const val=A.evaluateExact(m.t);if(!val)return;
+    if(state.grade<=3&&val.d===1&&val.n>0&&val.n<=20){
+      const p=document.createElement('p');p.className='note';
+      p.textContent=`چینه‌های کمکی برای شمارش (${A.toFa(val.n)} تایی در دسته‌های ۵تایی):`;
+      const wrap=document.createElement('div');wrap.className='beads-wrap';
+      for(let g=0;g<Math.ceil(val.n/5);g++){
+        const grp=document.createElement('span');grp.className='bead-group';
+        for(let i=0;i<Math.min(5,val.n-g*5);i++){const b=document.createElement('span');b.className='bead';grp.append(b);}
+        wrap.append(grp);
+      }
+      body.append(p,wrap);
+    }else if(val.d>1&&val.d<=10&&val.n>0&&val.n<=val.d){
+      const p=document.createElement('p');p.className='note';
+      p.textContent=`شکل نوار کسری (${A.toFa(val.n)} قسمت رنگی از ${A.toFa(val.d)} قسمت مساوی):`;
+      const bar=document.createElement('div');bar.className='frac-bar';
+      for(let i=0;i<val.d;i++){const s=document.createElement('span');if(i<val.n)s.className='on';bar.append(s);}
+      body.append(p,bar);
+    }else{
+      const p=document.createElement('p');p.className='note';
+      p.innerHTML=A.formatMath(m.hint||'ابتدا پرانتز یا ضرب را حساب کن و سپس جمع یا تفریق را انجام بده.');
+      body.append(p);
+    }
+  }
+
+  /* شلیک تک‌کلیکی به سیارک و حرکت خودکار به سؤال بعدی */
+  function fireAt(btnEl,chosenOpt,m){
+    if(locked)return;
+    if(cv.width===0)resizeCanvas();
+    locked=true;aimAt(btnEl);sfxShoot();
+    const sr=$('stage').getBoundingClientRect(),rr=btnEl.getBoundingClientRect(),ship=$('shipWrap').getBoundingClientRect();
+    const x0=ship.left+ship.width/2-sr.left,y0=sr.height-44;
+    const x1=rr.left+rr.width/2-sr.left,y1=rr.top+rr.height/2-sr.top;
+    const isOk=A.compareExact(chosenOpt,m.t)===0;
+
+    projectiles.push({
+      x0,y0,x1,y1,u:0,sp:calmMode?0.25:0.068,trail:[],
+      color:isOk?'#4ade80':'#fb923c',n:isOk?24:11,
+      cb:function(){
+        state.itemTries++;
+        state.events.push({q:m.q,chosen:chosenOpt,target:m.t,ok:isOk,tries:state.itemTries});
+        if(isOk){
+          btnEl.style.opacity='0';btnEl.style.transform='scale(0.2)';
+          sfxHit();state.score+=10;
+          state.records.push({q:m.q,ok:true,independent:state.itemTries===1&&state.hintLvl===0});
+          if(net.role!=='local')netSend({type:'shot',ok:true,qNum:state.ix+1,score:state.score});
+          setFeedback('ok','🌟 آفرین! سیارک به کریستال تبدیل شد — برویم سراغ سؤال بعدی...');
+          updateOnlineHUD();
+          setTimeout(nextQ,820);
+        }else{
+          sfxMiss();state.shield++;
+          if(net.role!=='local')netSend({type:'shot',ok:false,qNum:state.ix+1,score:state.score});
+          if(state.itemTries>=2&&m.hint){
+            $('hintBanner').hidden=false;
+            $('hintBanner').innerHTML='💡 راهنما: '+A.formatMath(m.hint);
+          }
+          setFeedback('bad','🛡️ سپر محافظ فعال شد! دوباره با دقت نگاه کن و سیارک درست را بزن.');
+          updateOnlineHUD();
+          setTimeout(()=>{locked=false;},360);
+        }
+      }
+    });
+  }
+
+  function nextQ(){
+    state.ix++;
+    if(state.ix>=state.deck.length){
+      locked=true;
+      setFeedback('ok',`🎉 آفرین! هر ${A.toFa(state.deck.length)} سؤال تمام شد · امتیاز تو: ${A.toFa(state.score)}`);
+      syncClock();
+      setTimeout(()=>openReportModal('teacher'),650);
+      return;
+    }
+    locked=false;showQ();
+  }
+
+  function showQ(){
+    const m=state.deck[state.ix];if(!m)return;
+    state.hintLvl=0;state.itemTries=0;userAiming=false;
+    $('hintBanner').hidden=true;$('visualHelper').open=false;
+    $('qLabel').textContent=`سؤال ${A.toFa(state.ix+1)} از ${A.toFa(state.deck.length)} · پایهٔ ${A.toFa(state.grade)}`;
+    $('qTarget').innerHTML=A.formatMath(m.q);
+    renderVisualHelper(m);
+
+    const arena=$('arena');arena.replaceChildren();floaters=[];
+    const slots=[{x:22,y:34},{x:50,y:24},{x:78,y:34}];
+    const opts=shuffle(m.opts);
+    opts.forEach((opt,i)=>{
+      const b=document.createElement('button');
+      b.type='button';b.className='ast';
+      b.style.left=slots[i].x+'%';b.style.top=slots[i].y+'%';
+      b.setAttribute('aria-label','سیارک '+A.toSpeakableText(opt));
+      b.innerHTML=`<div class="rock">${A.formatMath(opt)}</div>`;
+      b.addEventListener('pointerenter',()=>aimAt(b));
+      b.addEventListener('click',()=>fireAt(b,opt,m));
+      arena.append(b);
+      floaters.push({el:b,bx:slots[i].x,by:slots[i].y,opt});
+    });
+    aimAt(null);updateOnlineHUD();
+    setFeedback('','روی سیارکِ درست کلیک کن تا سفینه شلیک کند!');
+  }
+
+  function startSession(deck,grade,fromNet=false){
+    if(!deck||!deck.length)return;
+    state={grade:+grade||5,deck,ix:0,score:0,peerScore:state.peerScore||0,shield:0,hintLvl:0,itemTries:0,events:[],records:[]};
+    locked=false;clock={stored:0,mark:performance.now(),running:false};
+    $('teacherPanel').hidden=true;
+    if($('gradeSelect'))$('gradeSelect').value=String(state.grade);
+    requestAnimationFrame(()=>{resizeCanvas();showQ();syncClock();});
+    if(!fromNet&&net.role==='host')netSend({type:'deck_sync',grade:state.grade,deck:state.deck,score:state.score});
+  }
+
+  /* اتصال ۶ دکمهٔ ثابت نوار انتخاب پایه در بالای بازی */
+  document.querySelectorAll('.grade-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const g=Number(btn.dataset.grade)||5;
+      startSession(buildDeck(g,$('procToggle')?.checked),g);
+    });
+  });
+
+  $('btnRestartDeck').onclick=()=>startSession(buildDeck(state.grade,$('procToggle')?.checked),state.grade);
+
+  /* راهنما و خواندن صوتی */
+  $('btnHint').onclick=()=>{
+    const m=state.deck[state.ix];if(!m)return;
+    state.hintLvl++;$('hintBanner').hidden=false;
+    if(state.hintLvl===1){
+      $('hintBanner').innerHTML='💡 راهنما: '+A.formatMath(m.hint||'با دقت عبارت را حساب کن.');
+    }else{
+      $('hintBanner').innerHTML='🧭 راهنمای کامل: '+(m.hint||'')+' (سیارکِ روشن‌شده را بررسی کن!)';
+      floaters.forEach(f=>{if(A.compareExact(f.opt,m.t)===0)f.el.classList.add('hint-glow');});
+    }
+  };
+  $('btnSpeak').onclick=()=>{
+    const m=state.deck[state.ix];
+    if(!m||!soundOn||!('speechSynthesis' in window))return;
+    try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(A.toSpeakableText(m.q));u.lang='fa-IR';u.rate=0.92;window.speechSynthesis.speak(u);}catch(_){}
+  };
+
+  /* کارنامه و نامهٔ والدین به زبان فارسی ساده */
+  function switchTab(t){
+    [['teacher','tabTeacher','paneTeacher'],['parent','tabParent','paneParent'],['privacy','tabPrivacy','panePrivacy']].forEach(([k,b,p])=>{
+      $(b).classList.toggle('active',k===t);$(p).hidden=(k!==t);
+    });
+  }
+  $('tabTeacher').onclick=()=>switchTab('teacher');
+  $('tabParent').onclick=()=>switchTab('parent');
+  $('tabPrivacy').onclick=()=>switchTab('privacy');
+
+  function openReportModal(tab){
+    const solved=state.records.length,total=state.deck.length||10,indep=state.records.filter(r=>r.independent).length;
+    $('repMetrics').innerHTML=`
+      <div><small>سؤال‌های حل‌شده</small><strong>${A.toFa(solved)} از ${A.toFa(total)}</strong></div>
+      <div><small>حل در شلیک اول</small><strong>${A.toFa(indep)}</strong></div>
+      <div><small>امتیاز کل</small><strong>${A.toFa(state.score)}</strong></div>`;
+    $('repScenario').innerHTML=`<strong>👩‍🏫 پیشنهاد برای جلسهٔ فردای کلاس:</strong>
+      <div>• از دانش‌آموز بخواهید روش خود برای پیدا کردن جواب را پای تخته برای دوستانش توضیح دهد.</div>
+      <div>• برای سؤال‌های کسری، با تا زدن یک نوار کاغذی نشان دهید چرا مخرج در جمع کسرهای هم‌مخرج ثابت می‌ماند.</div>
+      <div>• با دکمهٔ «🛠️ ساخت سؤال من»، بچه‌ها برای یکدیگر چالش‌های جدید طراحی کنند.</div>`;
+    $('parentLetterBox').innerHTML=`<strong>🏡 نامه به خانه ویژهٔ والدین گرامی</strong><br>
+      فرزند دلبند شما امروز در بازی «شکارچی سیارک‌های ریاضی» (پایهٔ ${A.toFa(state.grade)})، ${A.toFa(solved)} سؤال از ${A.toFa(total)} سؤال را با موفقیت حل کرد و ${A.toFa(state.score)} امتیاز به دست آورد.<br><br>
+      <strong>🎲 ۳ بازی سرگرم‌کننده در خانه (بدون موبایل و تلویزیون):</strong><br>
+      ۱. هنگام برش میوه یا پیتزا، دربارهٔ نصف (۱/۲) و ربع (۱/۴) با هم گفتگو کنید.<br>
+      ۲. نوبتی یک عدد بگویید و ببینید چه کسی سریع‌تر دو جمع یا ضرب پیدا می‌کند که جوابش همان عدد شود.<br>
+      ۳. هنگام خرید، تخفیف‌های ساده یا جمع قیمت دو کالا را با هم حساب کنید.`;
+    switchTab(tab||'teacher');
+    $('analyticsModal').showModal();syncClock();
+  }
+
+  $('btnReportTop').onclick=()=>openReportModal('teacher');
+  $('btnCloseReport').onclick=()=>{$('analyticsModal').close();syncClock();};
+  $('btnPlayAgain').onclick=()=>{$('analyticsModal').close();startSession(buildDeck(state.grade,$('procToggle')?.checked),state.grade);};
+
+  function downloadFile(name,text,mime){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}));
+    a.download=name;a.click();
+  }
+  $('btnDownloadJson').onclick=()=>{
+    const rep={game:'aftab-space-v6',grade:state.grade,score:state.score,solved:state.records.length,note:$('coDesignNote')?.value||'',events:state.events};
+    downloadFile('aftab-space-report.json',JSON.stringify(rep,null,2),'application/json');
+  };
+  $('btnCopyParent').onclick=()=>{
+    navigator.clipboard?.writeText($('parentLetterBox').innerText).catch(()=>{});
+    showToast('📋 متن نامهٔ والدین کپی شد');
+  };
+
+  /* ذخیره و بازیابی پیشرفت */
+  $('btnSaveCheckpoint').onclick=()=>{
+    downloadFile('aftab-space-save.json',JSON.stringify({state,elapsed:elapsedSec()},null,2),'application/json');
+    $('cpMsg').textContent='✓ فایل بازی ذخیره شد.';
+  };
+  $('checkpointInput').onchange=async e=>{
+    const f=e.target.files?.[0];if(!f)return;
+    try{
+      const d=JSON.parse(await f.text());
+      if(d.state?.deck){state=d.state;clock={stored:(d.elapsed||0)*1000,mark:performance.now(),running:false};$('analyticsModal').close();resizeCanvas();showQ();syncClock();}
+    }catch(_){$('cpMsg').textContent='فایل معتبر نبود.';}
+    e.target.value='';
+  };
+
+  /* ساخت سؤال توسط دانش‌آموز */
+  $('btnBuilder').onclick=()=>{$('bMsg').textContent='';$('builderDialog').showModal();syncClock();};
+  $('btnCloseBuilder').onclick=()=>{$('builderDialog').close();syncClock();};
+  $('btnSaveBuilder').onclick=()=>{
+    const q=$('bQ').value.trim(),a=$('bA').value.trim(),w1=$('bW1').value.trim(),w2=$('bW2').value.trim(),h=$('bH').value.trim();
+    if(!q||!a||!w1||!w2||!A.evaluateExact(a)){$('bMsg').textContent='لطفاً صورت سؤال، جواب درست و دو گزینهٔ دیگر را کامل بنویس.';return;}
+    const item={id:'STU-'+Date.now(),grade:state.grade||5,q:q.includes('=')?q:(q+' = ؟'),t:a,opts:shuffle([a,w1,w2]),hint:h||'با دقت حساب کن!'};
+    $('builderDialog').close();
+    state.deck.splice(state.ix+1,0,item);nextQ();
+  };
+
+  /* صدا، آرامش حسی و پوسته */
+  $('btnSound').onclick=()=>{
+    soundOn=!soundOn;$('btnSound').classList.toggle('on',soundOn);
+    $('btnSound').textContent=soundOn?'🔊 صدا: روشن':'🔇 صدا: خاموش';
+    if(soundOn)sfxHit();
+  };
+  $('btnCalm').onclick=()=>{
+    calmMode=!calmMode;document.body.classList.toggle('sensory-calm',calmMode);
+    $('btnCalm').classList.toggle('on',calmMode);
+  };
+  $('themeSelect').onchange=e=>{document.documentElement.dataset.theme=e.target.value;};
+
+  /* پنل معلم و دانلود فایل ایزولهٔ دانش‌آموز */
+  $('btnTeacher')?.addEventListener('click',()=>{$('teacherPanel').hidden=!$('teacherPanel').hidden;syncClock();});
+  $('btnCloseTeacher')?.addEventListener('click',()=>{$('teacherPanel').hidden=true;syncClock();});
+  $('chkAdvanced')?.addEventListener('change',e=>{$('advancedAppendix').hidden=!e.target.checked;});
+
+  $('btnSampleCsv')?.addEventListener('click',()=>{
+    const s='grade,question,answer,option_b,option_c,hint\n4,۱/۵ + ۲/۵ = ؟,3/5,3/10,2/5,مخرج ۵ ثابت است و صورت‌ها جمع می‌شوند\n5,۳/۴ = ؟٪,75%,25%,50%,سه‌چهارم از صد می‌شود ۷۵ درصد\n';
+    downloadFile('aftab-space-sample.csv','\uFEFF'+s,'text/csv');
+  });
+
+  $('csvFile')?.addEventListener('change',async e=>{
+    const f=e.target.files?.[0];if(!f)return;
+    const lines=(await f.text()).replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+    const out=[];
+    for(let i=1;i<lines.length;i++){
+      const c=lines[i].split(/[,;\t]/).map(x=>x.replace(/^"|"$/g,'').trim());
+      if(c.length>=3&&c[1]&&c[2]){
+        const g=parseInt(A.toEn(c[0]),10)||5;
+        out.push({id:'CSV-'+i,grade:g,q:c[1],t:c[2],opts:shuffle([c[2],c[3]||'10',c[4]||'20']),hint:c[5]||'با دقت حساب کن.'});
+      }
+    }
+    if(out.length){csvUploaded=out;$('teacherMsg').textContent=`✓ ${A.toFa(out.length)} سؤال از فایل اکسل بارگذاری شد.`;startSession(out,out[0].grade);}
+    e.target.value='';
+  });
+
+  $('btnApplyTeacher')?.addEventListener('click',()=>{
+    const g=+$('gradeSelect').value||5;
+    const deck=(csvUploaded&&csvUploaded.length)?csvUploaded:buildDeck(g,$('procToggle')?.checked);
+    startSession(deck,g);
+  });
+
+  $('btnApplyCustom')?.addEventListener('click',()=>{
+    const g=+$('gradeSelect').value||5,lines=($('customBank').value||'').split(/\n+/).map(l=>l.trim()).filter(Boolean),out=[];
+    lines.forEach((l,i)=>{
+      const p=l.split('|').map(x=>x.trim());
+      if(p.length>=4)out.push({id:'TXT-'+i,grade:g,q:p[0],t:p[1],opts:shuffle([p[1],p[2],p[3]]),hint:p[4]||'با دقت حساب کن.'});
+    });
+    if(out.length)startSession(out,g);
+  });
+
+  $('btnDownloadStu')?.addEventListener('click',()=>{
+    const g=+$('gradeSelect').value||state.grade||5;
+    let code=A.toEn($('netRoom').value||'').replace(/[^0-9A-Za-z]/g,'');
+    if(!code){code=String(1000+Math.floor(Math.random()*9000));$('netRoom').value=A.toFa(code);}
+    const deck=state.deck.length?state.deck:buildDeck(g,$('procToggle')?.checked);
+    const preset={studentLocked:true,grade:g,roomCode:code,theme:document.documentElement.dataset.theme||'cyber',deck};
+    const clone=document.documentElement.cloneNode(true);
+    clone.querySelectorAll('[data-teacher-only]').forEach(el=>el.remove());
+    clone.querySelector('body')?.classList.add('locked-student');
+    const ps=clone.querySelector('#studentPresetScript');
+    if(ps)ps.textContent=`window.__AFTAB_STUDENT_PRESET__ = ${JSON.stringify(preset).replace(/</g,'\\u003c')};`;
+    downloadFile(`aftab-space-student-room-${code}.html`,'<!DOCTYPE html>\n'+clone.outerHTML,'text/html');
+    $('teacherMsg').textContent=`📥 فایل دانش‌آموز با کد اتاق ${A.toFa(code)} دانلود شد!`;
+  });
+
+  /* راه‌اندازی فوری بازی در لحظهٔ باز شدن صفحه (بدون توقف در صفحهٔ اول) */
+  function initApp(){
+    const preset=window.__AFTAB_STUDENT_PRESET__;
+    if(preset&&preset.studentLocked){
+      document.body.classList.add('locked-student');
+      if(preset.theme){document.documentElement.dataset.theme=preset.theme;$('themeSelect').value=preset.theme;}
+      if(preset.roomCode)$('netRoom').value=A.toFa(preset.roomCode);
+      startSession(preset.deck||buildDeck(preset.grade||5,false),preset.grade||5);
+      return;
+    }
+    startSession(buildDeck(5,false),5);
+  }
+  initApp();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "آفتاب — میز کار استخراج شاهد و کارت محصول (AFTAB-PROTOCOL v1.1)",
+  "description": "میز کار رسمی استخراج شاهد، تولید کارت محصول JSON، بررسی شباهت نسخه‌ها (بند ۵) و اجرای آزمون‌های O2 برای بازی‌های مستقل منظومه آفتاب مطابق AFTAB-PROTOCOL v1.1.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

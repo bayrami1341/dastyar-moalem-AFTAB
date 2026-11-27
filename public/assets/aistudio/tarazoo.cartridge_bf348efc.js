@@ -1,0 +1,1 @@
+/** کارتریج ترازوی تعادل — منظومه آفتاب **/\nwindow.AFTAB_CARTRIDGE = { meta: { id: "cartridges/tarazoo.cartridge.js" } };

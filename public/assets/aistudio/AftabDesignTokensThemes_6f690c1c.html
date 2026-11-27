@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="cyber">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070e1d">
+<title id="docTitle">سکوی استاندارد بازی‌ساز و کارتریج‌های آفتاب | نسخهٔ منجمد ۷٫۰</title>
+<style>
+/* ============================================================================
+   بخش ۱: سیستم طراحی یکپارچهٔ کارخانه آفتاب (Aftab Design Tokens & Themes)
+   ============================================================================ */
+:root, html[data-theme="cyber"] {
+  --bg: #070e1d; --bg2: #0b1830; --surface: #0f1c32; --surface2: #162a47;
+  --line: #334e6b; --text: #f3f8ff; --muted: #b7c9dc; --accent: #6ef0d0;
+  --ink: #042f2a; --gold: #ffd27a; --ok: #4ade80; --bad: #fb923c;
+  --blue: #38bdf8; --red: #f87171; --focus: #ffdf91;
+}
+html[data-theme="emerald"] {
+  --bg: #061812; --bg2: #0a2b22; --surface: #0c241c; --surface2: #123529;
+  --line: #315d4b; --text: #f2fff9; --muted: #b8d9c9; --accent: #8bf1bc;
+  --ink: #062b1c; --gold: #f9d389; --ok: #4ade80; --bad: #fb923c;
+  --blue: #38bdf8; --red: #f87171; --focus: #ffdf91;
+}
+html[data-theme="plasma"] {
+  --bg: #020409; --bg2: #101426; --surface: #090d19; --surface2: #12182b;
+  --line: #8da8c8; --text: #ffffff; --muted: #edf5ff; --accent: #ffe45e;
+  --ink: #111111; --gold: #ffdb7d; --ok: #a7ffd2; --bad: #ffb0b0;
+  --blue: #7dd3fc; --red: #ff8080; --focus: #ffe45e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Vazirmatn", "Vazir", "IRANSans", Tahoma, "Segoe UI", sans-serif;
+  background: radial-gradient(ellipse at 50% -25%, #1b3d66, transparent 55%), var(--bg);
+  color: var(--text); min-height: 100vh; line-height: 1.6;
+  -webkit-text-size-adjust: 100%; touch-action: manipulation;
+}
+button, select, input, textarea { font: inherit; }
+button, select, summary { cursor: pointer; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* کسر عمودی با خط افقی تضمین‌شده در تمام مرورگرها */
+.math-expr { display: inline-flex; align-items: center; justify-content: center; gap: 5px; direction: ltr; unicode-bidi: isolate; font-weight: 900; vertical-align: middle; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; direction: ltr; unicode-bidi: isolate; vertical-align: middle; line-height: 1.1; margin: 0 5px; font-size: .92em; font-weight: 900; min-width: 22px; }
+.frac-num { padding: 0 5px 2px; display: block; width: 100%; text-align: center; border-bottom: 2.5px solid currentColor; }
+.frac-den { padding: 2px 5px 0; display: block; width: 100%; text-align: center; }
+
+/* نوار ابزار بالا */
+.mode-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 16px; background: rgba(15,28,50,.96); border-bottom: 2px solid var(--line); position: sticky; top: 0; z-index: 30; }
+.mode-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.btn, .field { min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface2); color: var(--text); font-weight: 700; font-size: .83rem; display: inline-flex; align-items: center; gap: 6px; transition: .15s; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--ink); border-color: var(--accent); font-weight: 800; }
+.btn.share-btn { background: #0d3b2e; border-color: #2dd4bf; color: #a7f3d0; }
+.btn.on { border-color: var(--accent); color: var(--accent); background: rgba(110,240,208,.14); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 12px 16px 36px; display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 16px; }
+.card h2 { font-size: 1.05rem; color: var(--accent); margin-bottom: 6px; }
+.note { color: var(--muted); font-size: .84rem; line-height: 1.7; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+
+/* نوار ۶ پایه ثابت */
+.grade-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 8px; }
+.grade-btn { min-height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface2); color: var(--text); font-weight: 800; font-size: .86rem; display: flex; align-items: center; justify-content: center; gap: 5px; transition: .15s; }
+.grade-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+.grade-btn.active { background: var(--accent); color: var(--ink); border-color: var(--accent); box-shadow: 0 0 12px rgba(110,240,208,.35); }
+
+/* نوار وضعیت هدر */
+.hud-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; }
+.hud-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pill { background: var(--surface2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-weight: 800; font-size: .82rem; }
+.pill b { color: var(--accent); }
+
+/* مأموریت و بوم بازی */
+.mission { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; background: linear-gradient(180deg, var(--surface2), var(--surface)); border: 1.5px solid var(--line); border-radius: 16px; }
+.q-box { flex: 1; min-width: 200px; }
+.q-label { font-size: .82rem; color: var(--accent); font-weight: 800; }
+.q-prompt { font-size: .88rem; color: var(--muted); }
+.q-target { padding: 8px 20px; border-radius: 14px; background: #083330; border: 2px solid var(--accent); font-size: clamp(1.35rem, 3.8vw, 1.95rem); font-weight: 900; color: #fff; text-align: center; min-width: 140px; }
+
+.stage { position: relative; width: 100%; min-height: 280px; border-radius: 18px; overflow: hidden; border: 2px solid var(--line); background: radial-gradient(ellipse at 50% 115%, #1a557055, transparent 48%), linear-gradient(180deg, #071226, #040914); padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+.fb { min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 800; font-size: .95rem; text-align: center; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.fb.ok { border-color: var(--ok); color: var(--ok); background: rgba(74,222,128,.08); }
+.fb.bad { border-color: var(--bad); color: var(--bad); background: rgba(251,146,60,.08); }
+.hint-banner { font-size: .9rem; color: #fff; background: var(--surface2); border: 1px dashed var(--gold); border-radius: 10px; padding: 7px 12px; font-weight: 700; }
+
+/* گزینه‌های تعاملی و قالب سکو */
+.opts-grid { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; padding: 20px; width: 100%; }
+.opt-btn { min-width: 110px; min-height: 72px; padding: 10px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface2); color: var(--text); font-size: 1.3rem; font-weight: 900; transition: transform .15s, border-color .15s; display: grid; place-items: center; }
+.opt-btn:hover:not(:disabled) { border-color: var(--accent); transform: scale(1.04); }
+
+/* مدال کارنامه */
+dialog.modal { max-width: min(680px, calc(100vw - 24px)); width: 100%; border: 2px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text); padding: 20px; margin: auto; box-shadow: 0 24px 80px #000c; }
+dialog.modal::backdrop { background: rgba(0,4,12,.76); }
+.tabs { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
+.tab-btn { flex: 1; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); font-weight: 800; font-size: .82rem; padding: 6px 10px; }
+.tab-btn.active { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.metrics div { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+.metrics strong { display: block; font-size: 1.25rem; color: var(--accent); }
+.parent-card { background: var(--bg2); border: 2px dashed var(--accent); border-radius: 14px; padding: 14px; font-size: .88rem; line-height: 1.9; }
+
+body.locked-student [data-teacher-only] { display: none !important; }
+body.sensory-calm *, body.sensory-calm *::before, body.sensory-calm *::after { animation: none !important; transition: none !important; }
+@media (max-width: 680px) {
+  .grade-bar { grid-template-columns: repeat(3, 1fr); }
+  .metrics { grid-template-columns: 1fr; }
+  .mission { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<header class="mode-bar">
+  <div class="mode-group">
+    <strong id="appBrandTitle">🌟 سکوی بازی‌های آفتاب</strong>
+    <button type="button" class="btn" id="btnTeacher" data-teacher-only>👩‍🏫 پنل معلم</button>
+    <button type="button" class="btn share-btn" id="btnDownloadStu" data-teacher-only>📥 دانلود فایل دانش‌آموز</button>
+    <button type="button" class="btn" id="btnReportTop">📊 کارنامه و نامهٔ والدین</button>
+  </div>
+  <div class="mode-group">
+    <select id="themeSelect" class="field" aria-label="پوستهٔ صفحه">
+      <option value="cyber">پوسته: آسمان شب</option>
+      <option value="emerald">پوسته: زمردی</option>
+      <option value="plasma">پوسته: کنتراست بالا</option>
+    </select>
+    <button type="button" class="btn" id="btnCalm">🧘 آرامش حسی</button>
+    <button type="button" class="btn on" id="btnSound">🔊 صدا: روشن</button>
+  </div>
+</header>
+
+<main class="wrap" id="appRoot">
+  <!-- پنل مدیریت معلم -->
+  <section class="card" id="teacherPanel" data-teacher-only hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h2>👩‍🏫 میز کار آموزگار و بارگذاری کارتریج</h2>
+      <button type="button" class="btn" id="btnCloseTeacher">✕ بستن</button>
+    </div>
+    <div class="row">
+      <label class="note">پایهٔ تحصیلی:
+        <select id="gradeSelect" class="field">
+          <option value="1">پایهٔ اول</option><option value="2">پایهٔ دوم</option>
+          <option value="3">پایهٔ سوم</option><option value="4">پایهٔ چهارم</option>
+          <option value="5" selected>پایهٔ پنجم</option><option value="6">پایهٔ ششم</option>
+        </select>
+      </label>
+      <label class="note">بارگذاری کاتریج سفارشی (JS):
+        <input type="file" id="cartridgeFile" accept=".js,.json" class="field">
+      </label>
+    </div>
+  </section>
+
+  <!-- نوار ۶ پایه -->
+  <nav class="grade-bar" id="gradeBar" aria-label="انتخاب پایهٔ تحصیلی">
+    <button type="button" class="grade-btn" data-grade="1">⭐ پایهٔ اول</button>
+    <button type="button" class="grade-btn" data-grade="2">⭐ پایهٔ دوم</button>
+    <button type="button" class="grade-btn" data-grade="3">⭐ پایهٔ سوم</button>
+    <button type="button" class="grade-btn" data-grade="4">⭐ پایهٔ چهارم</button>
+    <button type="button" class="grade-btn active" data-grade="5">⭐ پایهٔ پنجم</button>
+    <button type="button" class="grade-btn" data-grade="6">⭐ پایهٔ ششم</button>
+  </nav>
+
+  <!-- نوار وضعیت نوبت و امتیاز -->
+  <div class="hud-bar">
+    <div class="pill">امتیاز: <b id="hudScore">۰</b></div>
+    <div class="hud-pills">
+      <span class="pill">سؤال <b id="hN">۱</b> از <b id="hT">۱۰</b></span>
+      <span class="pill">◷ <b id="hTimer" dir="ltr">۰۰:۰۰</b></span>
+    </div>
+  </div>
+
+  <!-- صحنه مأموریت و بوم بازی -->
+  <section id="playArea">
+    <div class="mission">
+      <div class="q-box">
+        <div class="q-label" id="qLabel">سؤال ۱ · پایهٔ ۵</div>
+        <p class="q-prompt" id="qPrompt">پاسخ درست را انتخاب کن:</p>
+      </div>
+      <div class="q-target" id="qTarget" aria-live="polite">—</div>
+      <div class="q-actions">
+        <button type="button" class="btn" id="btnSpeak">🔊 خواندن سؤال</button>
+        <button type="button" class="btn" id="btnHint">💡 راهنما</button>
+        <button type="button" class="btn" id="btnRestart">↻ شروع مجدد</button>
+      </div>
+    </div>
+
+    <!-- بوم تعاملی اجرای کاتریج -->
+    <div class="stage" id="stage" role="region" aria-label="بوم تعاملی بازی"></div>
+
+    <div class="fb" id="fb" role="status" aria-live="polite">
+      <span id="fbText">گزینهٔ مناسب را انتخاب کن!</span>
+      <div id="hintBanner" class="hint-banner" hidden></div>
+    </div>
+  </section>
+</main>
+
+<!-- مدال کارنامه تحلیلی و گزارش والدین -->
+<dialog class="modal" id="analyticsModal" aria-labelledby="repTitle">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 id="repTitle" style="color:var(--accent)">📊 کارنامه و نامهٔ خانواده</h2>
+    <button type="button" class="btn" id="btnCloseReport">✕</button>
+  </div>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tabTeacher">👩‍🏫 گزارش آموزگار</button>
+    <button type="button" class="tab-btn" id="tabParent">🏡 نامه به خانه (والدین)</button>
+  </div>
+  <div id="paneTeacher">
+    <div class="metrics" id="repMetrics"></div>
+  </div>
+  <div id="paneParent" hidden>
+    <div class="parent-card" id="parentLetterBox"></div>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px">
+    <button type="button" class="btn primary" id="btnDownloadJson">📥 دانلود کارنامه (JSON)</button>
+  </div>
+</dialog>
+
+<!-- هستهٔ ریاضی مرجع آفتاب AftabMath v2.2 -->
+<script id="aftab-math-kernel">
+window.AftabMath = (function(){
+  'use strict';
+  const FA='۰۱۲۳۴۵۶۷۸۹', AR='٠١٢٣٤٥٦٧٨٩';
+  const toFa=n=>String(n??'').replace(/\d/g,d=>FA[+d]).replace(/\./g,'٫');
+  const toEn=s=>String(s??'').replace(/[۰-۹]/g,d=>String(FA.indexOf(d))).replace(/[٠-٩]/g,d=>String(AR.indexOf(d))).replace(/٫/g,'.').replace(/٬/g,'').replace(/[−–—]/g,'-').replace(/[×✕]/g,'*').replace(/[∕⁄]/g,'/');
+
+  const ONES=['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه'];
+  const TENS=['','ده','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
+  const TEENS=['ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
+  const HUND=['','صد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+  const ORD={2:'دوم',3:'سوم',4:'چهارم',5:'پنجم',6:'ششم',7:'هفتم',8:'هشتم',9:'نهم',10:'دهم',12:'دوازدهم',20:'بیستم',25:'بیست و پنجم',50:'پنجاهم',100:'صدم'};
+
+  function under1000(n){
+    if(!n)return '';if(n<10)return ONES[n];if(n<20)return TEENS[n-10];
+    if(n<100)return TENS[(n/10)|0]+(n%10?' و '+ONES[n%10]:'');
+    return HUND[(n/100)|0]+(n%100?' و '+under1000(n%100):'');
+  }
+  function numToWord(inp){
+    const raw=toEn(inp).trim();
+    let n=parseInt(raw,10);if(isNaN(n))return String(inp);
+    if(n<0)return 'منفی '+numToWord(-n);if(n===0)return 'صفر';if(n<1000)return under1000(n);
+    if(n<1e6){const q=(n/1000)|0,r=n%1000;return (q===1?'هزار':numToWord(q)+' هزار')+(r?' و '+numToWord(r):'');}
+    return toFa(n);
+  }
+  function fractionToWord(n,d){
+    const s=(n*d<0)?'منفی ':'';
+    const an=Math.abs(n),ad=Math.abs(d);
+    return s+numToWord(an)+' '+(ORD[ad]||(numToWord(ad)+'م'));
+  }
+  function formatMath(expr){
+    let s=String(expr??'').trim();
+    s=s.replace(/\*/g,'×').replace(/%/g,'٪').replace(/-/g,'−');
+    s=s.replace(/\d+(?:\.\d+)?/g,m=>toFa(m));
+    s=s.replace(/([−]?[۰-۹]+)\s*[\/⁄∕]\s*([۰-۹]+)/g,(_,n,d)=>(
+      `<span class="frac" dir="ltr"><span class="frac-num">${n}</span><span class="frac-den">${d}</span></span>`
+    ));
+    return `<span class="math-expr" dir="ltr">${s}</span>`;
+  }
+  function toSpeakableText(inp){
+    let s=toEn(String(inp??'')).replace(/٪/g,'%').replace(/[؟?]/g,'');
+    s=s.replace(/(-?\d+)\s*\/\s*(\d+)/g,(_,n,d)=>' '+fractionToWord(+n,+d)+' ');
+    s=s.replace(/\d+(?:\.\d+)?/g,m=>numToWord(m));
+    s=s.replace(/%/g,' درصد ').replace(/\*/g,' ضربدر ').replace(/÷/g,' تقسیم بر ').replace(/\+/g,' به علاوه ').replace(/-/g,' منهای ').replace(/=/g,' مساوی ');
+    return s.replace(/\s+/g,' ').trim();
+  }
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}
+  function normRat(n,d){if(!Number.isFinite(n)||!Number.isFinite(d)||!d)return null;if(d<0){n=-n;d=-d;}const g=gcd(n,d);return {n:n/g,d:d/g};}
+  function atomRat(str){
+    let s=toEn(str).trim().replace(/٪/g,'%');
+    let pct=false;if(s.endsWith('%')){pct=true;s=s.slice(0,-1).trim();}
+    if(s.includes('/')){
+      const [a,b]=s.split('/');const r=normRat(parseInt(a,10),parseInt(b,10));
+      return pct?normRat(r.n,r.d*100):r;
+    }
+    if(!/^[+-]?\d+(?:\.\d+)?$/.test(s))return null;
+    const neg=s.startsWith('-')?-1:1;s=s.replace(/^[+-]/,'');
+    const [ip,fp='']=s.split('.');const den=Math.pow(10,fp.length);
+    const r=normRat(neg*(parseInt(ip||'0',10)*den+parseInt(fp||'0',10)),den);
+    return pct?normRat(r.n,r.d*100):r;
+  }
+  function evaluateExact(expr){
+    if(expr===null||expr===undefined)return null;
+    let s=toEn(String(expr)).replace(/[=؟?]/g,'').trim();
+    return atomRat(s);
+  }
+  function compareExact(a,b){
+    const x=evaluateExact(a),y=evaluateExact(b);
+    if(x&&y){const diff=x.n*y.d-y.n*x.d;return diff<0?-1:diff>0?1:0;}
+    return toEn(String(a)).trim()===toEn(String(b)).trim()?0:1;
+  }
+
+  return {toFa,toEn,numToWord,fractionToWord,formatMath,toSpeakableText,evaluateExact,compareExact};
+})();
+</script>
+
+<!-- بارگذاری پیش‌فرض کاتریج jamtafriq به عنوان نمونهٔ فعال روی سکو -->
+<script>
+window.AFTAB_CARTRIDGE = {
+  meta: {
+    id: "jamtafriq",
+    title: "کارگاه مدار و نیروگاه ریاضی آفتاب",
+    skill: "محاسبات چهار عمل اصلی و مفاهیم پایه ریاضی",
+    grades: [1, 2, 3, 4, 5, 6],
+    prompt: "روی پاسخ درست کلیک کن تا جریان مدار متصل شود:",
+    ops: ["+", "-", "×", "÷"],
+    nonScored: false,
+    inputMode: "choice",
+    displayMode: "math",
+    noTimer: false,
+    allowBuilder: true,
+    scorePerCorrect: 10
+  },
+  bank: {
+    1: [["۱ + ۲ = ؟", "3", ["3", "2", "4"], "از ۲ یک شماره جلوتر بشمار."], ["۲ + ۲ = ؟", "4", ["4", "3", "5"], "دو تا و دو تا می‌شود ۴ تا."], ["۳ + ۲ = ؟", "5", ["5", "4", "6"], "۳ انگشت و ۲ انگشت می‌شود ۵ تا."]],
+    2: [["۸ + ۸ = ؟", "16", ["16", "14", "18"], "دو تا ۸ تا می‌شود ۱۶ تا."], ["۷ + ۵ = ؟", "12", ["12", "11", "13"], "۷ با ۳ می‌شود ۱۰، با ۲ می‌شود ۱۲."]],
+    3: [["۳ × ۳ = ؟", "9", ["9", "6", "12"], "۳ دستهٔ ۳تایی می‌شود ۹."], ["۴ × ۲ = ؟", "8", ["8", "6", "10"], "دو تا ۴ تا می‌شود ۸ تا."]],
+    4: [["۱/۲ = ؟", "2/4", ["2/4", "1/4", "3/4"], "صورت و مخرج را در ۲ ضرب کن."], ["۱/۵ + ۲/۵ = ؟", "3/5", ["3/5", "3/10", "2/5"], "مخرج ۵ ثابت می‌ماند: ۳/۵."]],
+    5: [["۱/۲ = ؟٪", "50%", ["50%", "25%", "20%"], "نصف یعنی ۵۰ درصد."], ["۱/۴ = ؟٪", "25%", ["25%", "14%", "40%"], "یک‌چهارم یعنی ۲۵ درصد."]],
+    6: [["(−۱) − ۲ = ؟", "-3", ["-3", "-1", "3"], "از منفی ۱ دو قدم به چپ برو: منفی ۳."], ["−۴ + ۷ = ؟", "3", ["3", "-3", "-11"], "از منفی ۴ هفت قدم به راست برو: ۳."]]
+  },
+  generator: null,
+  isCorrect: function(item, choice) {
+    if (!item || choice === undefined || choice === null) return false;
+    return window.AftabMath.compareExact(choice, item.t) === 0;
+  },
+  validateItem: function(item) {
+    return !!(item && item.q && item.t !== undefined && item.t !== null);
+  },
+  completeOptions: function(item) {
+    if (!item.opts || item.opts.length === 0) item.opts = [item.t];
+    return item.opts;
+  }
+};
+</script>
+
+<!-- موتور سکوی استاندارد آفتاب (Universal Platform Engine v7.0) -->
+<script>
+(function(){
+  'use strict';
+  const A = window.AftabMath;
+  const $ = id => document.getElementById(id);
+
+  let state = {
+    grade: 5,
+    deck: [],
+    ix: 0,
+    score: 0,
+    tries: 0
+  };
+
+  function initDeck() {
+    const C = window.AFTAB_CARTRIDGE;
+    if (!C) return;
+    $('appBrandTitle').textContent = C.meta.title;
+    $('docTitle').textContent = C.meta.title + ' | سکوی آفتاب';
+    $('qPrompt').textContent = C.meta.prompt || 'پاسخ درست را انتخاب کن:';
+
+    state.deck = [];
+    state.ix = 0;
+    state.score = 0;
+    state.tries = 0;
+
+    if (C.bank && C.bank[state.grade]) {
+      state.deck = C.bank[state.grade].map((row, idx) => ({
+        id: `item_${idx+1}`,
+        q: row[0],
+        t: row[1],
+        opts: row[2] ? row[2].slice().sort(() => Math.random() - 0.5) : [row[1]],
+        hint: row[3] || 'با دقت بررسی کن.'
+      }));
+    } else if (typeof C.generator === 'function') {
+      for (let i = 0; i < 5; i++) {
+        state.deck.push(C.generator({ grade: state.grade }));
+      }
+    }
+    renderCard();
+  }
+
+  function renderCard() {
+    const item = state.deck[state.ix];
+    if (!item) {
+      $('fbText').textContent = '🎉 تمام سؤالات این مرحله کامل شد!';
+      $('stage').innerHTML = '<div style="padding:30px;font-size:1.5rem;font-weight:900;color:var(--accent)">مرحله با موفقیت به پایان رسید 🌟</div>';
+      return;
+    }
+    $('qLabel').textContent = `سؤال ${A.toFa(state.ix + 1)} · پایهٔ ${A.toFa(state.grade)}`;
+    $('hN').textContent = A.toFa(state.ix + 1);
+    $('hT').textContent = A.toFa(state.deck.length);
+    $('hudScore').textContent = A.toFa(state.score);
+    $('qTarget').innerHTML = A.formatMath(item.q);
+    $('hintBanner').hidden = true;
+    $('fb').className = 'fb';
+    $('fbText').textContent = window.AFTAB_CARTRIDGE.meta.prompt || 'پاسخ درست را انتخاب کن:';
+
+    const stage = $('stage');
+    stage.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'opts-grid';
+
+    item.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn';
+      btn.innerHTML = A.formatMath(opt);
+      btn.onclick = () => submitAnswer(item, opt, btn);
+      grid.appendChild(btn);
+    });
+    stage.appendChild(grid);
+  }
+
+  function submitAnswer(item, choice, btnEl) {
+    const C = window.AFTAB_CARTRIDGE;
+    const ok = C.isCorrect(item, choice);
+    if (ok) {
+      state.score += (C.meta.scorePerCorrect || 10);
+      $('hudScore').textContent = A.toFa(state.score);
+      $('fb').className = 'fb ok';
+      $('fbText').textContent = '✓ آفرین! کاملاً درست بود.';
+      setTimeout(() => {
+        state.ix++;
+        renderCard();
+      }, 700);
+    } else {
+      state.tries++;
+      $('fb').className = 'fb bad';
+      $('fbText').textContent = '✕ اشتباه بود؛ دوباره با دقت بررسی کن.';
+      if (state.tries >= 2) {
+        $('hintBanner').hidden = false;
+        $('hintBanner').textContent = '💡 راهنما: ' + item.hint;
+      }
+    }
+  }
+
+  document.querySelectorAll('.grade-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.grade = Number(btn.dataset.grade);
+      initDeck();
+    };
+  });
+
+  $('btnRestart').onclick = () => initDeck();
+  $('btnHint').onclick = () => {
+    const item = state.deck[state.ix];
+    if (item && item.hint) {
+      $('hintBanner').hidden = false;
+      $('hintBanner').textContent = '💡 راهنما: ' + item.hint;
+    }
+  };
+  $('btnSpeak').onclick = () => {
+    const item = state.deck[state.ix];
+    if (!item || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(A.toSpeakableText(item.q));
+    u.lang = 'fa-IR';
+    window.speechSynthesis.speak(u);
+  };
+
+  $('themeSelect').onchange = e => document.documentElement.dataset.theme = e.target.value;
+  $('btnTeacher').onclick = () => $('teacherPanel').hidden = false;
+  $('btnCloseTeacher').onclick = () => $('teacherPanel').hidden = true;
+
+  initDeck();
+})();
+</script>
+</body>
+</html>

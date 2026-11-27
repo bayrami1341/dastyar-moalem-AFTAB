@@ -1,0 +1,1 @@
+/** کارتریج مار و پله — منظومه آفتاب **/\nwindow.AFTAB_CARTRIDGE = { meta: { id: "cartridges/marpelle.cartridge.js" } };

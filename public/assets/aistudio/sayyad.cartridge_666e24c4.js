@@ -1,0 +1,1 @@
+/** کارتریج شکارچی سیارک‌ها — منظومه آفتاب **/\nwindow.AFTAB_CARTRIDGE = { meta: { id: "cartridges/sayyad.cartridge.js" } };

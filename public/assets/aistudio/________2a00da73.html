@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="جفت‌چین آفتاب — نسخه نهایی پرچمدار مبتنی بر هسته AftabMathKit v1.0">
+<title>جفت‌چین | آفتاب</title>
+<style>
+/* ============================================================================
+   بخش اول: متغیرهای طراحی (Design Tokens) و ۴ پوسته رنگی استاندارد آفتاب
+   - پوسته «آفتاب» (پیش‌فرض): کنتراست بالا برای کلاس‌های روشن و پروژکتور
+   - پوسته «شب»: مناسب محیط‌های کم‌نور و مطالعه در منزل
+   - پوسته‌های «سبز» و «بنفش»: تنوع بصری متناسب با سلیقه دانش‌آموز
+   ============================================================================ */
+:root,
+:root[data-theme="aftab"] {
+  --bg:        #f5ebe0;
+  --bg2:       #efe3d6;
+  --surface:   #ffffff;
+  --ink:       #3b2a20;
+  --ink-soft:  #6b5647;
+  --line:      #b9a08d;
+  --brand:     #2e7d32;
+  --accent:    #a34a08;
+  --on-accent: #ffffff;
+  --gold:      #8a6100;
+  --ok:        #1b6b2f;
+  --q-line:    #2f6fb0;
+  --a-line:    #1b6b2f;
+  --sel-bg:    #fff2c4;
+  --sel-ink:   #4a3600;
+  --card-back: #2f6fb0;
+  --shadow:    0 2px 10px rgba(59,42,32,.16);
+  --radius:    16px;
+}
+:root[data-theme="shab"] {
+  --bg:        #0f172a;
+  --bg2:       #16213e;
+  --surface:   #1e293b;
+  --ink:       #f1f5f9;
+  --ink-soft:  #b6c2d4;
+  --line:      #3d5a80;
+  --brand:     #34d399;
+  --accent:    #fbbf24;
+  --on-accent: #16213e;
+  --gold:      #fbbf24;
+  --ok:        #34d399;
+  --q-line:    #60a5fa;
+  --a-line:    #34d399;
+  --sel-bg:    #fbbf24;
+  --sel-ink:   #16213e;
+  --card-back: #1e3a8a;
+  --shadow:    0 2px 14px rgba(0,0,0,.5);
+}
+:root[data-theme="sabz"] {
+  --bg:        #eef6ef;
+  --bg2:       #e0efe3;
+  --surface:   #ffffff;
+  --ink:       #1f3324;
+  --ink-soft:  #4d6b55;
+  --line:      #a8c7b0;
+  --brand:     #1b6b2f;
+  --accent:    #0f5c3f;
+  --on-accent: #ffffff;
+  --gold:      #6d5a00;
+  --ok:        #14612a;
+  --q-line:    #2f6fb0;
+  --a-line:    #14612a;
+  --sel-bg:    #d7f0dd;
+  --sel-ink:   #123a1e;
+  --card-back: #0f5c3f;
+  --shadow:    0 2px 10px rgba(31,51,36,.14);
+}
+:root[data-theme="banafsh"] {
+  --bg:        #f2eefa;
+  --bg2:       #e7e0f7;
+  --surface:   #ffffff;
+  --ink:       #2c2145;
+  --ink-soft:  #5c4d80;
+  --line:      #b5a6d6;
+  --brand:     #6d28d9;
+  --accent:    #5b21b6;
+  --on-accent: #ffffff;
+  --gold:      #7c5800;
+  --ok:        #166534;
+  --q-line:    #7c3aed;
+  --a-line:    #166534;
+  --sel-bg:    #ede4ff;
+  --sel-ink:   #341a63;
+  --card-back: #5b21b6;
+  --shadow:    0 2px 10px rgba(44,33,69,.14);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Vazirmatn","Vazir","IRANSans","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif;
+  background: linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.7;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* لینک پرش سریع برای کاربران صفحه‌کلید و صفحه‌خوان (WCAG 2.2) */
+.skip {
+  position: absolute; right: -9999px;
+  background: var(--accent); color: var(--on-accent);
+  padding: 10px 16px; border-radius: 8px; z-index: 999;
+}
+.skip:focus { right: 12px; top: 12px; }
+
+/* ── نوار ابزار بالای صفحه ──────────────────────────────────────────────── */
+.top {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  justify-content: space-between; align-items: center;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-bottom: 3px solid var(--line);
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 38px; height: 38px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  background: var(--accent); color: var(--on-accent);
+  font-weight: 900; font-size: 1.1rem;
+  animation: brand-float 5s ease-in-out infinite;
+}
+.brand strong { font-size: 1.25rem; letter-spacing: -.02em; }
+.brand small { display: block; font-size: .74rem; color: var(--ink-soft); font-weight: 400; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* ── دکمه‌ها و کنترل‌های ورودی ─────────────────────────────────────────── */
+.btn, select, input[type=text], input[type=file] {
+  font-family: inherit; font-size: .88rem; font-weight: 700;
+  padding: 8px 13px;
+  border: 2px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform .16s, box-shadow .16s, background .16s;
+}
+.btn:hover, select:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn:active { transform: translateY(0); }
+.btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn-ghost { background: transparent; }
+.btn:focus-visible, select:focus-visible, input:focus-visible, .card:focus-visible {
+  outline: 3px solid var(--brand); outline-offset: 2px;
+}
+select { padding: 8px 10px; }
+input[type=text] { cursor: text; font-weight: 400; }
+
+/* ── نوار وضعیت (HUD) و نوار دوئل آنلاین ──────────────────────────────── */
+.hud {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; padding: 12px 16px 6px;
+}
+.stat {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-size: .88rem; font-weight: 700;
+  display: flex; align-items: baseline; gap: 6px;
+}
+.stat b { font-size: 1.05rem; color: var(--brand); }
+.stat.bump { animation: stat-bump .4s ease; }
+
+.duel-bar {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  justify-content: center; align-items: center;
+  max-width: 740px; margin: 6px auto;
+  padding: 8px 16px;
+  background: var(--surface);
+  border: 2px solid var(--brand);
+  border-radius: 14px;
+  font-size: .86rem; font-weight: 700;
+  box-shadow: var(--shadow);
+}
+.duel-bar[hidden] { display: none; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 4px 16px 6px; }
+.badge {
+  background: var(--gold); color: #241a00;
+  border-radius: 999px; padding: 3px 12px;
+  font-size: .76rem; font-weight: 900;
+  animation: pop-in .32s cubic-bezier(.16,1,.3,1);
+}
+
+/* ── کادر پیام‌های بازخورد و داربست آموزشی ─────────────────────────────── */
+.feedback {
+  text-align: center; padding: 8px 16px;
+  min-height: 48px; font-weight: 700; font-size: 1rem;
+  max-width: 720px; margin: 0 auto;
+}
+.feedback .msg {
+  display: inline-block;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 14px; padding: 6px 18px;
+  animation: fb-in .28s cubic-bezier(.16,1,.3,1);
+}
+.feedback .msg.hint { border-color: var(--gold); color: var(--gold); }
+.feedback .msg.good { border-color: var(--ok); color: var(--ok); }
+
+/* ── تخته بازی و کاشی‌های لمسی شیشه‌ای سه‌بعدی (3D Tactile Cards) ──────── */
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 16px 28px;
+  max-width: 860px; margin: 0 auto;
+  perspective: 1000px;
+}
+.card {
+  aspect-ratio: 1;
+  position: relative;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius);
+  font-family: inherit;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform .45s cubic-bezier(.16,1,.3,1), opacity .3s;
+}
+.card:hover:not(.matched) { transform: translateY(-3px); }
+.card.flipped { transform: rotateY(180deg); }
+.card.selected.flipped { transform: rotateY(180deg) scale(1.04); }
+.card.shake.flipped { animation: gentle-shake 340ms ease; }
+.card.matched { opacity: .34; pointer-events: none; }
+.card.vanish {
+  animation: vanish 460ms cubic-bezier(.16,1,.3,1) forwards;
+  pointer-events: none;
+}
+
+.card-face {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  padding: 10px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
+}
+.card-back {
+  background: var(--card-back);
+  color: #ffffff;
+  border: 3px solid var(--line);
+  font-weight: 900;
+  font-size: 1.2rem;
+}
+.card-back span {
+  opacity: .88;
+  border: 2px dashed rgba(255,255,255,.45);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.card-front {
+  background: var(--surface);
+  color: var(--ink);
+  border: 3px solid var(--line);
+  font-weight: 700;
+  font-size: clamp(.76rem, 2.3vw, .98rem);
+  line-height: 1.45;
+  transform: rotateY(180deg);
+}
+/* نشانگر بصری ضدکوررنگی (WCAG 2.2) در کنار حاشیه آبی و سبز */
+.card-tag {
+  position: absolute; top: 6px; right: 8px;
+  font-size: .72rem; opacity: .75; pointer-events: none;
+}
+.card.q .card-front { border-color: var(--q-line); }
+.card.a .card-front { border-color: var(--a-line); }
+.card.selected .card-front {
+  background: var(--sel-bg);
+  color: var(--sel-ink);
+  border-color: var(--gold);
+}
+
+/* استاندارد کسر عمودی اکوسیستم آفتاب (.frac > .frac-num + .frac-line + .frac-den) */
+.frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  justify-content: center; vertical-align: middle;
+  line-height: 1.05; font-weight: 800;
+  font-size: .92em; margin: 0 .22em;
+}
+.frac-num, .frac-den { padding: 0 .22em; }
+.frac-line {
+  width: 100%; min-width: 1.1em; height: 2px;
+  background: currentColor; margin: 2px 0; border-radius: 2px;
+}
+
+/* ── پنل مدیریت معلم ───────────────────────────────────────────────────── */
+.panel {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px; margin: 8px auto 18px;
+  max-width: 780px;
+  box-shadow: var(--shadow);
+}
+.panel h2 { font-size: 1rem; margin-bottom: 10px; }
+.panel[hidden] { display: none; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: .82rem; font-weight: 700; color: var(--ink-soft); }
+.field select, .field input { width: 100%; }
+.toggles { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.toggle { display: flex; align-items: center; gap: 6px; font-size: .84rem; font-weight: 700; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.hintlist { font-size: .84rem; margin-top: 8px; color: var(--ink-soft); }
+.list-item { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.warn-list { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: var(--sel-bg); color: var(--sel-ink); font-size: .84rem; }
+
+/* ── پنجره‌های مودال (بازبینی جفت‌های دستی و راهنما) ────────────────────── */
+.modal {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,.55);
+  display: grid; place-items: center;
+  padding: 20px;
+}
+.modal[hidden] { display: none; }
+.modal-box {
+  background: var(--surface); color: var(--ink);
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px; max-width: 460px; width: 100%;
+  max-height: 86vh; overflow-y: auto;
+  animation: modal-in .28s cubic-bezier(.16,1,.3,1);
+}
+.modal-box h3 { margin-bottom: 8px; }
+.modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin-top: 14px; }
+
+/* ── لایه ذرات جشن و کاربرگ چاپی ────────────────────────────────────────── */
+.fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+.spark {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--gold);
+  animation: spark-out 700ms ease-out forwards;
+}
+#printSheet { display: none; }
+
+@media (max-width: 640px) {
+  .board { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; padding: 10px 12px 24px; }
+  .brand strong { font-size: 1.08rem; }
+  .top { padding: 10px 12px; }
+}
+@media (max-width: 420px) {
+  .board { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .card:hover:not(.matched) { transform: none; }
+  .card.vanish { animation: fade-out 120ms linear forwards; }
+}
+@media print {
+  .top, .hud, .duel-bar, .badges, .feedback, .panel, .board, .modal, .fx-layer, .tools { display: none !important; }
+  body { background: #fff; color: #000; }
+  #printSheet { display: block !important; }
+  #printSheet h1 { font-size: 16pt; margin-bottom: 4pt; }
+  #printSheet .meta { font-size: 9pt; color: #444; margin-bottom: 12pt; }
+  #printSheet table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+  #printSheet td, #printSheet th { border: 1px solid #999; padding: 5pt 7pt; text-align: right; }
+  #printSheet th { background: #eee; }
+  #printSheet tr { break-inside: avoid; }
+}
+
+@keyframes brand-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+@keyframes fb-in      { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
+@keyframes pop-in     { from{opacity:0;transform:scale(.8)} to{opacity:1;transform:none} }
+@keyframes stat-bump  { 0%{transform:scale(1)} 45%{transform:scale(1.16)} 100%{transform:scale(1)} }
+@keyframes modal-in   { from{opacity:0;transform:scale(.94)} to{opacity:1;transform:none} }
+@keyframes spark-out  { from{opacity:1;transform:scale(1)} to{opacity:0;transform:scale(2.6) translateY(-16px)} }
+@keyframes fade-out   { from{opacity:.34} to{opacity:0} }
+@keyframes gentle-shake {
+  0%, 100% { transform: rotateY(180deg) translateX(0); }
+  25%      { transform: rotateY(180deg) translateX(-4px); }
+  75%      { transform: rotateY(180deg) translateX(4px); }
+}
+@keyframes vanish {
+  0%   { opacity: 1;  transform: rotateY(180deg) translateY(0) scale(1);      filter: saturate(1); }
+  40%  { opacity: .9; transform: rotateY(180deg) translateY(-8px) scale(1.04); filter: saturate(.5); }
+  100% { opacity: 0;  transform: rotateY(180deg) translateY(-26px) scale(1.04); filter: saturate(0); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#board">رفتن به تخته‌ی بازی</a>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">ج‍چ</span>
+    <div>
+      <strong>جفت‌چین</strong>
+      <small>مفاهیم ریاضی دبستان (پایه‌های ۱ تا ۶) — اکوسیستم آفتاب</small>
+    </div>
+  </div>
+  <div class="tools">
+    <select id="themeSelect" aria-label="پوسته‌ی رنگی">
+      <option value="aftab">پوسته: آفتاب</option>
+      <option value="shab">پوسته: شب</option>
+      <option value="sabz">پوسته: سبز</option>
+      <option value="banafsh">پوسته: بنفش</option>
+    </select>
+    <button class="btn btn-ghost" id="btnSpeak" type="button" title="خواندن صوتی کارت انتخاب‌شده">🗣 خواندن کارت</button>
+    <button class="btn btn-ghost" id="btnSound" type="button" aria-pressed="true">🔊 صدا</button>
+    <button class="btn btn-ghost" id="btnHelp" type="button">؟</button>
+    <button class="btn" id="btnTeacher" type="button" aria-expanded="false" aria-controls="teacherPanel">👨‍🏫 پنل معلم</button>
+    <button class="btn btn-primary" id="btnRestart" type="button">🔄 شروع دوباره</button>
+  </div>
+</header>
+
+<div class="hud">
+  <span class="stat" id="statScore">امتیاز: <b id="score">۰</b></span>
+  <span class="stat" id="statMatched">جور: <b id="matched">۰</b>/<b id="total">۰</b></span>
+  <span class="stat" id="statStreak">رشته: <b id="streak">۰</b></span>
+  <span class="stat" id="statLevel">رده: <b id="level">۱</b></span>
+  <span class="stat" id="statTime">زمان: <b id="timer">۰:۰۰</b></span>
+</div>
+
+<div class="duel-bar" id="duelHud" hidden>
+  <span>⚔️ اتاق دوئل: <b id="duelRoomLabel">—</b></span>
+  <span>من: <b id="duelMeScore">۰</b> امتیاز (<b id="duelMeMatched">۰</b> جفت)</span>
+  <span>همبازی: <b id="duelPeerScore">۰</b> امتیاز (<b id="duelPeerMatched">۰</b> جفت)</span>
+  <span id="duelPeerStatus">⏳ در انتظار همبازی...</span>
+</div>
+
+<div class="badges" id="badges" aria-live="polite"></div>
+<div class="feedback" id="fb" role="status" aria-live="polite"></div>
+
+<section class="panel" id="teacherPanel" hidden aria-label="پنل معلم">
+  <h2>تنظیمات بازی، دوئل کلاسی و منابع محتوا</h2>
+  <div class="grid2">
+    <div class="field">
+      <label for="gradeSelect">پایه‌ی تحصیلی</label>
+      <select id="gradeSelect">
+        <option value="1">پایه‌ی ۱</option>
+        <option value="2">پایه‌ی ۲</option>
+        <option value="3" selected>پایه‌ی ۳</option>
+        <option value="4">پایه‌ی ۴</option>
+        <option value="5">پایه‌ی ۵</option>
+        <option value="6">پایه‌ی ۶</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="countSelect">تعداد جفت</label>
+      <select id="countSelect">
+        <option value="4">۴ جفت (۸ کارت)</option>
+        <option value="6">۶ جفت (۱۲ کارت)</option>
+        <option value="8" selected>۸ جفت (۱۶ کارت)</option>
+        <option value="10">۱۰ جفت (۲۰ کارت)</option>
+        <option value="12">۱۲ جفت (۲۴ کارت)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="sourceSelect">منبع جفت‌ها</label>
+      <select id="sourceSelect">
+        <option value="hybrid" selected>کتاب درسی + مکمل AftabMath (پیشنهادی)</option>
+        <option value="curriculum">فقط داده‌های کتاب درسی</option>
+        <option value="gen">فقط مولد AftabMath</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="cardModeSelect">حالت نمایش کارت‌ها</label>
+      <select id="cardModeSelect">
+        <option value="open" selected>کارت‌های باز (آموزشی و تمرکزی)</option>
+        <option value="memory">کارت‌های پشت‌ورو (حافظه سه‌بعدی)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="roomInput">کد اتاق دوئل آنلاین (خالی = انفرادی)</label>
+      <input type="text" id="roomInput" placeholder="مثلاً: 4521" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="csvInput">بارگذاری CSV کتاب درسی (پایه، پرسش، پاسخ)</label>
+      <input type="file" id="csvInput" accept=".csv,.txt">
+    </div>
+  </div>
+
+  <div class="toggles" role="group" aria-label="گزینه‌های گیمیفای">
+    <label class="toggle"><input type="checkbox" id="optTimer" checked> زمان‌سنج</label>
+    <label class="toggle"><input type="checkbox" id="optScore" checked> امتیاز</label>
+    <label class="toggle"><input type="checkbox" id="optBadge" checked> نشان‌ها</label>
+    <label class="toggle"><input type="checkbox" id="optSound" checked> صدا</label>
+    <label class="toggle"><input type="checkbox" id="optMotion" checked> حرکت</label>
+    <label class="toggle"><input type="checkbox" id="optAutoSpeak"> خوانش خودکار پایه ۱ و ۲</label>
+  </div>
+
+  <div class="row">
+    <button class="btn btn-primary" id="btnLoad" type="button">بارگذاری بازی</button>
+    <button class="btn" id="btnExportStudent" type="button">🎒 دانلود فایل ایزوله دانش‌آموز</button>
+    <button class="btn" id="btnShare" type="button">لینک اشتراک</button>
+    <button class="btn" id="btnExport" type="button">خروجی کارنامه (Schema v1.0)</button>
+    <button class="btn btn-ghost" id="btnPrint" type="button">🖨 کاربرگ چاپی</button>
+  </div>
+  <div class="hintlist" id="teacherNote"></div>
+
+  <h2 style="margin-top:18px">افزودن جفت دستی معلم</h2>
+  <div class="grid2">
+    <div class="field"><label for="customQ">پرسش</label><input type="text" id="customQ" placeholder="مثلاً: ۳ × ۴"></div>
+    <div class="field"><label for="customA">پاسخ</label><input type="text" id="customA" placeholder="مثلاً: ۱۲"></div>
+  </div>
+  <div class="row">
+    <button class="btn" id="btnAdd" type="button">افزودن</button>
+    <button class="btn btn-primary" id="btnStartCustom" type="button">شروع با جفت‌های من</button>
+    <button class="btn btn-ghost" id="btnClearCustom" type="button">پاک کردن</button>
+  </div>
+  <div class="hintlist" id="customList"></div>
+</section>
+
+<main class="board" id="board" aria-label="تخته‌ی بازی"></main>
+
+<div id="printSheet">
+  <h1>کاربرگ جفت‌چین (آفتاب)</h1>
+  <div class="meta" id="printMeta"></div>
+  <table><thead><tr><th style="width:45%">پرسش</th><th style="width:55%">پاسخ</th></tr></thead><tbody id="printBody"></tbody></table>
+</div>
+
+<div class="modal" id="reviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+  <div class="modal-box">
+    <h3 id="reviewTitle">بازبینی جفت‌های معلم</h3>
+    <p style="font-size:.86rem;color:var(--ink-soft)">پیش از شروع بازی برای دانش‌آموز، جفت‌های واردشده را بازبینی کنید.</p>
+    <div id="reviewList" style="max-height:46vh;overflow-y:auto;margin:10px 0;font-size:.9rem"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="btnApprove" type="button">✓ تأیید و شروع</button>
+      <button class="btn" id="btnReject" type="button">بازگشت</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal-box">
+    <h3 id="helpTitle">راهنمای بازی</h3>
+    <ul style="font-size:.9rem;padding-inline-start:18px;line-height:2">
+      <li>یک کارتِ پرسش (حاشیه آبی و نشانه ⚡) و کارتِ پاسخِ هم‌ارزش (حاشیه سبز و نشانه 🎯) را انتخاب کن.</li>
+      <li>هیچ دو پاسخی در یک تخته ارزشِ یکسان ندارند؛ پس هر کارت فقط یک جفتِ درست دارد.</li>
+      <li>با دکمه «خواندن کارت» می‌توانی متن کارت انتخاب‌شده را به صورت صوتی بشنوی.</li>
+      <li>اگر سه بار در یک جفت خطا کنی، راهنمای آموزشی همان مفهوم نمایش داده می‌شود.</li>
+    </ul>
+    <div class="modal-actions"><button class="btn btn-primary" id="btnHelpClose" type="button">فهمیدم</button></div>
+  </div>
+</div>
+
+<div class="fx-layer" id="fx" aria-hidden="true"></div>
+
+<!-- اسکریپت تزریقی برای فایل قفل‌شده دانش‌آموز (در حالت عادی null است) -->
+<script id="lockedPresetScript">window.__AFTAB_STUDENT_PRESET__ = null;</script>
+
+<script>
+/* ============================================================================
+   بخش دوم: هسته مرجع استاندارد آفتاب (AftabMathKit v1.0 - جاسازی‌شده)
+   ----------------------------------------------------------------------------
+   چرا این بخش مستقل از UI نوشته شده است؟
+   ۱. قابلیت استفاده مجدد بدون تغییر در بازی‌های بعدی (قنادی کسرها، مار و پله).
+   ۲. اجرای تست‌های طلایی خودکار (Self-Tests) بدون نیاز به DOM.
+   ۳. استفاده از حساب گویا (Rational Arithmetic) برای جلوگیری از خطای اعشار.
+   ============================================================================ */
+(function (root, factory) {
+  const kit = factory();
+  if (typeof module === 'object' && module.exports) module.exports = kit;
+  if (root) {
+    root.AftabMath = kit;
+    root.PersianMath = kit; // نام مستعار برای سازگاری کامل با ماژول‌های قبلی
+  }
+})(typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : this), function () {
+  'use strict';
+
+  const FA = '۰۱۲۳۴۵۶۷۸۹';
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+
+  /* تبدیل اعداد انگلیسی به فارسی همراه با ممیز استاندارد فارسی (٫) */
+  function toFa(n) {
+    return String(n ?? '')
+      .replace(/\d/g, d => FA[+d])
+      .replace(/\./g, '٫');
+  }
+
+  /* تبدیل اعداد و عملگرهای فارسی/عربی به فرم استاندارد محاسباتی */
+  function toEn(s) {
+    return String(s ?? '')
+      .replace(/[۰-۹]/g, d => String(FA.indexOf(d)))
+      .replace(/[٠-٩]/g, d => String(AR.indexOf(d)))
+      .replace(/٫/g, '.')
+      .replace(/٬/g, '')
+      .replace(/[−–—]/g, '-')
+      .replace(/[×✕]/g, '*')
+      .replace(/[∕⁄]/g, '/');
+  }
+
+  function toNumber(s) {
+    const clean = toEn(s).replace(/[,\s]/g, '');
+    if (!clean) return null;
+    const v = Number(clean);
+    return Number.isNaN(v) ? null : v;
+  }
+
+  /* جدول‌های واژه‌سازی فارسی با اصلاح صدگانِ بی‌قاعده (دویست، سیصد، پانصد) */
+  const ONES     = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+  const TENS     = ['', 'ده', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+  const TEENS    = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+  const HUNDREDS = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+  const SCALE    = [[1000000000, 'میلیارد'], [1000000, 'میلیون'], [1000, 'هزار']];
+
+  function under1000(n) {
+    if (n === 0) return '';
+    if (n < 10) return ONES[n];
+    if (n < 20) return TEENS[n - 10];
+    if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? ' و ' + ONES[n % 10] : '');
+    const h = Math.floor(n / 100), r = n % 100;
+    return HUNDREDS[h] + (r ? ' و ' + under1000(r) : '');
+  }
+
+  /* تبدیل اعداد صحیح، منفی و اعشاری به حروف فارسی */
+  function numToWord(input) {
+    if (input === null || input === undefined || input === '') return '';
+    const raw = toEn(String(input)).trim();
+
+    const decMatch = raw.match(/^(-?)(\d*)[.,](\d+)$/);
+    if (decMatch) {
+      const intPart = decMatch[2] === '' ? 'صفر' : numToWord(decMatch[1] + decMatch[2]);
+      const decPart = decMatch[3].split('').map(d => ONES[+d] || 'صفر').join(' ');
+      return `${intPart} ممیز ${decPart}`;
+    }
+
+    const n = parseInt(raw, 10);
+    if (Number.isNaN(n)) return String(input);
+    if (n < 0) return 'منفی ' + numToWord(-n);
+    if (n === 0) return 'صفر';
+    if (n < 1000) return under1000(n);
+
+    for (const [val, name] of SCALE) {
+      if (n >= val) {
+        const q = Math.floor(n / val), r = n % val;
+        const head = (q === 1 ? (val === 1000 ? 'یک‌هزار' : 'یک ' + name) : numToWord(q) + ' ' + name);
+        return head + (r ? ' و ' + numToWord(r) : '');
+      }
+    }
+    return toFa(n);
+  }
+
+  const ORDINAL = {
+    2: 'دوم', 3: 'سوم', 4: 'چهارم', 5: 'پنجم', 6: 'ششم',
+    7: 'هفتم', 8: 'هشتم', 9: 'نهم', 10: 'دهم', 12: 'دوازدهم', 100: 'صدم'
+  };
+
+  function ordinalWord(d) {
+    return ORDINAL[d] || (numToWord(d) + 'م');
+  }
+
+  function fractionToWord(f) {
+    const r = makeFraction(f.n, f.d);
+    if (r.d === 1) return numToWord(r.n);
+    if (Math.abs(r.n) > r.d) {
+      const w = Math.trunc(r.n / r.d);
+      const rem = Math.abs(r.n % r.d);
+      return `${numToWord(w)} و ${numToWord(rem)} ${ordinalWord(r.d)}`;
+    }
+    return `${numToWord(r.n)} ${ordinalWord(r.d)}`;
+  }
+
+  /* آماده‌سازی متن ریاضی برای خوانش صوتی طبیعی (TTS) در پایه‌های اول و دوم */
+  function toSpeakableText(txt) {
+    let s = String(txt ?? '');
+    s = s.replace(/([۰-۹0-9]+)\s*[\/⁄]\s*([۰-۹0-9]+)/g, (_, n, d) => {
+      const fn = toNumber(n), fd = toNumber(d);
+      if (fn !== null && fd) return fractionToWord({ n: fn, d: fd });
+      return `${n} تقسیم بر ${d}`;
+    });
+    s = toEn(s)
+      .replace(/\+/g, ' به علاوه ')
+      .replace(/-/g, ' منهای ')
+      .replace(/\*/g, ' ضربدر ')
+      .replace(/÷/g, ' تقسیم بر ')
+      .replace(/[%٪]/g, ' درصد ')
+      .replace(/=/g, ' مساوی با ');
+    return s.replace(/\d+(?:\.\d+)?/g, m => numToWord(m));
+  }
+
+  /* ── موتور حساب گویا (Rational Arithmetic) ─────────────────────────────
+     جلوگیری از خطای ممیز شناور (مانند 0.3333333 * 3 = 0.9999999) با نگهداری
+     اعداد به شکل کسر ساده‌شده {n, d} تا آخرین مرحله محاسبه.              */
+  function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b) { const t = a % b; a = b; b = t; }
+    return a || 1;
+  }
+
+  function ratNorm(n, d) {
+    if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) return null;
+    if (d < 0) { n = -n; d = -d; }
+    if (Math.abs(n) > 1e15 || d > 1e15) return null;
+    const g = gcd(n, d);
+    return { n: n / g, d: d / g };
+  }
+
+  function decToRat(str) {
+    if (!/^-?\d+(?:\.\d+)?$/.test(str)) return null;
+    const neg = str.charAt(0) === '-';
+    const body = neg ? str.slice(1) : str;
+    const i = body.indexOf('.');
+    let n, d = 1;
+    if (i < 0) {
+      n = parseInt(body, 10);
+    } else {
+      const ip = body.slice(0, i) || '0', fp = body.slice(i + 1);
+      d = Math.pow(10, fp.length);
+      n = parseInt(ip, 10) * d + parseInt(fp || '0', 10);
+    }
+    return Number.isFinite(n) ? ratNorm(neg ? -n : n, d) : null;
+  }
+
+  function fracToRat(str) {
+    const i = str.indexOf('/');
+    if (i < 0) return null;
+    const a = decToRat(str.slice(0, i)), b = decToRat(str.slice(i + 1));
+    if (!a || !b || b.n === 0) return null;
+    return ratNorm(a.n * b.d, a.d * b.n);
+  }
+
+  function makeFraction(n, d) {
+    const a = toNumber(n), b = toNumber(d);
+    if (a === null || b === null || b === 0) throw new Error('مخرج کسر نمی‌تواند صفر باشد');
+    return ratNorm(a, b);
+  }
+
+  /* تبدیل کسرهای x/y داخل متن به کسر عمودی استاندارد آفتاب */
+  function verticalizeHTML(text) {
+    return String(text ?? '').replace(
+      /([۰-۹0-9]+)\s*[\/⁄]\s*([۰-۹0-9]+)/g,
+      (_, n, d) => `<span class="frac" dir="ltr"><span class="frac-num">${n}</span><span class="frac-line"></span><span class="frac-den">${d}</span></span>`
+    );
+  }
+
+  const divisionToFa = (dividend, divisor) => `${toFa(divisor)})${toFa(dividend)}`;
+
+  /* ارزیاب امن عبارت‌های ریاضی با رعایت اولویت × و ÷ بر + و − (بدون eval) */
+  function evaluate(expr) {
+    const raw = String(expr ?? '').trim();
+    if (!raw) return null;
+    const s = toEn(raw).replace(/\s+/g, '');
+    const TOK = /(\d+(?:\.\d+)?\/\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)|([+\-*÷])/g;
+    const toks = [];
+    let m, consumed = '';
+
+    while ((m = TOK.exec(s)) !== null) {
+      consumed += m[0];
+      if (m[1]) toks.push({ t: 'num', v: fracToRat(m[1]) });
+      else if (m[2]) toks.push({ t: 'num', v: decToRat(m[2]) });
+      else toks.push({ t: 'op', v: m[3] });
+    }
+    if (consumed !== s || !toks.length) return null;
+
+    const vals = [], ops = [];
+    let expectNum = true;
+    for (let i = 0; i < toks.length; i++) {
+      const k = toks[i];
+      if (k.t === 'num') {
+        if (!k.v || !expectNum) return null;
+        vals.push(k.v);
+        expectNum = false;
+      } else if (k.v === '-' && expectNum) {
+        const nx = toks[i + 1];
+        if (!nx || nx.t !== 'num' || !nx.v) return null;
+        vals.push(ratNorm(-nx.v.n, nx.v.d));
+        i++;
+        expectNum = false;
+      } else {
+        if (expectNum) return null;
+        ops.push(k.v);
+        expectNum = true;
+      }
+    }
+    if (expectNum) return null;
+
+    for (const level of [['*', '÷'], ['+', '-']]) {
+      for (let i = 0; i < ops.length;) {
+        if (!level.includes(ops[i])) { i++; continue; }
+        const a = vals[i], b = vals[i + 1];
+        const r = ops[i] === '*' ? ratNorm(a.n * b.n, a.d * b.d)
+                : ops[i] === '÷' ? (b.n === 0 ? null : ratNorm(a.n * b.d, a.d * b.n))
+                : ops[i] === '+' ? ratNorm(a.n * b.d + b.n * a.d, a.d * b.d)
+                : ratNorm(a.n * b.d - b.n * a.d, a.d * b.d);
+        if (!r) return null;
+        vals.splice(i, 2, r);
+        ops.splice(i, 1);
+      }
+    }
+    if (vals.length !== 1 || !vals[0]) return null;
+    const out = vals[0].n / vals[0].d;
+    return Number.isFinite(out) ? out : null;
+  }
+
+  /* تولید کلید یکتای ارزش برای جلوگیری از هم‌زمانی پاسخ‌های هم‌ارز (مثلاً ۱/۲ و ۰٫۵ و ۵۰٪) */
+  function normalizeValue(val) {
+    const clean = toEn(val).replace(/\s+/g, '');
+    const pctMatch = clean.match(/^(-?\d+(?:\.\d+)?)[%٪]$/);
+    if (pctMatch) return 'VAL:' + Number((Number(pctMatch[1]) / 100).toFixed(6));
+
+    const evaluated = evaluate(clean);
+    if (evaluated !== null) return 'VAL:' + Number(evaluated.toFixed(6));
+
+    return 'TXT:' + clean;
+  }
+
+  /* ── موتور تشخیص کژفهمی و نگاشت به راهکارهای ملموس CPA ─────────────── */
+  const ERROR_HINTS = {
+    'mult_instead_of_add': 'ضرب یعنی چند بار جمعِ یک عدد؛ اینجا فقط جمع خواسته شده.',
+    'sub_instead_of_add':  'این تمرینِ جمع است؛ تفریق نکن.',
+    'add_instead_of_mult': 'ضرب یعنی چند بار جمع کردن، نه یک‌بار جمع.',
+    'sub_instead_of_mult': 'ضرب خواسته شده، نه تفریق.',
+    'add_instead_of_sub':  'این تمرینِ تفریق است؛ جمع نکن.',
+    'add_instead_of_div':  'تقسیم یعنی چند دسته‌ی مساوی؛ جمع نکن.',
+    'mult_instead_of_div': 'تقسیم برعکسِ ضرب است.',
+    'M-SUB-DIR':           'عددِ بزرگ‌تر را منهای عددِ کوچک‌تر کن.',
+    'M-CHAIN-FIRST':       'فقط بخشِ اول را حساب نکن؛ همه را ببین.',
+    'E_FRAC_ADD_ACROSS':   'صورت و مخرج را با هم جمع نکن؛ به قسمت‌های مساوی دقت کن.',
+    'M-REPEAT':            'این عدد در خودِ پرسش است؛ پاسخ را پیدا کن.'
+  };
+
+  const CPA_REMEDIES = {
+    'add_instead_of_mult': 'چیدن آرایهٔ نقاط و بسته‌بندی مساوی چینه',
+    'mult_instead_of_add': 'مقایسه دسته‌های مساوی با دسته‌های نامساوی روی میز',
+    'M-SUB-DIR':           'محور افقی اعداد و حرکت فیزیکی رو به عقب',
+    'M-REPEAT':            'تفکیک داده‌های معلوم از مجهول خواسته شده',
+    'E_FRAC_ADD_ACROSS':   'تا زدن نوارهای کاغذی و طلق‌های کسر متقاطع'
+  };
+
+  /* کدهای خطای عام (بدون الگوی شناختی خاص) برای جلوگیری از هشدار کاذب در گزارش معلم */
+  const GENERIC_CODES = ['M-ADD-WRONG', 'M-MULT-WRONG', 'M-SUB-WRONG', 'M-DIV-WRONG'];
+  const isGeneric = code => GENERIC_CODES.includes(code);
+
+  function diagnoseError(question, answer, correctAnswer = null) {
+    const q = toEn(question);
+    let given = toNumber(answer);
+    if (given === null) given = evaluate(answer);
+    if (given === null) return null;
+
+    let correct = correctAnswer !== null ? toNumber(correctAnswer) : null;
+    if (correct === null && correctAnswer !== null) correct = evaluate(correctAnswer);
+    if (correct === null) correct = evaluate(q);
+
+    if (correct !== null && Math.abs(given - correct) < 1e-6) return null;
+
+    const nums = (q.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => !Number.isNaN(n));
+    if (nums.length < 2) return null;
+    const [a, b] = nums;
+    const has = ch => q.includes(ch);
+
+    if (has('+')) {
+      if (a * b === given && a > 1 && b > 1) return 'mult_instead_of_add';
+      if (a - b === given || b - a === given) return 'sub_instead_of_add';
+      if (nums.length >= 3 && a + b === given) return 'M-CHAIN-FIRST';
+    }
+    if (has('*')) {
+      if (a + b === given) return 'add_instead_of_mult';
+      if (a - b === given || b - a === given) return 'sub_instead_of_mult';
+    }
+    if (has('-')) {
+      if (a + b === given) return 'add_instead_of_sub';
+      if (Math.abs(a - b) === given && (a - b) !== given) return 'M-SUB-DIR';
+    }
+    if (has('/') || has('÷')) {
+      if (a + b === given) return 'add_instead_of_div';
+      if (a * b === given) return 'mult_instead_of_div';
+    }
+    if (q.includes('/')) {
+      const fracs = [...q.matchAll(/(\d+)\s*\/\s*(\d+)/g)];
+      if (fracs.length === 1 && (+fracs[0][1] + +fracs[0][2] === given)) return 'E_FRAC_ADD_ACROSS';
+    }
+    if (nums.includes(given)) return 'M-REPEAT';
+
+    if (has('+')) return 'M-ADD-WRONG';
+    if (has('*')) return 'M-MULT-WRONG';
+    if (has('-')) return 'M-SUB-WRONG';
+    if (has('÷')) return 'M-DIV-WRONG';
+    return null;
+  }
+
+  /* داربست آموزشی مرحله‌ای: خطای ۱ و ۲ فقط دلگرمی؛ خطای ۳ ارائه راهنمای مفهومی */
+  function getScaffoldMessage(errCount, code, grade, customHint = '') {
+    const simple = (+grade) <= 2;
+    if (errCount < 3) {
+      if (errCount <= 1) return simple ? 'دوباره نگاه کن — تو می‌توانی.' : 'هنوز جور نشد؛ یک بار دیگر با دقت نگاه کن.';
+      return simple ? 'نزدیک شدی!' : 'به علامت عمل و مقدار پاسخ دقت کن.';
+    }
+    const diagText = (code && !isGeneric(code) && ERROR_HINTS[code]) ? ERROR_HINTS[code] : '';
+    const combined = [diagText, customHint].filter(Boolean).join(' ');
+    if (combined) return '🌟 راهنما: ' + combined;
+    return simple ? '🌟 بیا با هم قدم‌به‌قدم بشماریم.' : '🌟 بیا با هم قدم‌به‌قدم پیش برویم.';
+  }
+
+  /* ── مولد اعداد تصادفی بذردار (Mulberry32) برای تکرارپذیری لینک اشتراک ── */
+  function mulberry32(seed) {
+    let a = seed | 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(arr, rng = Math.random) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /* کلید ساختاری برای جلوگیری از جفت‌های جابه‌جاشده مثل (۳+۲ و ۲+۳) در یک تخته */
+  function structureKey(op, a, b) {
+    if (op === '+' || op === '×') {
+      const [min, max] = a < b ? [a, b] : [b, a];
+      return `${op}:${min},${max}`;
+    }
+    return `${op}:${a},${b}`;
+  }
+
+  /* مولد ضدبن‌بست برای پایه‌های ۱ تا ۶ (مکمل فایل اکسل کتاب درسی) */
+  function generatePairs(grade, count, existingValues = new Set(), rng = Math.random) {
+    const pairs = [];
+    const usedValues = new Set(existingValues);
+    const usedStructs = new Set();
+    const g = Math.max(1, Math.min(6, +grade || 3));
+    let attempts = 0;
+
+    while (pairs.length < count && attempts < count * 350) {
+      attempts++;
+      let q = '', a = '', hint = '', sKey = '';
+
+      if (g === 1) {
+        const mode = attempts % 3;
+        if (mode === 0) {
+          const x = 1 + Math.floor(rng() * 10), y = 1 + Math.floor(rng() * 10);
+          sKey = structureKey('+', x, y);
+          q = `${toFa(x)} + ${toFa(y)}`; a = toFa(x + y);
+          hint = `${toFa(x)} تا بردار و ${toFa(y)} تا دیگر بشمار.`;
+        } else if (mode === 1) {
+          const x = 4 + Math.floor(rng() * 12), y = 1 + Math.floor(rng() * (x - 1));
+          sKey = structureKey('-', x, y);
+          q = `${toFa(x)} − ${toFa(y)}`; a = toFa(x - y);
+          hint = `از ${toFa(x)} تا، ${toFa(y)} تا کم کن.`;
+        } else {
+          const step = rng() < 0.5 ? 2 : 5;
+          const start = step * (1 + Math.floor(rng() * 4));
+          sKey = `step:${step},${start}`;
+          q = `بعد از ${toFa(start)} در شمارش ${toFa(step)}تا ${toFa(step)}تا`;
+          a = toFa(start + step);
+          hint = `${toFa(step)} تا به ${toFa(start)} اضافه کن.`;
+        }
+      } else if (g === 2) {
+        const tens = [10, 20, 30, 40, 50, 60, 70, 80];
+        const x = tens[Math.floor(rng() * tens.length)], y = tens[Math.floor(rng() * 4)];
+        if (rng() < 0.6) {
+          sKey = structureKey('+', x, y);
+          q = `${toFa(x)} + ${toFa(y)}`; a = toFa(x + y);
+          hint = `${toFa(x / 10)} دهتایی و ${toFa(y / 10)} دهتایی چند می‌شود؟`;
+        } else if (x > y) {
+          sKey = structureKey('-', x, y);
+          q = `${toFa(x)} − ${toFa(y)}`; a = toFa(x - y);
+          hint = `چند دهتایی باقی می‌ماند؟`;
+        } else continue;
+      } else if (g === 3) {
+        const x = 2 + Math.floor(rng() * 8), y = 2 + Math.floor(rng() * 8);
+        if (rng() < 0.6) {
+          sKey = structureKey('×', x, y);
+          q = `${toFa(x)} × ${toFa(y)}`; a = toFa(x * y);
+          hint = `${toFa(x)} را ${toFa(y)} بار با خودش جمع کن.`;
+        } else {
+          sKey = structureKey('÷', x * y, y);
+          q = divisionToFa(x * y, y); a = toFa(x);
+          hint = `چه عددی در ${toFa(y)} ضرب شود تا ${toFa(x * y)} شود؟`;
+        }
+      } else if (g === 4) {
+        const den = [3, 4, 5, 8, 10][Math.floor(rng() * 5)];
+        const num = 1 + Math.floor(rng() * (den - 1));
+        const mult = 2 + Math.floor(rng() * 4);
+        sKey = `frac:${num}/${den}`;
+        q = `${toFa(num * mult)}/${toFa(den * mult)}`; a = `${toFa(num)}/${toFa(den)}`;
+        hint = `صورت و مخرج را بر ${toFa(mult)} تقسیم کن.`;
+      } else if (g === 5) {
+        const base = [100, 200, 300, 400, 500, 600, 800, 1000][Math.floor(rng() * 8)];
+        const pct = [10, 20, 25, 50][Math.floor(rng() * 4)];
+        sKey = `pct:${pct},${base}`;
+        q = `${toFa(pct)}٪ از ${toFa(base)}`; a = toFa((base * pct) / 100);
+        hint = `ابتدا ${toFa(base)} را بر ۱۰۰ تقسیم کن، سپس در ${toFa(pct)} ضرب کن.`;
+      } else {
+        const [r1, r2] = [[2, 3], [1, 4], [3, 5], [2, 5], [3, 7]][Math.floor(rng() * 5)];
+        const k = 2 + Math.floor(rng() * 10);
+        const total = (r1 + r2) * k;
+        sKey = `ratio:${r1},${r2},${total}`;
+        q = `تقسیم ${toFa(total)} به نسبت ${toFa(r1)} به ${toFa(r2)} (سهم اول)`;
+        a = toFa(r1 * k);
+        hint = `مجموع نسبت‌ها ${toFa(r1 + r2)} است؛ ${toFa(total)} را بر ${toFa(r1 + r2)} بخش کن.`;
+      }
+
+      const normA = normalizeValue(a);
+      if (usedValues.has(normA) || (sKey && usedStructs.has(sKey))) continue;
+      usedValues.add(normA);
+      if (sKey) usedStructs.add(sKey);
+      pairs.push({ g, q, a, hint, src: 'aftab-math-kit' });
+    }
+
+    return pairs;
+  }
+
+  /* تبدیل فایل CSV اکسل کتاب درسی به آرایه جفت‌های استاندارد */
+  function parseCurriculumCSV(csvText) {
+    const lines = String(csvText ?? '')
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(Boolean);
+    const out = [];
+    for (const line of lines) {
+      const cols = line.split(/[,;\t]/).map(c => c.replace(/^"|"$/g, '').trim());
+      const grade = toNumber(cols[0]);
+      if (cols.length >= 3 && grade !== null && grade >= 1 && grade <= 6) {
+        out.push({
+          g: Math.trunc(grade),
+          q: cols[1],
+          a: cols[2],
+          hint: cols[3] || '',
+          src: 'excel-csv'
+        });
+      }
+    }
+    return out;
+  }
+
+  /* ساخت خروجی کارنامه معلم منطبق بر استاندارد Schema v1.0 آفتاب */
+  function buildAnalyticsSchemaV1({ moduleName, mode, grade, source, session, misconceptions, errorsByPair, badges }) {
+    const matched = session.matched || 0;
+    const timeSec = session.timeSec || 0;
+    const uniqueMouths = [...new Set(misconceptions || [])];
+
+    return {
+      schema_version: '1.0',
+      student_id: 'hash_anon_' + Math.random().toString(36).slice(2, 8),
+      module_name: moduleName || 'joftchin_pro',
+      mode: mode || 'offline_solo',
+      grade: +grade || 3,
+      source: source || 'hybrid',
+      session: {
+        pairs_total: session.total || 0,
+        pairs_matched: matched,
+        score: session.xp || 0,
+        time_total_sec: timeSec,
+        avg_time_per_pair_sec: matched > 0 ? Number((timeSec / matched).toFixed(1)) : 0,
+        wrong_attempts: session.mis || 0,
+        ui_misclicks: session.uiMisclicks || 0,
+        streak_max: session.maxStreak || 0
+      },
+      cognitive_diagnosis: {
+        detected_misconceptions: uniqueMouths,
+        errors_by_pair: errorsByPair || {},
+        recommended_cpa_remedy: uniqueMouths.map(m => CPA_REMEDIES[m] || 'دست‌ورزی با اشیای ملموس')
+      },
+      achieved_badges: badges || []
+    };
+  }
+
+  /* تست‌های طلایی خودکار برای تضمین سلامت هسته پیش از شروع بازی */
+  function runSelfTests() {
+    const checks = [
+      { name: 'toFa/toEn', pass: toFa(205) === '۲۰۵' && toEn('۱۲٫۵') === '12.5' },
+      { name: 'numToWord(200)', pass: numToWord(200) === 'دویست' && numToWord(500) === 'پانصد' },
+      { name: 'rationalEval', pass: Math.abs(evaluate('۱/۳ × ۳') - 1) < 1e-9 },
+      { name: 'normalizeEquiv', pass: normalizeValue('۲/۴') === normalizeValue('۵۰٪') && normalizeValue('۵۰٪') === normalizeValue('۰٫۵') },
+      { name: 'diagnoseError', pass: diagnoseError('۲ × ۳', '۵') === 'add_instead_of_mult' && diagnoseError('۳ + ۵', '۸') === null },
+      { name: 'allGradesCapacity', pass: [1, 2, 3, 4, 5, 6].every(g => generatePairs(g, 12, new Set(), mulberry32(g)).length === 12) }
+    ];
+    return { allPassed: checks.every(c => c.pass), checks };
+  }
+
+  return {
+    FA, AR, toFa, toEn, toNumber,
+    numToWord, fractionToWord, toSpeakableText,
+    gcd, makeFraction, verticalizeHTML, divisionToFa,
+    evaluate, normalizeValue, structureKey,
+    ERROR_HINTS, CPA_REMEDIES, GENERIC_CODES, isGeneric, diagnoseError, getScaffoldMessage,
+    mulberry32, shuffle, generatePairs,
+    parseCurriculumCSV, buildAnalyticsSchemaV1, runSelfTests
+  };
+});
+
+/* ============================================================================
+   بخش سوم: بانک داده‌های خالص ریاضی کتاب درسی (پایه‌های ۱ تا ۶)
+   - پاک‌سازی‌شده از سوالات غیرریاضی و خطاهای محاسباتی
+   ============================================================================ */
+const CURRICULUM_SEED = [
+  { g: 1, q: "در الگوی شش‌تا شش‌تا، عدد بعد از ۱۲ چیست؟", a: "۱۸", hint: "۶ تا به ۱۲ اضافه کن." },
+  { g: 1, q: "در شمارش هشت‌تا هشت‌تا، عدد بعد از ۸ چیست؟", a: "۱۶", hint: "۸ + ۸ چند می‌شود؟" },
+  { g: 1, q: "در شمارش هفت‌تا هفت‌تا، عدد بعد از ۷ چیست؟", a: "۱۴", hint: "۷ تا به ۷ اضافه کن." },
+  { g: 1, q: "در شمارش چهارتا چهارتا، عدد بعد از ۸ چیست؟", a: "۱۲", hint: "۴ تا به ۸ اضافه کن." },
+  { g: 1, q: "سومین عدد شمارش هفت‌تا هفت‌تا از ۷ چیست؟", a: "۲۱", hint: "۷، ۱۴، ..." },
+  { g: 2, q: "از ۷ مهره اگر ۳ تا مانده، چند تا برداشته شده؟", a: "۴", hint: "۷ − ۳ چند می‌شود؟" },
+  { g: 2, q: "عدد دو رقمی با یکان ۷ و دهگان ۴", a: "۴۷", hint: "دهگان سمت چپ و یکان سمت راست می‌نشیند." },
+  { g: 2, q: "نیمِ ۱۰ چند است؟", a: "۵", hint: "دو عدد مساوی که جمعشان ۱۰ شود." },
+  { g: 2, q: "۰ × ۵", a: "۰", hint: "پنج دستهٔ هیچ‌تایی می‌شود هیچ." },
+  { g: 2, q: "۱ × ۷", a: "۷", hint: "یک دستهٔ هفت‌تایی همان ۷ است." },
+  { g: 2, q: "۱۰، ۲۰، ۳۰، ...", a: "۴۰", hint: "ده‌تا ده‌تا جلو برو." },
+  { g: 2, q: "۱۱ بازیکن و ۷ ذخیره روی هم", a: "۱۸", hint: "۱۱ + ۷ را حساب کن." },
+  { g: 2, q: "۱۲ کتاب و ۵ کتاب دیگر", a: "۱۷", hint: "۱۲ + ۵ را حساب کن." },
+  { g: 2, q: "۲ دهگان و ۴ دهگان و ۷ یکی", a: "۶۷", hint: "۶ دهگان و ۷ یکی." },
+  { g: 2, q: "۳۴ + ۲۵", a: "۵۹", hint: "دهگان‌ها با هم (۵۰) و یکان‌ها با هم (۹)." },
+  { g: 2, q: "۴ + ۴ + ۴ به‌صورت ضرب", a: "۳ × ۴", hint: "سه دستهٔ چهارتایی." },
+  { g: 3, q: "۱۲ شیرینی بین ۴ دوست به‌طور مساوی", a: "۳", hint: "۱۲ تقسیم بر ۴ چند می‌شود؟" },
+  { g: 3, q: "۲۳ × ۳", a: "۶۹", hint: "۲۰ × ۳ می‌شود ۶۰ و ۳ × ۳ می‌شود ۹." },
+  { g: 3, q: "کسر ۳/۴ یعنی چه؟", a: "سه قسمت از چهار قسمت مساوی", hint: "مخرج کل قسمت‌ها و صورت قسمت‌های انتخاب‌شده است." },
+  { g: 3, q: "محیط مربع به ضلع ۵ سانتی‌متر", a: "۲۰", hint: "مربع ۴ ضلع مساوی دارد: ۴ × ۵." },
+  { g: 3, q: "یک ساعت و نیم چند دقیقه است؟", a: "۹۰", hint: "۶۰ دقیقه + ۳۰ دقیقه." },
+  { g: 3, q: "نصفِ ۱۰۰ چند است؟", a: "۵۰", hint: "۱۰۰ تقسیم بر ۲." },
+  { g: 4, q: "مساحت مربع به ضلع ۵", a: "۲۵", hint: "ضلع × ضلع = ۵ × ۵." },
+  { g: 4, q: "مربع به ضلع ۱۰ چند واحد مربع مساحت دارد؟", a: "۱۰۰", hint: "۱۰ × ۱۰." },
+  { g: 4, q: "۰٫۸ به‌علاوهٔ ۰٫۷ چند می‌شود؟", a: "۱٫۵", hint: "۸ دهم + ۷ دهم = ۱۵ دهم یا ۱ و ۵ دهم." },
+  { g: 4, q: "۱٫۸ سانتی‌متر چند میلی‌متر است؟", a: "۱۸", hint: "هر سانتی‌متر ۱۰ میلی‌متر است." },
+  { g: 4, q: "۱۲۳ × ۳", a: "۳۶۹", hint: "هر رقم را در ۳ ضرب کن." },
+  { g: 4, q: "۱۶ × ۱۲", a: "۱۹۲", hint: "۱۶ × ۱۰ به‌علاوهٔ ۱۶ × ۲." },
+  { g: 4, q: "کسر ۲/۴ برابر با کدام کسر ساده است؟", a: "۱/۲", hint: "صورت و مخرج را بر ۲ تقسیم کن." },
+  { g: 4, q: "۳٫۶ چند تا یک‌دهم است؟", a: "۳۶", hint: "۳ واحد می‌شود ۳۰ دهم، به‌علاوهٔ ۶ دهم." },
+  { g: 4, q: "۴۷ × ۱۰", a: "۴۷۰", hint: "یک صفر جلوی عدد قرار می‌گیرد." },
+  { g: 4, q: "کسر بزرگ‌تر از واحد ۷/۳ به‌صورت عدد مخلوط", a: "۲ و ۱/۳", hint: "در ۷ تا، دو تا ۳ تایی هست و ۱ باقی می‌ماند." },
+  { g: 5, q: "۱۰ درصد تخفیف از ۲۰۰ تومان چند تومان است؟", a: "۲۰", hint: "یک‌دهمِ ۲۰۰ تومان." },
+  { g: 5, q: "در عدد ۸٫۱۳۳ چند تا یکی هست؟", a: "۸", hint: "رقم سمت چپ ممیز، مرتبهٔ یکی است." },
+  { g: 5, q: "۲۰۰ متر از مسیر ۸۰۰ متری چند درصد است؟", a: "۲۵٪", hint: "۲۰۰ یک‌چهارمِ ۸۰۰ است." },
+  { g: 5, q: "مساحت لوزی با قطرهای ۴ و ۱۰", a: "۲۰", hint: "نصفِ حاصل‌ضرب دو قطر: (۴ × ۱۰) ÷ ۲." },
+  { g: 5, q: "یک‌سومِ ۲۱ چند است؟", a: "۷", hint: "۲۱ تقسیم بر ۳." },
+  { g: 5, q: "۱/۲ × ۱/۳", a: "۱/۶", hint: "صورت در صورت و مخرج در مخرج." },
+  { g: 5, q: "۱/۲ ÷ ۱/۴", a: "۲", hint: "در یک‌دوم، چند تا یک‌چهارم جا می‌شود؟" },
+  { g: 5, q: "کسر ۱/۴ به‌صورت عدد اعشاری", a: "۰٫۲۵", hint: "یک‌چهارمِ ۱۰۰ صدم می‌شود ۲۵ صدم." },
+  { g: 5, q: "۳ ÷ ۱/۲", a: "۶", hint: "در هر واحد دو تا نیم هست؛ در ۳ واحد ۶ تا نیم هست." },
+  { g: 5, q: "۴۰ درصد یک عدد ۲۴۰ است؛ خود عدد چیست؟", a: "۶۰۰", hint: "۱۰ درصدش ۶۰ است، پس ۱۰۰ درصدش ۶۰۰ می‌شود." },
+  { g: 6, q: "مختصات (۳ ، ۵) یعنی چند واحد به راست و بالا؟", a: "۳ راست، ۵ بالا", hint: "عدد اول افقی (طول) و عدد دوم عمودی (عرض) است." },
+  { g: 6, q: "(−۳) − (−۵)", a: "۲", hint: "تفریق منفی ۵ یعنی جمع با مثبت ۵: −۳ + ۵." },
+  { g: 6, q: "مساحت دایره به شعاع ۱۰ (با پی ۳)", a: "۳۰۰", hint: "شعاع × شعاع × ۳ = ۱۰ × ۱۰ × ۳." },
+  { g: 6, q: "دو سومِ ۲۴ چند است؟", a: "۱۶", hint: "یک‌سومِ ۲۴ می‌شود ۸؛ دو برابرش می‌شود ۱۶." },
+  { g: 6, q: "حجم مکعب به ضلع ۲", a: "۸", hint: "۲ × ۲ × ۲." },
+  { g: 6, q: "نهمین مضرب ۵ چند است؟", a: "۴۵", hint: "۹ × ۵." },
+  { g: 6, q: "۲۰ درصد سودِ کتاب ۱۵٬۰۰۰ تومانی", a: "۳۰۰۰", hint: "یک‌پنجمِ ۱۵٬۰۰۰ تومان." },
+  { g: 6, q: "۱۰ دوچرخه چند جفت چرخ دارد؟", a: "۱۰", hint: "هر دوچرخه یک جفت (۲ عدد) چرخ دارد." },
+  { g: 6, q: "قدر مطلق ۱۸ درجه زیر صفر", a: "۱۸", hint: "فاصلهٔ عدد تا صفر همیشه مثبت است." },
+  { g: 6, q: "۲۵٪ به‌صورت کسر ساده", a: "۱/۴", hint: "۲۵ صدم را ساده کن." },
+  { g: 6, q: "۴٫۵ ÷ ۰٫۵", a: "۹", hint: "در ۴٫۵ چند تا نیم هست؟" }
+];
+
+/* ============================================================================
+   بخش چهارم: منطق بازی، دوئل ۴مسیره، خروجی ایزوله دانش‌آموز و رابط کاربری
+   ============================================================================ */
+(function () {
+  'use strict';
+  const AM = window.AftabMath;
+  const $ = id => document.getElementById(id);
+
+  /* وضعیت جامع نشست فعلی بازی */
+  const state = {
+    pairs: [], sel: null, matched: 0, total: 0,
+    mis: 0, uiMisclicks: 0, xp: 0, streak: 0, maxStreak: 0, cleanStreak: 0,
+    errByPair: {}, mouthsSeen: [],
+    startedAt: 0, timeSec: 0, finished: false,
+    grade: 3, source: 'hybrid', cardMode: 'open', seed: null,
+    custom: [], uploadedCsv: [], lockedMode: false
+  };
+
+  /* تنظیمات گیمیفای و دسترس‌پذیری قابل کنترل توسط معلم */
+  const opt = { timer: true, score: true, badge: true, sound: true, motion: true, autoSpeak: false };
+  const LS_KEY = 'joftchin_aftab_final_v1';
+
+  /* ── موتور شبکه ۴مسیره آفتاب (BroadcastChannel + Storage + MQTT + ntfy) ──
+     تضمین ارتباط پایدار حتی در شبکه‌های موبایل با CGNAT و بدون نیاز به سرور اختصاصی */
+  const MY_SENDER_ID = 'jc_' + Math.random().toString(36).slice(2, 9);
+  const seenMsgIds = new Set();
+  const net = {
+    role: 'local', roomCode: '', peerOnline: false,
+    peerScore: 0, peerMatched: 0,
+    bc: null, ntfyWs: null, mqttSockets: []
+  };
+
+  function encodeStr(s) {
+    const u = new TextEncoder().encode(s);
+    return [u.length >> 8, u.length & 255, ...u];
+  }
+  function buildMqttConnect(cid) {
+    const p = [0, 4, 77, 81, 84, 84, 4, 2, 0, 60, ...encodeStr(cid)];
+    return new Uint8Array([0x10, p.length, ...p]);
+  }
+  function buildMqttSub(topic) {
+    const p = [0, 1, ...encodeStr(topic), 0];
+    return new Uint8Array([0x82, p.length, ...p]);
+  }
+  function buildMqttPub(topic, msg) {
+    const t = encodeStr(topic), m = new TextEncoder().encode(msg);
+    const len = t.length + m.length;
+    const rem = len < 128 ? [len] : [(len & 127) | 128, len >> 7];
+    return new Uint8Array([0x30, ...rem, ...t, ...m]);
+  }
+  function parseMqttPub(buf) {
+    const b = new Uint8Array(buf);
+    if ((b[0] & 0xf0) !== 0x30) return null;
+    let idx = 1, mult = 1, rem = 0;
+    while (idx < b.length) {
+      rem += (b[idx] & 127) * mult;
+      if ((b[idx++] & 128) === 0) break;
+      mult *= 128;
+    }
+    const tLen = (b[idx] << 8) | b[idx + 1];
+    return new TextDecoder().decode(b.slice(idx + 2 + tLen, idx + rem));
+  }
+
+  function closeNetwork() {
+    if (net.bc) { try { net.bc.close(); } catch (e) {} net.bc = null; }
+    if (net.ntfyWs) { try { net.ntfyWs.close(); } catch (e) {} net.ntfyWs = null; }
+    net.mqttSockets.forEach(ws => { try { ws.close(); } catch (e) {} });
+    net.mqttSockets = [];
+    net.role = 'local';
+    net.peerOnline = false;
+    net.peerScore = 0;
+    net.peerMatched = 0;
+    updateDuelHud();
+  }
+
+  function initNetwork(roomCode) {
+    closeNetwork();
+    const code = AM.toEn(roomCode || '').replace(/\D/g, '').slice(0, 6);
+    if (!code) return;
+
+    net.role = 'online';
+    net.roomCode = code;
+    $('duelRoomLabel').textContent = AM.toFa(code);
+    updateDuelHud();
+
+    // ۱. همگامی آنی بین تب‌های یک مرورگر
+    try {
+      net.bc = new BroadcastChannel('aftab_jc_v4_' + code);
+      net.bc.onmessage = e => handleIncomingNet(e.data);
+    } catch (e) {}
+
+    // ۲. رله‌های MQTT روی پورت ۴۴۳ (عبور از فایروال مدارس)
+    const topic = 'aftab/joftchin/v4/' + code;
+    ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'].forEach(url => {
+      try {
+        const ws = new WebSocket(url, 'mqtt');
+        ws.binaryType = 'arraybuffer';
+        ws.onopen = () => ws.send(buildMqttConnect(MY_SENDER_ID + '_' + Math.random().toString(36).slice(2, 5)));
+        ws.onmessage = ev => {
+          const b = new Uint8Array(ev.data);
+          if (b[0] === 0x20) {
+            ws._ready = true;
+            ws.send(buildMqttSub(topic));
+            netSend({ type: 'hello', score: state.xp, matched: state.matched });
+          } else if ((b[0] & 0xf0) === 0x30) {
+            try { handleIncomingNet(JSON.parse(parseMqttPub(ev.data))); } catch (e) {}
+          }
+        };
+        net.mqttSockets.push(ws);
+      } catch (e) {}
+    });
+
+    // ۳. رله پشتیبان ntfy.sh
+    try {
+      const nws = new WebSocket('wss://ntfy.sh/aftab_jc_v4_' + code + '/ws');
+      nws.onmessage = ev => {
+        try {
+          const wrap = JSON.parse(ev.data);
+          if (wrap.message) handleIncomingNet(JSON.parse(wrap.message));
+        } catch (e) {}
+      };
+      net.ntfyWs = nws;
+    } catch (e) {}
+
+    netSend({ type: 'hello', score: state.xp, matched: state.matched });
+  }
+
+  // ۴. کانال پشتیبان StorageEvent برای پنجره‌های آفلاین
+  window.addEventListener('storage', e => {
+    if (net.roomCode && e.key === 'aftab_jc_evt_' + net.roomCode && e.newValue) {
+      try { handleIncomingNet(JSON.parse(e.newValue)); } catch (err) {}
+    }
+  });
+
+  function netSend(payload) {
+    if (net.role === 'local' || !net.roomCode) return;
+    const env = {
+      ...payload,
+      msgId: MY_SENDER_ID + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      senderId: MY_SENDER_ID,
+      room: net.roomCode,
+      ts: Date.now()
+    };
+    seenMsgIds.add(env.msgId);
+    const jsonStr = JSON.stringify(env);
+
+    if (net.bc) { try { net.bc.postMessage(env); } catch (e) {} }
+    try { localStorage.setItem('aftab_jc_evt_' + net.roomCode, jsonStr); } catch (e) {}
+
+    const topic = 'aftab/joftchin/v4/' + net.roomCode;
+    net.mqttSockets.forEach(ws => {
+      if (ws && ws.readyState === 1 && ws._ready) {
+        try { ws.send(buildMqttPub(topic, jsonStr)); } catch (e) {}
+      }
+    });
+
+    try { fetch('https://ntfy.sh/aftab_jc_v4_' + net.roomCode, { method: 'POST', body: jsonStr }).catch(() => {}); } catch (e) {}
+  }
+
+  function handleIncomingNet(data) {
+    if (!data || !data.msgId || data.senderId === MY_SENDER_ID) return;
+    if (data.room && data.room !== net.roomCode) return;
+    if (seenMsgIds.has(data.msgId)) return;
+    seenMsgIds.add(data.msgId);
+
+    net.peerOnline = true;
+    if (typeof data.score === 'number') net.peerScore = data.score;
+    if (typeof data.matched === 'number') net.peerMatched = data.matched;
+    updateDuelHud();
+
+    if (data.type === 'hello') {
+      netSend({ type: 'progress', score: state.xp, matched: state.matched });
+    }
+  }
+
+  function updateDuelHud() {
+    const el = $('duelHud');
+    if (!el) return;
+    if (net.role === 'local') { el.hidden = true; return; }
+    el.hidden = false;
+    $('duelMeScore').textContent = AM.toFa(state.xp);
+    $('duelMeMatched').textContent = AM.toFa(state.matched);
+    $('duelPeerScore').textContent = AM.toFa(net.peerScore);
+    $('duelPeerMatched').textContent = AM.toFa(net.peerMatched);
+    $('duelPeerStatus').textContent = net.peerOnline ? '🟢 همبازی متصل است' : '⏳ در انتظار همبازی...';
+  }
+
+  /* ── ذخیره‌سازی تنظیمات معلم (غیرفعال در حالت قفل‌شده دانش‌آموز) ──────── */
+  function save() {
+    if (state.lockedMode) return;
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        custom: state.custom, opt,
+        theme: document.documentElement.dataset.theme || 'aftab',
+        grade: state.grade, source: state.source, cardMode: state.cardMode
+      }));
+    } catch (e) {}
+  }
+
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+      if (Array.isArray(s.custom)) state.custom = s.custom;
+      if (s.opt) Object.assign(opt, s.opt);
+      if (s.theme) document.documentElement.dataset.theme = s.theme;
+      if (s.grade) state.grade = s.grade;
+      if (s.source) state.source = s.source;
+      if (s.cardMode) state.cardMode = s.cardMode;
+    } catch (e) {}
+  }
+
+  /* ── خوانش صوتی فارسی (TTS) ──────────────────────────────────────────── */
+  function speakText(rawText) {
+    if (!('speechSynthesis' in window)) {
+      say('مرورگر شما از خوانش صوتی پشتیبانی نمی‌کند.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(AM.toSpeakableText(rawText));
+    utter.lang = 'fa-IR';
+    utter.rate = 0.92;
+    window.speechSynthesis.speak(utter);
+  }
+
+  /* ── سینت‌سایزر صوتی چندلایه Web Audio (بدون فایل صوتی خارجی) ────────── */
+  let actx = null;
+  function getAudio() {
+    if (!opt.sound) return null;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+    } catch (e) {}
+    return actx;
+  }
+
+  function sndPick() {
+    const ctx = getAudio(); if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(440, now);
+    osc.frequency.exponentialRampToValueAtTime(660, now + 0.08);
+    g.gain.setValueAtTime(0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.095);
+  }
+
+  function sndMatch() {
+    const ctx = getAudio(); if (!ctx) return;
+    const now = ctx.currentTime;
+    // آکورد ماژور دو-می-سل هنگام جفت شدن موفق
+    [523.25, 659.25, 783.99].forEach((f, idx) => {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, now + idx * 0.04);
+      g.gain.setValueAtTime(0.08, now + idx * 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.04 + 0.22);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now + idx * 0.04); osc.stop(now + idx * 0.04 + 0.24);
+    });
+  }
+
+  function sndNope() {
+    const ctx = getAudio(); if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.linearRampToValueAtTime(160, now + 0.16);
+    g.gain.setValueAtTime(0.045, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.19);
+  }
+
+  function sndWin() {
+    const ctx = getAudio(); if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+      const t = now + idx * 0.1;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.11, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.38);
+    });
+  }
+
+  function say(msg, kind) {
+    const fb = $('fb');
+    fb.innerHTML = '';
+    const s = document.createElement('span');
+    s.className = 'msg' + (kind ? ' ' + kind : '');
+    s.textContent = msg;
+    fb.appendChild(s);
+  }
+
+  /* ── سازنده تخته بازی (ترکیب اکسل/کتاب درسی + مولد هسته AftabMath) ─────── */
+  function buildDeck({ grade, count, seed, source }) {
+    const rng = AM.mulberry32(seed);
+    const g = +grade;
+    const allCurriculum = state.uploadedCsv.concat(CURRICULUM_SEED).filter(p => +p.g === g);
+
+    const out = [];
+    const seenValues = new Set();
+
+    // گام ۱: برداشتن جفت‌های اصیل کتاب درسی/اکسل با تضمین یکتایی ارزش عددی
+    if (source !== 'gen') {
+      for (const p of AM.shuffle(allCurriculum, rng)) {
+        const key = AM.normalizeValue(p.a);
+        if (seenValues.has(key)) continue;
+        seenValues.add(key);
+        out.push(Object.assign({ src: 'curriculum' }, p));
+        if (out.length >= count) break;
+      }
+    }
+
+    // گام ۲: تکمیل ظرفیت تخته با مولد هسته AftabMath بدون تکرار ارزش یا ساختار
+    if (out.length < count && source !== 'curriculum') {
+      const needed = count - out.length;
+      const generated = AM.generatePairs(g, needed, seenValues, rng);
+      out.push(...generated);
+    }
+
+    const warnings = [];
+    if (out.length < count) {
+      warnings.push(`برای پایه‌ی ${AM.toFa(g)} در این منبع تنها ${AM.toFa(out.length)} جفت با پاسخ یکتا یافت شد.`);
+    }
+    return { pairs: out, warnings, seed };
+  }
+
+  /* ── سامانه گیمیفای (امتیاز، سطح‌بندی، نشان‌ها و تایمر آرام رو به بالا) ── */
+  const BADGES = [
+    { id: 'first',   name: 'نخستین جفت', test: s => s.matched >= 1 },
+    { id: 'clean3',  name: 'سهِ بی‌خطا',  test: s => s.cleanStreak >= 3 },
+    { id: 'half',    name: 'نیمه‌ی راه',  test: s => s.total && s.matched >= s.total / 2 },
+    { id: 'perfect', name: 'بی‌نقص',      test: s => s.total && s.matched === s.total && s.mis === 0 },
+    { id: 'finish',  name: 'قهرمان تخته', test: s => s.total && s.matched === s.total }
+  ];
+
+  const levelOf = xp => Math.floor(xp / 500) + 1;
+  const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+
+  function updateHUD() {
+    $('score').textContent   = AM.toFa(state.xp);
+    $('matched').textContent = AM.toFa(state.matched);
+    $('total').textContent   = AM.toFa(state.total);
+    $('streak').textContent  = AM.toFa(state.streak);
+    $('level').textContent   = AM.toFa(levelOf(state.xp));
+    $('statScore').hidden    = !opt.score;
+    $('statStreak').hidden   = !opt.score;
+    $('statLevel').hidden    = !opt.score;
+    $('statTime').hidden     = !opt.timer;
+    if (opt.score) bump($('statScore'));
+    if (opt.badge) renderBadges();
+    updateDuelHud();
+  }
+
+  function renderBadges() {
+    const got = BADGES.filter(b => b.test(state));
+    const box = $('badges');
+    box.innerHTML = '';
+    got.forEach(b => {
+      const s = document.createElement('span');
+      s.className = 'badge';
+      s.textContent = '🏅 ' + b.name;
+      box.appendChild(s);
+    });
+    return got;
+  }
+
+  let tick = null;
+  function startTimer() {
+    if (tick) clearInterval(tick);
+    if (!opt.timer) return;
+    state.startedAt = Date.now();
+    tick = setInterval(() => {
+      state.timeSec = Math.round((Date.now() - state.startedAt) / 1000);
+      const m = Math.floor(state.timeSec / 60), s = state.timeSec % 60;
+      $('timer').textContent = AM.toFa(m) + ':' + AM.toFa(String(s).padStart(2, '0'));
+    }, 1000);
+  }
+
+  function sparks(el) {
+    if (!opt.motion) return;
+    const r = el.getBoundingClientRect();
+    const fx = $('fx');
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      s.style.left = (r.left + r.width / 2 + (Math.random() - .5) * r.width) + 'px';
+      s.style.top  = (r.top + r.height / 2 + (Math.random() - .5) * r.height) + 'px';
+      fx.appendChild(s);
+      setTimeout(() => s.remove(), 720);
+    }
+  }
+
+  /* ── رندر تخته با کاشی‌های سه‌بعدی و نشانگرهای ضدکوررنگی ─────────────── */
+  function setCardVisual(el, selected, flipped) {
+    el.classList.toggle('selected', selected);
+    el.classList.toggle('flipped', flipped);
+    el.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  }
+
+  function renderBoard() {
+    const board = $('board');
+    board.innerHTML = '';
+    state.sel = null;
+    const isOpenMode = state.cardMode === 'open';
+
+    const cards = [];
+    state.pairs.forEach((p, i) => {
+      cards.push({ type: 'q', pair: i, raw: p.q });
+      cards.push({ type: 'a', pair: i, raw: p.a });
+    });
+
+    const rng = AM.mulberry32((state.seed ?? Date.now()) ^ 0x9e37);
+    const mixed = AM.shuffle(cards, rng);
+
+    mixed.forEach(c => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'card ' + c.type + (isOpenMode ? ' flipped' : '');
+      const symbolTag = c.type === 'q' ? '⚡' : '🎯';
+      el.innerHTML = `
+        <div class="card-face card-back"><span>${c.type === 'q' ? '؟' : '★'}</span></div>
+        <div class="card-face card-front">
+          <span class="card-tag" aria-hidden="true">${symbolTag}</span>
+          <span>${AM.verticalizeHTML(c.raw)}</span>
+        </div>
+      `;
+      const label = (c.type === 'q' ? 'پرسش: ' : 'پاسخ: ') + c.raw;
+      el.setAttribute('aria-label', isOpenMode ? label : (c.type === 'q' ? 'کارت پرسش بسته' : 'کارت پاسخ بسته'));
+      el.setAttribute('aria-pressed', 'false');
+      el.addEventListener('click', () => onCard(el, c));
+      board.appendChild(el);
+    });
+    updateHUD();
+  }
+
+  /* ── منطق تعامل کاربر با کارت‌ها و تشخیص خطای دوطرفه ──────────────────── */
+  let busyFlip = false;
+  function onCard(el, c) {
+    if (busyFlip || el.classList.contains('matched') || el.classList.contains('vanish')) return;
+    const isOpenMode = state.cardMode === 'open';
+
+    // انتخاب کارت اول
+    if (!state.sel) {
+      state.sel = { el, c };
+      setCardVisual(el, true, true);
+      sndPick();
+      if (opt.autoSpeak && state.grade <= 2) speakText(c.raw);
+      return;
+    }
+
+    // کلیک مجدد روی همان کارت برای لغو انتخاب
+    if (state.sel.el === el) {
+      setCardVisual(el, false, isOpenMode);
+      state.sel = null;
+      return;
+    }
+
+    const prev = state.sel;
+
+    // جابه‌جایی نرم انتخاب در حالت کارت باز هنگام کلیک روی کارت هم‌نوع (بدون جریمه خطا)
+    if (isOpenMode && prev.c.type === c.type) {
+      setCardVisual(prev.el, false, true);
+      state.sel = { el, c };
+      setCardVisual(el, true, true);
+      sndPick();
+      if (opt.autoSpeak && state.grade <= 2) speakText(c.raw);
+      return;
+    }
+
+    setCardVisual(el, true, true);
+
+    // بررسی تطابق صحیح پرسش و پاسخ
+    if (prev.c.pair === c.pair && prev.c.type !== c.type) {
+      setTimeout(() => {
+        setCardVisual(prev.el, false, true);
+        setCardVisual(el, false, true);
+        [prev.el, el].forEach(e => {
+          e.classList.add('vanish');
+          if (opt.motion) sparks(e);
+          setTimeout(() => e.classList.add('matched'), 460);
+        });
+      }, isOpenMode ? 60 : 420);
+
+      state.matched++;
+      state.streak++;
+      if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+      const errsOnThis = state.errByPair[c.pair] || 0;
+      if (errsOnThis === 0) state.cleanStreak++; else state.cleanStreak = 0;
+      state.xp += 100 + Math.min(state.streak, 5) * 20 + (errsOnThis === 0 ? 40 : 0);
+      state.sel = null;
+      sndMatch();
+      say(state.matched === state.total ? '🏆 آفرین! همه جفت‌ها درست شدند.' : '✓ عالی! جور شد.', 'good');
+      netSend({ type: 'progress', score: state.xp, matched: state.matched });
+      updateHUD();
+      if (state.matched === state.total) finish();
+      return;
+    }
+
+    // ── ثبت خطای جفت‌سازی و اجرای داربست آموزشی ──
+    state.mis++;
+    state.streak = 0;
+    state.cleanStreak = 0;
+
+    if (prev.c.type !== c.type) {
+      const qCard = prev.c.type === 'q' ? prev.c : c;
+      const aCard = prev.c.type === 'a' ? prev.c : c;
+      const targetPair = state.pairs[qCard.pair];
+
+      state.errByPair[qCard.pair] = (state.errByPair[qCard.pair] || 0) + 1;
+      const errs = state.errByPair[qCard.pair];
+
+      // تشخیص کژفهمی فقط برای الگوهای خاص (جلوگیری از هشدار کاذب در کارنامه)
+      const mouth = AM.diagnoseError(targetPair.q, aCard.raw, targetPair.a);
+      if (mouth && !AM.isGeneric(mouth) && !state.mouthsSeen.includes(mouth)) {
+        state.mouthsSeen.push(mouth);
+      }
+
+      const msg = AM.getScaffoldMessage(errs, mouth, state.grade, targetPair.hint);
+      say(msg, errs >= 3 ? 'hint' : '');
+    } else {
+      say('دو کارت هم‌نوع انتخاب شدند؛ یک پرسش و یک پاسخ انتخاب کن.');
+    }
+
+    sndNope();
+    prev.el.classList.add('shake');
+    el.classList.add('shake');
+    busyFlip = true;
+    setTimeout(() => {
+      prev.el.classList.remove('shake');
+      el.classList.remove('shake');
+      setCardVisual(prev.el, false, isOpenMode);
+      setCardVisual(el, false, isOpenMode);
+      state.sel = null;
+      busyFlip = false;
+    }, isOpenMode ? 360 : 880);
+    updateHUD();
+  }
+
+  function finish() {
+    state.finished = true;
+    if (tick) clearInterval(tick);
+    sndWin();
+    netSend({ type: 'finished', score: state.xp, matched: state.matched });
+    say(`🏆 تمام شد! امتیاز: ${AM.toFa(state.xp)} · زمان: ${AM.toFa(state.timeSec)} ثانیه`, 'good');
+  }
+
+  /* ── خروجی فایل ایزوله و قفل‌شده دانش‌آموز (حذف فیزیکی پنل معلم از DOM) ── */
+  function exportStudentFile() {
+    const preset = {
+      isStudentLocked: true,
+      pairs: state.pairs,
+      grade: state.grade,
+      cardMode: state.cardMode,
+      seed: state.seed,
+      roomCode: net.roomCode || '',
+      opt: Object.assign({}, opt),
+      theme: document.documentElement.dataset.theme || 'aftab'
+    };
+
+    const cloneDoc = document.documentElement.cloneNode(true);
+    const teacherPanel = cloneDoc.querySelector('#teacherPanel');
+    const teacherBtn = cloneDoc.querySelector('#btnTeacher');
+    const exportBtn = cloneDoc.querySelector('#btnExportStudent');
+    if (teacherPanel) teacherPanel.remove();
+    if (teacherBtn) teacherBtn.remove();
+    if (exportBtn) exportBtn.remove();
+
+    const body = cloneDoc.querySelector('body');
+    if (body) body.classList.add('locked-student', 'student-mode');
+
+    const presetScript = cloneDoc.querySelector('#lockedPresetScript');
+    if (presetScript) {
+      presetScript.textContent = `window.__AFTAB_STUDENT_PRESET__ = ${JSON.stringify(preset)};`;
+    }
+
+    const fullHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+    const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `joftchin-student-g${state.grade}.html`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 600);
+    say('فایل مستقل و قفل‌شده دانش‌آموز با موفقیت دانلود شد.', 'good');
+  }
+
+  /* ── مدیریت چرخه شروع بازی جدید ───────────────────────────────────────── */
+  function newGame(pairs, extra = {}) {
+    Object.assign(state, {
+      pairs, matched: 0, mis: 0, uiMisclicks: 0,
+      xp: 0, streak: 0, maxStreak: 0, cleanStreak: 0,
+      errByPair: {}, mouthsSeen: [], finished: false, timeSec: 0
+    }, extra);
+    state.total = pairs.length;
+    $('badges').innerHTML = '';
+    $('fb').innerHTML = '';
+    renderBoard();
+    fillPrintSheet();
+    startTimer();
+    save();
+  }
+
+  function loadFromEngine() {
+    if (state.lockedMode && window.__AFTAB_STUDENT_PRESET__) {
+      newGame(window.__AFTAB_STUDENT_PRESET__.pairs);
+      say('بازی دوباره شروع شد.');
+      return;
+    }
+    state.grade    = +$('gradeSelect').value;
+    const count    = +$('countSelect').value;
+    state.source   = $('sourceSelect').value;
+    state.cardMode = $('cardModeSelect').value;
+    state.seed     = (Math.random() * 1e9) | 0;
+
+    const roomVal = $('roomInput').value.trim();
+    if (roomVal) initNetwork(roomVal); else closeNetwork();
+
+    const deck = buildDeck({ grade: state.grade, count, seed: state.seed, source: state.source });
+    newGame(deck.pairs);
+
+    const curCount = deck.pairs.filter(p => p.src !== 'aftab-math-kit').length;
+    const genCount = deck.pairs.filter(p => p.src === 'aftab-math-kit').length;
+    const note = $('teacherNote');
+    if (deck.warnings.length) {
+      note.innerHTML = `<div class="warn-list">⚠ ${deck.warnings.join('؛ ')}</div>`;
+    } else {
+      note.textContent = `${AM.toFa(deck.pairs.length)} جفت یکتا (${AM.toFa(curCount)} کتاب/اکسل + ${AM.toFa(genCount)} AftabMath)`;
+    }
+    say('بازی آماده است. یک پرسش و پاسخ هم‌ارزش را انتخاب کن.');
+  }
+
+  function fillPrintSheet() {
+    $('printMeta').textContent = `پایه‌ی ${AM.toFa(state.grade)} · ${AM.toFa(state.total)} جفت · تاریخ: ${new Date().toLocaleDateString('fa-IR')}`;
+    const tb = $('printBody');
+    tb.innerHTML = '';
+    state.pairs.forEach(p => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${p.q}</td><td>${p.a}</td>`;
+      tb.appendChild(tr);
+    });
+  }
+
+  /* ── صدور کارنامه تحلیلی مطابق Schema v1.0 آفتاب ──────────────────────── */
+  function exportJSON() {
+    const report = AM.buildAnalyticsSchemaV1({
+      moduleName: 'joftchin_pro',
+      mode: net.role !== 'local' ? 'online_room' : 'offline_solo',
+      grade: state.grade,
+      source: state.source,
+      session: state,
+      misconceptions: state.mouthsSeen,
+      errorsByPair: state.errByPair,
+      badges: renderBadges().map(b => b.id)
+    });
+
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `joftchin-analytics-g${state.grade}-${Date.now()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    say('کارنامه استاندارد Schema v1.0 ذخیره شد.', 'good');
+  }
+
+  function shareLink() {
+    const rParam = net.roomCode ? `&r=${net.roomCode}` : '';
+    location.hash = `#g=${state.grade}&c=${state.total}&s=${state.seed}&src=${state.source}&m=${state.cardMode}${rParam}`;
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).catch(() => {});
+    say('لینک اختصاصی این تخته ساخته شد و در حافظه کپی شد.');
+  }
+
+  function readHash() {
+    const m = location.hash.match(/g=(\d+)&c=(\d+)&s=(-?\d+)&src=(\w+)(?:&m=(\w+))?(?:&r=(\d+))?/);
+    if (!m) return false;
+    state.grade = +m[1]; state.seed = +m[3]; state.source = m[4];
+    if (m[5]) state.cardMode = m[5];
+    if ($('gradeSelect')) {
+      $('gradeSelect').value = m[1]; $('countSelect').value = m[2];
+      $('sourceSelect').value = m[4]; $('cardModeSelect').value = state.cardMode;
+      if (m[6]) $('roomInput').value = m[6];
+    }
+    if (m[6]) initNetwork(m[6]);
+    const deck = buildDeck({ grade: +m[1], count: +m[2], seed: +m[3], source: m[4] });
+    newGame(deck.pairs);
+    say('تخته از لینک اشتراک بارگذاری شد.');
+    return true;
+  }
+
+  function renderCustomList() {
+    const box = $('customList');
+    if (!box) return;
+    box.innerHTML = '';
+    state.custom.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'list-item';
+      row.innerHTML = `<span>${AM.toFa(i + 1)}. ${p.q} ← ${p.a}</span>`;
+      const del = document.createElement('button');
+      del.className = 'btn btn-ghost';
+      del.type = 'button';
+      del.style.cssText = 'padding:2px 10px;font-size:.76rem';
+      del.textContent = '✕';
+      del.addEventListener('click', () => { state.custom.splice(i, 1); save(); renderCustomList(); });
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+
+  /* ── دسترس‌پذیری صفحه‌کلید و حبس فوکوس (Focus Trap) در مودال‌ها ────────── */
+  function setupAccessibility() {
+    document.addEventListener('keydown', e => {
+      const openModal = document.querySelector('.modal:not([hidden])');
+      if (e.key === 'Escape') {
+        if (openModal) { openModal.hidden = true; return; }
+        if (state.sel) {
+          setCardVisual(state.sel.el, false, state.cardMode === 'open');
+          state.sel = null;
+        }
+      }
+      if (e.key === 'Tab' && openModal) {
+        const focusables = openModal.querySelectorAll('button, [href], input, select, [tabindex]:not([tabindex="-1"])');
+        if (!focusables.length) return;
+        const first = focusables[0], last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
+
+  function wire() {
+    // اجرای تست‌های طلایی خودکار در زمان راه‌اندازی
+    const audit = AM.runSelfTests();
+    if (!audit.allPassed) console.warn('هشدار تست هسته آفتاب:', audit.checks);
+
+    setupAccessibility();
+
+    // پایش کلیک‌های انحرافی فضای خالی تخته برای سنجش بار شناختی رابط کاربری (CLT)
+    $('board').addEventListener('click', e => {
+      if (!e.target.closest('.card')) {
+        state.uiMisclicks = (state.uiMisclicks || 0) + 1;
+      }
+    });
+
+    if (window.__AFTAB_STUDENT_PRESET__ && window.__AFTAB_STUDENT_PRESET__.isStudentLocked) {
+      const p = window.__AFTAB_STUDENT_PRESET__;
+      state.lockedMode = true;
+      state.grade = p.grade;
+      state.cardMode = p.cardMode || 'open';
+      state.seed = p.seed;
+      Object.assign(opt, p.opt || {});
+      document.documentElement.dataset.theme = p.theme || 'aftab';
+      $('themeSelect').value = document.documentElement.dataset.theme;
+      if (p.roomCode) initNetwork(p.roomCode);
+      newGame(p.pairs);
+      say('خوش آمدی! پرسش و پاسخ هم‌ارزش را جفت کن.');
+    } else {
+      load();
+      ['timer', 'score', 'badge', 'sound', 'motion', 'autoSpeak'].forEach(k => {
+        const el = $('opt' + k[0].toUpperCase() + k.slice(1));
+        if (el) { el.checked = !!opt[k]; el.addEventListener('change', () => { opt[k] = el.checked; save(); updateHUD(); }); }
+      });
+
+      $('themeSelect').value = document.documentElement.dataset.theme || 'aftab';
+      $('gradeSelect').value = String(state.grade);
+      $('sourceSelect').value = state.source;
+      $('cardModeSelect').value = state.cardMode;
+
+      $('btnTeacher').addEventListener('click', () => {
+        const p = $('teacherPanel');
+        p.hidden = !p.hidden;
+        $('btnTeacher').setAttribute('aria-expanded', String(!p.hidden));
+      });
+      $('btnLoad').addEventListener('click', loadFromEngine);
+      $('btnExportStudent').addEventListener('click', exportStudentFile);
+      $('btnExport').addEventListener('click', exportJSON);
+      $('btnShare').addEventListener('click', shareLink);
+      $('btnPrint').addEventListener('click', () => window.print());
+
+      $('csvInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const rows = AM.parseCurriculumCSV(ev.target.result);
+          if (!rows.length) {
+            say('فایل معتبر نبود. ستون‌ها باید به ترتیب: پایه، پرسش، پاسخ باشند.');
+            return;
+          }
+          state.uploadedCsv = rows;
+          say(`${AM.toFa(rows.length)} جفت از فایل اکسل/CSV بارگذاری شد.`);
+          loadFromEngine();
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
+
+      $('btnAdd').addEventListener('click', () => {
+        const q = $('customQ').value.trim(), a = $('customA').value.trim();
+        if (!q || !a) { say('پرسش و پاسخ هر دو لازم است.'); return; }
+        const isDup = state.custom.some(p => AM.normalizeValue(p.a) === AM.normalizeValue(a));
+        state.custom.push({ q, a });
+        save(); renderCustomList();
+        $('customQ').value = ''; $('customA').value = '';
+        say(isDup ? 'افزوده شد (توجه: پاسخ تکراری در لیست شما وجود دارد).' : 'جفت افزوده شد.');
+      });
+
+      $('btnStartCustom').addEventListener('click', () => {
+        if (!state.custom.length) { say('نخست یک جفت بنویسید.'); return; }
+        const list = $('reviewList'); list.innerHTML = '';
+        state.custom.forEach((p, i) => {
+          const d = document.createElement('div');
+          d.className = 'list-item';
+          d.textContent = `${AM.toFa(i + 1)}. ${p.q} ← ${p.a}`;
+          list.appendChild(d);
+        });
+        $('reviewModal').hidden = false;
+        $('btnApprove').focus();
+      });
+
+      $('btnApprove').addEventListener('click', () => {
+        $('reviewModal').hidden = true;
+        const pairs = state.custom.map(p => ({ g: state.grade, q: p.q, a: p.a, hint: '', src: 'teacher' }));
+        newGame(pairs, { source: 'teacher' });
+        say('بازی با جفت‌های شما شروع شد.');
+      });
+      $('btnReject').addEventListener('click', () => { $('reviewModal').hidden = true; });
+      $('btnClearCustom').addEventListener('click', () => { state.custom = []; save(); renderCustomList(); say('لیست جفت‌های دستی پاک شد.'); });
+
+      renderCustomList();
+      if (!readHash()) loadFromEngine();
+    }
+
+    $('themeSelect').addEventListener('change', e => { document.documentElement.dataset.theme = e.target.value; save(); });
+    $('btnSpeak').addEventListener('click', () => {
+      if (!state.sel) { say('ابتدا یک کارت را انتخاب کن تا برایت بخوانم.'); return; }
+      speakText(state.sel.c.raw);
+    });
+    $('btnSound').addEventListener('click', () => {
+      opt.sound = !opt.sound;
+      $('btnSound').setAttribute('aria-pressed', String(opt.sound));
+      $('btnSound').textContent = opt.sound ? '🔊 صدا' : '🔇 بی‌صدا';
+      if ($('optSound')) $('optSound').checked = opt.sound;
+      save();
+    });
+    $('btnHelp').addEventListener('click', () => { $('helpModal').hidden = false; $('btnHelpClose').focus(); });
+    $('btnHelpClose').addEventListener('click', () => { $('helpModal').hidden = true; $('btnHelp').focus(); });
+    $('btnRestart').addEventListener('click', loadFromEngine);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();
+</script>
+</body>
+</html>

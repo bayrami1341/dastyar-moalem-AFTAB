@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html data-theme="mahogany" dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#5d4037"/>
+<meta name="color-scheme" content="light dark"/>
+<title>قنادی کسرها — کارگاه و بازی ریاضی آفتاب (نسخه نهایی)</title>
+<style>
+/* ============================================================================
+   بخش اول: سیستم طراحی بصری (Design Tokens) و ۳ پوسته استاندارد قنادی آفتاب
+   ========================================================================== */
+:root,
+:root[data-theme="mahogany"]{
+  --bg:#f6efe6; --bg-2:#efe3d4; --card:#fffdf9; --card-2:#f7efe4;
+  --ink:#2b1810; --ink-2:#6d5647; --line:#e2d2bf; --line-2:#d3bfa6;
+  --accent:#c05a1b; --accent-2:#e07b2e; --accent-ink:#fff;
+  --btn-1:#a8501a; --btn-2:#8a3a0e;
+  --ok:#1f8a4c; --warn:#c0392b; --star:#f2b01e;
+  --sponge:#e8b877; --sponge-2:#d79f5f; --cream:#fff4e0;
+  --glaze:#7b4a2a; --cherry:#d0342c; --plate:#fffaf0;
+  --cake-cut:#8a6142; --cake-sel:#ff9a3c;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --d1:120ms; --d2:240ms; --d3:420ms;
+  --r-sm:10px; --r:16px; --r-lg:24px;
+  --sh-1:0 1px 2px rgba(60,35,20,.06), 0 2px 6px rgba(60,35,20,.05);
+  --sh-2:0 2px 6px rgba(60,35,20,.08), 0 10px 24px rgba(60,35,20,.08);
+  --sh-3:0 10px 30px rgba(60,35,20,.14), 0 30px 60px rgba(60,35,20,.16);
+  --tap:44px;
+}
+
+[data-theme="cyber-neon"]{
+  --bg:#0b1020; --bg-2:#111a33; --card:#141c33; --card-2:#1b2542;
+  --ink:#e8eefc; --ink-2:#9fb0d0; --line:#26314f; --line-2:#33406a;
+  --accent:#39d3ff; --accent-2:#7af0d0; --accent-ink:#04121c;
+  --btn-1:#7af0d0; --btn-2:#39d3ff;
+  --ok:#3ddc97; --warn:#ff6b6b; --star:#ffd166;
+  --sponge:#4a7bd6; --sponge-2:#3a5fae; --cream:#e8f4ff;
+  --glaze:#1f3b7a; --cherry:#ff5d8f; --plate:#0e1730;
+  --cake-cut:#5b7fd4; --cake-sel:#39d3ff;
+}
+[data-theme="royal-gold"]{
+  --bg:#0a0a0c; --bg-2:#131318; --card:#141419; --card-2:#1c1c24;
+  --ink:#f6efdc; --ink-2:#b9ae8e; --line:#2c2c38; --line-2:#3d3d4d;
+  --accent:#d9a441; --accent-2:#f0c46a; --accent-ink:#1a1408;
+  --btn-1:#f0c46a; --btn-2:#d9a441;
+  --ok:#4ec9a0; --warn:#e0553f; --star:#ffd970;
+  --sponge:#c9a05a; --sponge-2:#a8813f; --cream:#fdf3dd;
+  --glaze:#4a3312; --cherry:#c0392b; --plate:#0d0d11;
+  --cake-cut:#8a6d38; --cake-sel:#f0c46a;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+body{
+  background:
+    radial-gradient(1200px 620px at 12% -8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--star) 10%, transparent), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"Vazirmatn","Vazir","IRANSans","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+  transition:background var(--d3) var(--ease-out), color var(--d3) var(--ease-out);
+}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
+
+/* کسر عمودی استاندارد آفتاب */
+.frac{display:inline-flex; flex-direction:column; align-items:center; vertical-align:-.42em;
+      margin:0 .18em; line-height:1.05; font-variant-numeric:tabular-nums; direction:ltr}
+.frac-num,.frac-den{padding:0 .22em; font-weight:800}
+.frac-line{display:block; height:2px; width:100%; min-width:1.1em; border-radius:2px;
+           background:currentColor; margin:1px 0}
+.mixed-num{display:inline-flex; align-items:center; gap:.12em}
+.mixed-whole{font-weight:800}
+.mixed-and{padding:0 .1em; opacity:.75}
+
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:14px 20px; background:color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  position:sticky; top:0; z-index:40;
+}
+.brand{display:flex; align-items:center; gap:12px; min-width:0}
+.brand-mark{
+  width:42px; height:42px; border-radius:13px; flex:none;
+  background:linear-gradient(150deg,var(--accent-2),var(--accent));
+  display:grid; place-items:center; box-shadow:var(--sh-1);
+  animation:brand-float 6s var(--ease-out) infinite;
+}
+.brand-mark svg{width:24px; height:24px}
+.brand h1{margin:0; font-size:1.06rem; font-weight:900}
+.brand p{margin:2px 0 0; font-size:.76rem; color:var(--ink-2); font-weight:500}
+.tools{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:var(--tap); padding:0 15px; border-radius:var(--r);
+  border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+  font-size:.85rem; font-weight:700; cursor:pointer; white-space:nowrap;
+  box-shadow:var(--sh-1);
+  transition:transform var(--d1) var(--ease-spring), box-shadow var(--d1) var(--ease-out);
+}
+.btn:hover{transform:translateY(-2px); box-shadow:var(--sh-2)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn svg{width:18px; height:18px; flex:none}
+.btn-primary{
+  background:linear-gradient(150deg,var(--btn-1),var(--btn-2)); color:var(--accent-ink);
+  border-color:transparent; box-shadow:var(--sh-2);
+}
+.btn-ghost{background:transparent; box-shadow:none}
+.btn-icon{padding:0; width:var(--tap); border-radius:var(--r)}
+.btn[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%, var(--card)); border-color:var(--accent)}
+
+.sr-only{position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.skip-link{
+  position:absolute; right:12px; top:-60px; z-index:80;
+  background:var(--accent); color:#fff; font-weight:900; text-decoration:none;
+  padding:12px 18px; border-radius:0 0 var(--r) var(--r);
+}
+.skip-link:focus{top:0}
+
+.wrap{max-width:1320px; margin:0 auto; padding:18px}
+.studio{display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:18px; align-items:start}
+@media (max-width:1040px){ .studio{grid-template-columns:minmax(0,1fr)} }
+
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--sh-2); padding:16px;
+}
+.card + .card{margin-top:14px}
+.card-title{display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:.82rem; font-weight:900; color:var(--ink-2)}
+
+.order-card{
+  display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
+  background:linear-gradient(140deg, color-mix(in srgb,var(--star) 12%, var(--card)), var(--card));
+  border:1px solid var(--line); border-radius:var(--r-lg); padding:14px 16px;
+  box-shadow:var(--sh-2); position:relative; overflow:hidden;
+}
+.order-left{display:flex; gap:14px; align-items:flex-start; min-width:0}
+.order-avatar{
+  width:56px; height:56px; flex:none; border-radius:18px; display:grid; place-items:center;
+  font-size:1.9rem; background:var(--card-2); box-shadow:var(--sh-1);
+  animation:avatar-bob 3.4s var(--ease-out) infinite;
+}
+.order-grade{font-size:.7rem; font-weight:900; color:var(--ink-2)}
+.order-title{margin:2px 0 4px; font-size:1rem; font-weight:900}
+.order-desc{margin:0; font-size:1.02rem; font-weight:600; line-height:1.9}
+.order-desc .frac{font-size:1.15em}
+
+.stage{
+  position:relative; margin-top:14px; padding:18px;
+  border:2px dashed var(--line-2); border-radius:var(--r-lg);
+  background:
+    radial-gradient(600px 220px at 50% 12%, color-mix(in srgb,var(--star) 9%, transparent), transparent 70%),
+    var(--card-2);
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+  min-height:340px; overflow:hidden;
+}
+.tray{display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap; width:100%}
+.cake-wrap{position:relative; width:270px; max-width:44vw; flex:none}
+.cake-svg{width:100%; height:auto; display:block; overflow:visible; touch-action:manipulation}
+.cake-svg .wedge,.cake-svg .cell{
+  cursor:pointer; outline:none;
+  transition:transform var(--d2) var(--ease-spring), filter var(--d1) var(--ease-out);
+  transform-box:fill-box; transform-origin:center;
+}
+.cake-svg .wedge:hover,.cake-svg .cell:hover{filter:brightness(1.07)}
+.cake-svg .cream{pointer-events:none}
+.cake-svg g.dda-hint .wedge,.cake-svg g.dda-hint .cell{
+  stroke:var(--accent); stroke-width:4.5;
+  animation:dda-pulse 1500ms var(--ease-out) infinite;
+}
+@keyframes dda-pulse{0%,100%{opacity:1}50%{opacity:.72; filter:brightness(1.12)}}
+.cake-cap{text-align:center; font-size:.76rem; font-weight:800; color:var(--ink-2); margin-top:2px}
+
+.readout{
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  min-height:64px; padding:8px 18px; border-radius:999px;
+  background:var(--card); border:2px solid var(--line); box-shadow:var(--sh-2);
+  font-size:1.5rem; font-weight:900; font-variant-numeric:tabular-nums;
+}
+.readout .lbl{font-size:.72rem; font-weight:800; color:var(--ink-2)}
+.readout.pulse{animation:readout-pop var(--d3) var(--ease-spring)}
+
+.knife-row{display:flex; align-items:center; gap:12px; width:100%; max-width:520px; flex-wrap:wrap; justify-content:center}
+.knife-row input[type=range]{flex:1; min-width:130px; min-height:var(--tap)}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; height:8px; border-radius:99px;
+  background:linear-gradient(90deg,var(--accent) 0%,var(--accent) var(--fill,50%),var(--line) var(--fill,50%));
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:26px; height:26px; border-radius:50%;
+  background:var(--card); border:3px solid var(--accent); box-shadow:var(--sh-2); cursor:grab;
+}
+.denom-label{min-width:104px; text-align:center; font-weight:900; font-size:.95rem}
+
+.feedback{
+  width:100%; max-width:640px; min-height:62px; margin:0;
+  display:flex; align-items:center; gap:10px;
+  padding:12px 16px; border-radius:var(--r); border:1.5px solid var(--line);
+  background:var(--card); font-size:.95rem; font-weight:700; line-height:1.85;
+}
+.feedback .fi{width:26px; height:26px; flex:none}
+.feedback.ok{border-color:color-mix(in srgb,var(--ok) 45%, var(--line)); background:color-mix(in srgb,var(--ok) 10%, var(--card)); color:color-mix(in srgb,var(--ok) 80%, var(--ink))}
+.feedback.warn{border-color:color-mix(in srgb,var(--warn) 40%, var(--line)); background:color-mix(in srgb,var(--warn) 8%, var(--card)); color:color-mix(in srgb,var(--warn) 78%, var(--ink))}
+.feedback.hint{border-color:color-mix(in srgb,var(--accent) 40%, var(--line)); background:color-mix(in srgb,var(--accent) 8%, var(--card))}
+.feedback.enter{animation:fb-in var(--d3) var(--ease-spring)}
+
+.actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; width:100%}
+
+.hud{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+.stat{
+  flex:1 1 120px; min-width:112px; padding:11px 14px; border-radius:var(--r);
+  background:var(--card); border:1px solid var(--line); box-shadow:var(--sh-1);
+  display:flex; align-items:center; gap:9px;
+}
+.stat svg{width:20px; height:20px; color:var(--accent); flex:none}
+.stat .k{font-size:.68rem; font-weight:800; color:var(--ink-2); display:block}
+.stat .v{font-size:1.16rem; font-weight:900; display:block}
+
+.progress{height:10px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:12px}
+.progress > i{
+  display:block; height:100%; border-radius:99px; width:0%;
+  background:linear-gradient(90deg,var(--accent-2),var(--accent));
+  transition:width var(--d3) var(--ease-out);
+}
+
+.panel{display:flex; flex-direction:column; gap:12px}
+.field{display:flex; flex-direction:column; gap:6px}
+.field label{font-size:.76rem; font-weight:800; color:var(--ink-2)}
+.input,select.input{
+  min-height:var(--tap); padding:0 12px; border-radius:var(--r-sm);
+  border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+  font-family:inherit; font-size:.9rem; font-weight:700;
+}
+input[type=file].input{padding:9px 10px; font-size:.82rem}
+.row{display:flex; gap:8px; flex-wrap:wrap}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.hintlist{margin:0; padding-right:18px; font-size:.82rem; color:var(--ink-2); line-height:1.9}
+
+.overlay{
+  position:fixed; inset:0; z-index:100; display:none;
+  align-items:center; justify-content:center; padding:20px;
+  background:color-mix(in srgb, #1a0f06 62%, transparent);
+  backdrop-filter:blur(6px);
+}
+.overlay.show{display:flex}
+.modal{
+  width:min(520px,100%); max-height:88dvh; overflow:auto;
+  background:var(--card); border:1px solid var(--line); border-radius:26px;
+  box-shadow:var(--sh-3); padding:26px; text-align:center;
+}
+.overlay.show .modal{animation:modal-in var(--d3) var(--ease-spring)}
+.modal-emoji{font-size:3.4rem; line-height:1; animation:pop-in 520ms var(--ease-spring) both}
+.modal h2{margin:10px 0 6px; font-size:1.3rem; font-weight:900}
+.modal p{margin:0; color:var(--ink-2); font-size:.92rem; line-height:1.9}
+.modal .stars{font-size:1.5rem; letter-spacing:2px; margin:8px 0}
+.modal-actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:20px}
+.rewards{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px}
+.reward{
+  padding:8px 14px; border-radius:999px; background:var(--card-2);
+  border:1px solid var(--line); font-size:.82rem; font-weight:800;
+}
+
+.fx-layer{position:fixed; inset:0; pointer-events:none; z-index:90; overflow:hidden}
+.fx{position:absolute; width:14px; height:14px; border-radius:50%; opacity:0}
+
+.online-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  flex-wrap:wrap; padding:9px 20px; background:var(--card-2);
+  border-bottom:1px solid var(--line); font-size:.82rem; font-weight:700;
+}
+.net-status{display:flex; align-items:center; gap:7px}
+.dot{width:9px; height:9px; border-radius:50%; background:var(--ink-2); flex:none}
+.dot.on{background:var(--ok); box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%, transparent)}
+
+body.locked-student .panel,
+body.locked-student .only-teacher,
+body.student-mode .panel{display:none !important}
+body.locked-student .studio,
+body.student-mode .studio{grid-template-columns:1fr}
+
+.print-only{display:none}
+@media print{
+  body{background:#fff !important; color:#000 !important}
+  .topbar,.tools,.panel,.hud,.actions,.overlay,.online-bar,.knife-row,.feedback,.skip-link{display:none !important}
+  .print-only{display:block !important}
+  .stage{background:#fff !important; box-shadow:none; border:1.5px solid #000; min-height:0}
+  .print-head{border-bottom:2px dashed #000; padding-bottom:10px; margin-bottom:14px}
+  .print-line{margin:6px 0; font-size:12pt}
+  .print-box{border:1.5px solid #000; border-radius:8px; padding:10px; margin:10px 0; min-height:70px}
+}
+
+@keyframes brand-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes avatar-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pop-in{from{opacity:0; transform:scale(.6)}to{opacity:1; transform:scale(1)}}
+@keyframes modal-in{from{opacity:0; transform:translateY(18px) scale(.94)}to{opacity:1; transform:none}}
+@keyframes fb-in{from{opacity:0; transform:translateY(-8px)}to{opacity:1; transform:none}}
+@keyframes readout-pop{0%{transform:scale(1)}38%{transform:scale(1.10)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}44%{transform:translateX(6px)}66%{transform:translateX(-4px)}}
+.shake{animation:shake 420ms var(--ease-out)}
+</style>
+</head>
+<body>
+
+<div class="print-only" id="printHeader">
+  <div class="print-head">
+    <div style="font-weight:900;font-size:15pt">قنادی کسرها — کارگاه ریاضی آفتاب</div>
+    <div class="print-line">نام و نام خانوادگی: ............................................................</div>
+    <div class="print-line">پایه: .................. &nbsp;&nbsp; تاریخ: ..................</div>
+    <div class="print-line">سفارش: <span id="printOrderTitle"></span></div>
+  </div>
+  <div class="print-box">فضای محاسبه و رسم کسر</div>
+</div>
+
+<!-- نوار آنلاین ۴مسیره -->
+<section class="online-bar" aria-label="لابی بازی دونفره">
+  <div class="net-status">
+    <span class="dot" id="netDot" aria-hidden="true"></span>
+    <span id="netStatus">تک‌نفره (آفلاین)</span>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+    <select class="input only-teacher" id="netRole" style="min-height:38px;padding:0 8px;width:auto">
+      <option value="local">تک‌نفره</option>
+      <option value="host">میزبان آنلاین</option>
+      <option value="guest">میهمان آنلاین</option>
+    </select>
+    <input class="input only-teacher" id="netRoom" type="text" maxlength="4" inputmode="numeric"
+           placeholder="کد (مثلاً ۴۸۲۹)" style="min-height:38px;width:110px"/>
+    <button class="btn only-teacher" id="btnNetConnect" style="min-height:38px">اتصال</button>
+    <button class="btn only-teacher" id="btnCopyInvite" style="min-height:38px">📋 لینک دعوت</button>
+    <button class="btn only-teacher" id="btnRelay" aria-pressed="false" style="min-height:38px">🌐 اینترنت: خاموش</button>
+  </div>
+</section>
+
+<!-- سربرگ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 20h18"/><path d="M4 20v-6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6"/>
+        <path d="M4 11V9m16 2V9M12 11V8"/><path d="M12 6.5 13.4 3 12 2 10.6 3 12 6.5Z"/>
+      </svg>
+    </div>
+    <div>
+      <h1>قنادی کسرها</h1>
+      <p>دست‌ورزی مجسم · تولید سؤال تطبیقی · هسته AftabMathKit</p>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="btn btn-icon" id="btnMute" aria-pressed="false" aria-label="صدا">🔊</button>
+    <button class="btn btn-icon" id="btnEco" aria-pressed="true" aria-label="حالت کم‌مصرف">🌿</button>
+    <select class="input only-teacher" id="themeSelect" style="min-height:44px;width:auto">
+      <option value="mahogany">🪵 ماهونی</option>
+      <option value="cyber-neon">🌃 نئونی</option>
+      <option value="royal-gold">👑 طلایی</option>
+    </select>
+    <button class="btn only-teacher" id="btnTeacher">👩‍🏫 پنل معلم</button>
+    <button class="btn only-teacher" id="btnStudent">🎓 پیش‌نمایش دانش‌آموز</button>
+    <button class="btn only-teacher" id="btnDownloadStudent">🎒 دانلود فایل ایزوله دانش‌آموز</button>
+  </div>
+</header>
+
+<a class="skip-link" href="#stage">پرش مستقیم به کیک</a>
+
+<main class="wrap">
+  <div class="studio">
+
+    <!-- ستون بازی -->
+    <section aria-label="میز کار قنادی">
+      <div class="order-card" id="orderCard">
+        <div class="order-left">
+          <div class="order-avatar" id="orderAvatar" aria-hidden="true">🐰</div>
+          <div>
+            <div class="order-grade" id="orderGrade">پایهٔ ۳</div>
+            <h2 class="order-title" id="orderTitle">در حال آماده‌سازی…</h2>
+            <p class="order-desc" id="orderDesc">…</p>
+          </div>
+        </div>
+        <button class="btn" id="btnSpeakOrder" type="button" title="خواندن صوتی سفارش مشتری">🗣 خواندن سفارش</button>
+      </div>
+
+      <div class="stage" id="stage" tabindex="-1">
+        <div class="tray" id="tray">
+          <div>
+            <div class="cake-wrap"><svg class="cake-svg" id="cakeSvg1" viewBox="0 0 320 320" role="group"></svg></div>
+            <div class="cake-cap" id="cap1">کیکِ اول</div>
+          </div>
+          <div id="secondWrap" hidden>
+            <div class="cake-wrap"><svg class="cake-svg" id="cakeSvg2" viewBox="0 0 320 320" role="group"></svg></div>
+            <div class="cake-cap">کیکِ دوم</div>
+          </div>
+        </div>
+
+        <div class="readout" id="readout" role="status" aria-live="polite">
+          <span class="lbl">سینیِ شما</span>
+          <span id="readoutValue">۰ بر روی ۴</span>
+        </div>
+
+        <div class="knife-row">
+          <span class="denom-label" id="denomLabel">۴ قاچِ مساوی</span>
+          <input type="range" id="knifeSlider" min="0" max="8" step="1" value="3"/>
+        </div>
+        <div class="knife-row" id="rectRow" hidden>
+          <span class="denom-label" id="colsLabel">۴ ستون</span>
+          <input type="range" id="colsSlider" min="1" max="8" step="1" value="4"/>
+          <span class="denom-label" id="rowsLabel">۲ سطر</span>
+          <input type="range" id="rowsSlider" min="1" max="8" step="1" value="2"/>
+        </div>
+
+        <p class="feedback" id="feedback" role="status" aria-live="polite">
+          <span class="fi" aria-hidden="true">👩‍🍳</span>
+          <span id="feedbackText">کیک را برش بزن، بعد قاچ‌های درخواستی را انتخاب کن.</span>
+        </p>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="btnDeliver">تحویلِ سینی</button>
+          <button class="btn" id="btnHint1">💡 راهنما</button>
+          <button class="btn" id="btnHint2">🔍 راهنمای عمیق‌تر</button>
+          <button class="btn" id="btnReset">🧹 پاک‌سازی</button>
+          <button class="btn" id="btnFire">🔥 کیکِ تازه</button>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><div><span class="k">امتیاز</span><span class="v" id="scoreText">۰</span></div></div>
+        <div class="stat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .9-5 4.8 1.2 7L12 17.8 5.8 21.2 7 14.2 2 10.4l7-.9Z"/></svg><div><span class="k">ستاره</span><span class="v" id="starsText">۰</span></div></div>
+        <div class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg><div><span class="k">پشتِ‌هم</span><span class="v" id="streakText">۰</span></div></div>
+        <div class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><span class="k">زمان</span><span class="v" id="timerText">۰۰:۰۰</span></div></div>
+      </div>
+      <div class="progress"><i id="progressFill"></i></div>
+      <p id="progressText" style="margin:8px 2px 0;font-size:.8rem;font-weight:800;color:var(--ink-2)">پیشرفت: ۰ از ۶</p>
+
+      <div id="duelHud" hidden class="card" style="margin-top:14px">
+        <h3 class="card-title">🎮 رقابت دونفره</h3>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div><div class="k" style="font-size:.7rem;font-weight:800;color:var(--ink-2)">شما</div><div style="font-weight:900" id="duelMe">۰</div></div>
+          <div><div class="k" style="font-size:.7rem;font-weight:800;color:var(--ink-2)">همبازی</div><div style="font-weight:900" id="duelPeer">۰</div></div>
+        </div>
+        <div id="duelPeerMeta" style="font-size:.8rem;color:var(--ink-2);margin-top:6px"></div>
+      </div>
+    </section>
+
+    <!-- پنل معلم -->
+    <aside class="panel" id="teacherPanel" aria-label="پنل معلم">
+      <div class="card">
+        <h3 class="card-title">🎯 مسیر یادگیری و اکسل کتاب درسی</h3>
+        <div class="field">
+          <label for="modeSelect">حالت بازی</label>
+          <select class="input" id="modeSelect">
+            <option value="path">مسیر هدایت‌شده (۶ گام کلاسیک)</option>
+            <option value="practice">تمرین بی‌پایان (تولید خودکار)</option>
+            <option value="csv">سوالات فایل اکسل معلم (CSV)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gradeSelect">پایه تحصیلی</label>
+          <select class="input" id="gradeSelect">
+            <option value="2">پایه ۲ — نیم و چهارم</option>
+            <option value="3" selected>پایه ۳ — کسرهای پایه</option>
+            <option value="4">پایه ۴ — عدد مخلوط</option>
+            <option value="5">پایه ۵ — مدل مساحتی</option>
+            <option value="6">پایه ۶ — همه انواع</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="csvInput">بارگذاری CSV کتاب درسی (ستون‌ها: پایه، متن سفارش، کسر پاسخ مثل 3/4)</label>
+          <input class="input" type="file" id="csvInput" accept=".csv,.txt"/>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" id="btnNewOrder">🎲 سفارش تازه</button>
+          <button class="btn" id="btnRestart">🔄 شروع دوباره</button>
+        </div>
+      </div>
+
+      <div class="card only-teacher">
+        <h3 class="card-title">🧑‍🏫 سفارش دلخواه معلم</h3>
+        <div class="grid2">
+          <div class="field"><label for="cWhole">کیک کامل</label>
+            <input class="input" id="cWhole" type="number" min="0" max="1" value="0" inputmode="numeric"/></div>
+          <div class="field"><label for="cModel">مدل</label>
+            <select class="input" id="cModel"><option value="circle">دایره</option><option value="rect">مستطیل</option></select></div>
+          <div class="field"><label for="cNum">صورت</label>
+            <input class="input" id="cNum" type="number" min="1" max="12" value="3" inputmode="numeric"/></div>
+          <div class="field"><label for="cDen">مخرج</label>
+            <input class="input" id="cDen" type="number" min="2" max="12" value="4" inputmode="numeric"/></div>
+        </div>
+        <button class="btn btn-primary" id="btnApplyCustom" style="margin-top:10px">اعمال سفارش</button>
+      </div>
+
+      <div class="card only-teacher">
+        <h3 class="card-title">📊 گزارش یادگیری (Schema v1.0)</h3>
+        <button class="btn" id="btnAnalytics" style="width:100%">نمایش کارنامه تحلیلی</button>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="btnPrint" style="flex:1">🖨 چاپ کاربرگ</button>
+          <button class="btn" id="btnJson" style="flex:1">💾 خروجی JSON</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- مودال‌ها -->
+<div class="overlay" id="celebration" role="dialog" aria-modal="true" aria-labelledby="celebTitle">
+  <div class="modal">
+    <div class="modal-emoji" id="celebEmoji">🎉</div>
+    <h2 id="celebTitle">آفرین!</h2>
+    <p id="celebDesc">سفارش با موفقیت تحویل شد.</p>
+    <div class="stars" id="celebStars">⭐⭐⭐</div>
+    <div class="rewards" id="celebRewards"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="btnNext">سفارش بعدی ←</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="finale" role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
+  <div class="modal">
+    <div class="modal-emoji" id="finaleEmoji">👑</div>
+    <h2 id="finaleTitle">پایان شیفت</h2>
+    <p id="finaleDesc">آفرین!</p>
+    <div class="rewards" id="finaleRewards"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="btnFinaleReport">📊 کارنامه</button>
+      <button class="btn" id="btnFinaleAgain">🔄 شیفت تازه</button>
+      <button class="btn btn-ghost" id="btnFinaleClose">بستن</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="analytics" role="dialog" aria-modal="true" aria-labelledby="anTitle">
+  <div class="modal" style="text-align:right;max-width:560px">
+    <h2 id="anTitle" style="text-align:center">📊 کارنامه تحلیلی (Schema v1.0)</h2>
+    <div id="anStats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0"></div>
+    <p class="feedback hint" id="anInsight" style="max-width:none">…</p>
+    <div class="modal-actions">
+      <button class="btn" id="anCopy">📋 کپی JSON</button>
+      <button class="btn" id="anDownload">💾 دانلود کارنامه</button>
+      <button class="btn btn-ghost" id="anClose">بستن</button>
+    </div>
+  </div>
+</div>
+
+<div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+<script id="bakeryPreset">window.__AFTAB_BAKERY_PRESET__ = null;</script>
+
+<script>
+/* ============================================================================
+   بخش دوم: هسته مرجع استاندارد آفتاب (AftabMathKit v1.0 - یکپارچه)
+   ========================================================================== */
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) {
+    root.AftabMath = api;
+    root.AftabCore = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const FA = '۰۱۲۳۴۵۶۷۸۹';
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+
+  function toEn(s) {
+    return String(s ?? '')
+      .replace(/[۰-۹]/g, d => FA.indexOf(d))
+      .replace(/[٠-٩]/g, d => AR.indexOf(d))
+      .replace(/٫/g, '.');
+  }
+
+  function faNum(n) {
+    return String(n ?? '۰').replace(/[0-9]/g, d => FA[+d]);
+  }
+
+  function faDec(n, digits = 1) {
+    const v = Number(n);
+    if (!isFinite(v)) return faNum(0);
+    return v.toFixed(digits).replace(/[0-9]/g, d => FA[+d]).replace('.', '٫');
+  }
+
+  const ONES     = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+  const TENS     = ['', 'ده', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+  const TEENS    = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+  const HUNDREDS = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+  const ORDINAL  = { 2: 'دوم', 3: 'سوم', 4: 'چهارم', 5: 'پنجم', 6: 'ششم', 7: 'هفتم', 8: 'هشتم', 9: 'نهم', 10: 'دهم', 12: 'دوازدهم', 100: 'صدم' };
+
+  function numToWord(input) {
+    const n = parseInt(toEn(String(input)).trim(), 10);
+    if (Number.isNaN(n)) return String(input);
+    if (n === 0) return 'صفر';
+    if (n < 10) return ONES[n];
+    if (n < 20) return TEENS[n - 10];
+    if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? ' و ' + ONES[n % 10] : '');
+    if (n < 1000) {
+      const h = Math.floor(n / 100), r = n % 100;
+      return HUNDREDS[h] + (r ? ' و ' + numToWord(r) : '');
+    }
+    return faNum(n);
+  }
+
+  function toSpeakableText(txt) {
+    let s = String(txt ?? '').replace(/<[^>]+>/g, ' ');
+    s = s.replace(/([۰-۹0-9]+)\s*[\/⁄]\s*([۰-۹0-9]+)/g, (_, n, d) => {
+      const fn = +toEn(n), fd = +toEn(d);
+      const ord = ORDINAL[fd] || (numToWord(fd) + 'م');
+      return `${numToWord(fn)} ${ord}`;
+    });
+    return toEn(s).replace(/\d+/g, m => numToWord(m));
+  }
+
+  function fracHTML(num, den) {
+    return '<span class="frac">' +
+      '<span class="frac-num">' + faNum(num) + '</span>' +
+      '<span class="frac-line"></span>' +
+      '<span class="frac-den">' + faNum(den) + '</span>' +
+      '</span>';
+  }
+
+  function mixedHTML(whole, num, den) {
+    const W = Number(whole) || 0, N = Number(num) || 0;
+    const wEl = W > 0 ? '<span class="mixed-whole">' + faNum(W) + '</span>' : '';
+    if (N === 0) return wEl || '<span class="mixed-whole">' + faNum(0) + '</span>';
+    const f = fracHTML(N, den);
+    return W > 0
+      ? '<span class="mixed-num">' + wEl + '<span class="mixed-and"> و </span>' + f + '</span>'
+      : '<span class="mixed-num">' + f + '</span>';
+  }
+
+  const fracText = (num, den) => faNum(num) + ' بر روی ' + faNum(den);
+  function mixedText(whole, num, den) {
+    const W = Number(whole) || 0, N = Number(num) || 0;
+    if (N === 0) return W > 0 ? faNum(W) + ' واحد' : faNum(0);
+    return (W > 0 ? faNum(W) + ' واحد و ' : '') + fracText(N, den);
+  }
+
+  const EPS = 1e-9;
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+  function reduce(num, den) {
+    if (!den) return { num: 0, den: 1 };
+    let sign = (num * den < 0) ? -1 : 1;
+    num = Math.abs(num); den = Math.abs(den);
+    const g = gcd(num, den);
+    return { num: sign * (num / g), den: den / g };
+  }
+  const improper = f => ({ n: (f.whole || 0) * (f.den || 1) + (f.num || 0), d: f.den || 1 });
+  const valueOf = f => (f.whole || 0) + (f.den ? (f.num || 0) / f.den : 0);
+
+  function fromValue(v, maxDen = 64) {
+    let best = { num: 0, den: 1, err: Infinity };
+    for (let d = 1; d <= maxDen; d++) {
+      const n = Math.round(v * d);
+      const err = Math.abs(v - n / d);
+      if (err < best.err - EPS) best = { num: n, den: d, err };
+    }
+    const r = reduce(best.num, best.den);
+    return { whole: 0, num: r.num, den: r.den };
+  }
+
+  function isEquivalent(a, b) {
+    const fa = (typeof a === 'number') ? fromValue(a, 1e6) : a;
+    const fb = (typeof b === 'number') ? fromValue(b, 1e6) : b;
+    const A = improper(fa), B = improper(fb);
+    return A.n * B.d === B.n * A.d;
+  }
+
+  function selectionValue(state) {
+    if (state.model === 'rect') {
+      const den = Math.max(1, (state.rectCols || 1) * (state.rectRows || 1));
+      const n = (state.selected1 || []).length;
+      return { whole: Math.floor(n / den), num: n % den, den, value: n / den };
+    }
+    const den = Math.max(1, state.denom || 1);
+    if (state.showSecondCake) {
+      const w = state.wholeCake1Full ? 1 : 0;
+      const n = (state.selected2 || []).length;
+      return { whole: w, num: n, den, value: w + n / den };
+    }
+    const n = (state.selected1 || []).length;
+    return { whole: Math.floor(n / den), num: n % den, den, value: n / den };
+  }
+
+  const trayDenominator = state => state.model === 'rect'
+    ? Math.max(1, (state.rectCols || 1) * (state.rectRows || 1))
+    : Math.max(1, state.denom || 1);
+
+  const orderDenominator = order => order.model === 'rect'
+    ? ((order.exactCols && order.exactRows) ? order.exactCols * order.exactRows : (order.minPieces || 0))
+    : (order.exactDenom || 0);
+
+  function orderAsFraction(order) {
+    const den = orderDenominator(order) || fromValue(order.targetValue, 64).den;
+    const whole = Math.floor(order.targetValue + EPS);
+    const num = Math.round((order.targetValue - whole) * den);
+    return { whole, num: Math.abs(num), den };
+  }
+
+  function scoreFor(attempts, isNew, streak) {
+    const att = Math.max(0, attempts | 0);
+    const stars = att === 0 ? 3 : (att === 1 ? 2 : 1);
+    const base = isNew ? 100 : 20;
+    const accuracy = (isNew && att === 0) ? 50 : 0;
+    const nextStreak = att === 0 ? (streak || 0) + 1 : 1;
+    const streakBonus = isNew ? Math.max(0, (nextStreak - 1) * 25) : 0;
+    return { stars, base, accuracy, streakBonus, total: base + accuracy + streakBonus, nextStreak };
+  }
+
+  const MISC_LABELS = {
+    insufficient_cuts:  'کم‌بودن تعداد برش‌های کل کیک',
+    wrong_area_grid:    'تنظیم اشتباه سطر یا ستون در مدل مساحتی',
+    whole_cake_omitted: 'فراموش‌کردن کیک کامل در عدد مخلوط',
+    wrong_denom:        'انتخاب مخرج نادرست هنگام برش کیک',
+    wrong_numerator:    'شمارش اشتباه تعداد قاچ‌های انتخابی',
+    add_across:         'جمع‌بستن صورت با صورت و مخرج با مخرج',
+    add_denoms:         'جمع‌بستن مخرج‌ها به‌جای برابرسازی',
+    div_denoms:         'تقسیم مخرج بر مخرج به‌جای وارون‌سازی',
+    mult_always_bigger: 'باور «ضرب همیشه بزرگ‌تر می‌کند»'
+  };
+
+  const CPA_REMEDIES = {
+    insufficient_cuts:  'تا زدن نوار کاغذی به قسمت‌های مساوی بیشتر',
+    wrong_area_grid:    'رسم جدول شطرنجی روی کاغذ میلی‌متری',
+    whole_cake_omitted: 'قرار دادن یک دایره مقوایی کامل کنار کسر',
+    wrong_denom:        'مقایسه دایره‌های کسری هم‌اندازه با برش‌های متفاوت',
+    wrong_numerator:    'شمردن تک‌تک قطعات با انگشت روی مدل ملموس',
+    add_across:         'استفاده از طلق‌های کسر متقاطع برای دیدن واحد مشترک'
+  };
+
+  function diagnose(state, order) {
+    const got = selectionValue(state);
+    const want = orderAsFraction(order);
+    const wantVal = order.targetValue;
+    const den = trayDenominator(state);
+    const wantDen = orderDenominator(order);
+    const diff = got.value - wantVal;
+
+    const gotText = mixedText(got.whole, got.num, got.den);
+    const wantText = mixedText(want.whole, want.num, want.den);
+    const gotHTML = mixedHTML(got.whole, got.num, got.den);
+    const wantHTML = mixedHTML(want.whole, want.num, want.den);
+
+    if (Math.abs(diff) < 0.015 || isEquivalent(got, want)) {
+      return {
+        ok: true, code: null, label: null, gotText, wantText, gotHTML, wantHTML,
+        equivalent: (got.whole !== want.whole || got.num !== want.num || got.den !== want.den),
+        tip: '', message: ''
+      };
+    }
+
+    if (order.minPieces && den < order.minPieces) {
+      return {
+        ok: false, code: 'insufficient_cuts', label: MISC_LABELS.insufficient_cuts, gotText, wantText, gotHTML, wantHTML,
+        tip: 'برای این سفارش، کیک باید دست‌کم به ' + faNum(order.minPieces) + ' قاچِ مساوی بریده شود.',
+        message: 'هنوز برش‌ها کامل نیست! کیک باید دست‌کم به ' + faNum(order.minPieces) + ' قاچِ مساوی بریده شود.'
+      };
+    }
+
+    if (order.model === 'rect' && order.exactCols && order.exactRows &&
+        (state.rectCols !== order.exactCols || state.rectRows !== order.exactRows)) {
+      return {
+        ok: false, code: 'wrong_area_grid', label: MISC_LABELS.wrong_area_grid, gotText, wantText, gotHTML, wantHTML,
+        tip: 'در مدل مساحتی باید ' + faNum(order.exactCols) + ' ستون عمودی و ' + faNum(order.exactRows) + ' سطر افقی برش بزنی.',
+        message: 'دقت کن! باید ' + faNum(order.exactCols) + ' ستون و ' + faNum(order.exactRows) + ' سطر برش بزنی.'
+      };
+    }
+
+    if (order.secondCake && !state.wholeCake1Full && Math.abs(got.value - (wantVal - 1)) < 0.02) {
+      return {
+        ok: false, code: 'whole_cake_omitted', label: MISC_LABELS.whole_cake_omitted, gotText, wantText, gotHTML, wantHTML,
+        tip: 'کیک اول را فراموش کردی! روی کیک اول بزن تا کامل انتخاب شود.',
+        message: 'کیک اول را فراموش کردی! «' + faNum(1) + '» یعنی یک کیک کامل دست‌نخورده.'
+      };
+    }
+
+    if (wantDen && den !== wantDen) {
+      const how = order.model === 'rect'
+        ? 'ترتیب درست ' + faNum(order.exactCols) + '×' + faNum(order.exactRows) + ' است'
+        : 'کیک را باید به ' + faNum(wantDen) + ' قاچ مساوی برش بزنی';
+      return {
+        ok: false, code: 'wrong_denom', label: MISC_LABELS.wrong_denom, gotText, wantText, gotHTML, wantHTML,
+        tip: how + '؛ الان ' + faNum(den) + ' تا بریده شده است.',
+        message: how + '؛ الان ' + faNum(den) + ' تا بریده شده است.'
+      };
+    }
+
+    const slices = Math.abs(diff) * den;
+    const tip = diff > 0
+      ? faNum(Math.round(slices)) + ' قاچ زیادی انتخاب کردی؛ برای برداشتن خامه دوباره روی همان قاچ بزن.'
+      : faNum(Math.round(slices)) + ' قاچ دیگر باید انتخاب کنی.';
+
+    return {
+      ok: false, code: 'wrong_numerator', label: MISC_LABELS.wrong_numerator, gotText, wantText, gotHTML, wantHTML,
+      tip, message: 'مقدار ساخته‌شدهٔ تو ' + gotHTML + ' است، اما مشتری ' + wantHTML + ' خواسته است. ' + tip
+    };
+  }
+
+  /* پارس کردن فایل CSV کتاب درسی برای قنادی کسرها */
+  function parseBakeryCSV(csvText) {
+    const lines = String(csvText ?? '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const out = [];
+    for (const line of lines) {
+      const cols = line.split(/[,;\t]/).map(c => c.replace(/^"|"$/g, '').trim());
+      if (cols.length >= 3) {
+        const g = parseInt(toEn(cols[0]), 10);
+        const fracMatch = toEn(cols[2]).match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/);
+        if (!Number.isNaN(g) && fracMatch) {
+          const whole = fracMatch[1] ? +fracMatch[1] : 0;
+          const num = +fracMatch[2], den = +fracMatch[3];
+          if (den > 0) {
+            out.push({
+              id: 'csv_' + out.length,
+              grade: 'پایهٔ ' + faNum(g),
+              kind: whole > 0 ? 'mixed' : 'proper',
+              avatar: '🧑‍🏫', customer: 'کتاب درسی',
+              model: 'circle', secondCake: whole > 0,
+              targetValue: whole + num / den,
+              exactDenom: den, targetNum: num,
+              title: 'تمرین کتاب درسی (پایه ' + faNum(g) + ')',
+              descHtml: cols[1] + ' (' + (whole > 0 ? mixedHTML(whole, num, den) : fracHTML(num, den)) + ')',
+              praise: 'آفرین! تمرین کتاب درسی را درست انجام دادی.',
+              hint1: cols[3] || 'ابتدا کیک را به ' + faNum(den) + ' قسمت مساوی برش بزن.',
+              hint2: 'تعداد قطعات انتخاب‌شده باید ' + faNum(num) + ' باشد.'
+            });
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  /* ساخت خروجی کارنامه استاندارد Schema v1.0 آفتاب */
+  function buildAnalyticsSchemaV1({ mode, grade, state }) {
+    const attempts = state.attemptsLog || [];
+    const total = attempts.length;
+    const correct = attempts.filter(a => a.is_correct).length;
+    const errors = attempts.filter(a => !a.is_correct && a.misconception_code);
+    const uniqueMouths = [...new Set(errors.map(e => e.misconception_code))];
+    const avgTime = correct > 0 ? Number((state.seconds / correct).toFixed(1)) : 0;
+
+    return {
+      schema_version: '1.0',
+      student_id: 'hash_anon_' + Math.random().toString(36).slice(2, 8),
+      module_name: 'ghanadi_kasrha',
+      mode: mode || 'offline_solo',
+      grade: +grade || 3,
+      session: {
+        total_attempts: total,
+        correct_orders: correct,
+        accuracy_pct: total ? Math.round((correct / total) * 100) : 0,
+        score: state.score,
+        stars: state.stars,
+        time_total_sec: state.seconds,
+        avg_time_per_order_sec: avgTime,
+        ui_misclicks: state.misclicks || 0,
+        dda_helps_triggered: attempts.filter(a => a.dda_level > 0).length
+      },
+      cognitive_diagnosis: {
+        detected_misconceptions: uniqueMouths,
+        misconception_labels_fa: uniqueMouths.map(m => MISC_LABELS[m] || m),
+        recommended_cpa_remedy: uniqueMouths.map(m => CPA_REMEDIES[m] || 'دست‌ورزی با نوارهای کسری کاغذی')
+      },
+      attempts
+    };
+  }
+
+  const AVATARS = ['🐰', '🐢', '🦉', '🐝', '🦊', '🐯'];
+  const CUSTOMERS = ['خرگوشک', 'لاک‌پشت', 'جغد', 'زنبور', 'روباه', 'ببر'];
+  const GRADE_DENOMS = { 2: [2, 4], 3: [2, 3, 4, 6, 8], 4: [2, 3, 4, 5, 6, 8], 5: [2, 3, 4, 5, 6, 8, 10], 6: [2, 3, 4, 5, 6, 8, 10, 12] };
+
+  function generateQuestion(grade, history) {
+    const g = Math.max(2, Math.min(6, grade || 3));
+    const dens = GRADE_DENOMS[g];
+    const den = dens[Math.floor(Math.random() * dens.length)];
+    const num = 1 + Math.floor(Math.random() * (den - 1));
+    const idx = Math.floor(Math.random() * CUSTOMERS.length);
+    const isMixed = g >= 4 && Math.random() < 0.35;
+
+    if (isMixed) {
+      return {
+        id: 'gen_' + Date.now(), grade: 'پایهٔ ' + faNum(g), kind: 'mixed',
+        avatar: AVATARS[idx], customer: CUSTOMERS[idx], model: 'circle', secondCake: true,
+        targetValue: 1 + num / den, exactDenom: den, targetNum: num,
+        title: CUSTOMERS[idx] + ' سفارش عدد مخلوط دارد',
+        descHtml: 'لطفاً ' + mixedHTML(1, num, den) + ' کیک آماده کن.',
+        praise: 'عالی! عدد مخلوط را درست ساختی.',
+        hint1: 'کیک اول را کامل انتخاب کن، بعد ' + faNum(num) + ' قاچ از کیک دوم.',
+        hint2: 'عدد مخلوط یعنی یک کیک کامل به علاوه یک کسر.'
+      };
+    }
+
+    return {
+      id: 'gen_' + Date.now(), grade: 'پایهٔ ' + faNum(g), kind: 'proper',
+      avatar: AVATARS[idx], customer: CUSTOMERS[idx], model: 'circle', secondCake: false,
+      targetValue: num / den, exactDenom: den, targetNum: num,
+      title: CUSTOMERS[idx] + ' کیک سفارش داده است',
+      descHtml: 'لطفاً کیک با مقدار ' + fracHTML(num, den) + ' آماده کن.',
+      praise: CUSTOMERS[idx] + ' از دقت شما خوشحال شد!',
+      hint1: 'کیک را به ' + faNum(den) + ' قاچ مساوی برش بزن و ' + faNum(num) + ' قاچ بردار.',
+      hint2: 'مخرج تعداد کل برش‌ها و صورت تعداد قاچ‌های انتخابی است.'
+    };
+  }
+
+  return {
+    toEn, faNum, faDec, numToWord, toSpeakableText,
+    fracHTML, mixedHTML, fracText, mixedText,
+    gcd, reduce, isEquivalent, selectionValue, trayDenominator, orderDenominator, orderAsFraction,
+    scoreFor, diagnose, MISC_LABELS, parseBakeryCSV, buildAnalyticsSchemaV1, generateQuestion
+  };
+});
+
+/* ============================================================================
+   بخش سوم: کنترل‌کننده رابط کاربری، رندر SVG، شبکه ۴مسیره و ایزولاسیون دانش‌آموز
+   ========================================================================== */
+(function () {
+  'use strict';
+  const C = window.AftabMath;
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ALLOWED_DENOMS = [1, 2, 3, 4, 5, 6, 8, 10, 12];
+  const SHIFT_LEN = 6;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const state = {
+    mode: 'path', grade: 3, shift: [], shiftIdx: 0,
+    order: null, customOrder: null, uploadedCsv: [],
+    model: 'circle', denom: 4, rectCols: 4, rectRows: 2,
+    selected1: [], selected2: [], wholeCake1Full: false, showSecondCake: false,
+    attemptsThisStage: 0, ddaLevel: 0,
+    score: 0, stars: 0, streak: 0, seconds: 0,
+    doneIds: new Set(), customDone: false,
+    history: [], attemptsLog: [], misclicks: 0, timerPaused: false,
+    eco: true, muted: false, lockedMode: false,
+    net: { role: 'local', room: '', relay: false, ch: null, ws: null, peerScore: 0, peerMeta: '' }
+  };
+
+  function curatedShift() {
+    const mk = o => Object.assign({
+      kind: 'proper', model: 'circle', secondCake: false, areaOverlay: false,
+      minPieces: 0, exactDenom: 0, exactCols: 0, exactRows: 0, grade: 'مسیر'
+    }, o);
+    return [
+      mk({ id: 'p1', grade: 'گام ۱', avatar: '🐰', customer: 'خرگوشک', targetValue: 0.75, exactDenom: 4, targetNum: 3,
+           title: 'خرگوشک کیک هویج می‌خواهد', descHtml: 'لطفاً کیک با مقدار ' + C.fracHTML(3, 4) + ' آماده کن.',
+           praise: 'خرگوشک از دقت شما خیلی خوشحال شد!',
+           hint1: 'ابتدا کیک را به ۴ قاچ مساوی برش بزن، بعد ۳ قاچ را انتخاب کن.',
+           hint2: 'مخرج یعنی کل کیک چند قاچ شده؛ صورت یعنی چند قاچ برمی‌داریم.' }),
+      mk({ id: 'p2', grade: 'گام ۲', avatar: '🐢', customer: 'لاک‌پشت', targetValue: 2 / 3, exactDenom: 3, targetNum: 2,
+           title: 'لاک‌پشت عجله ندارد', descHtml: 'مقدار ' + C.fracHTML(2, 3) + ' کیک کافی است.',
+           praise: 'لاک‌پشت لبخند زد!',
+           hint1: 'کیک را به ۳ قاچ مساوی برش بزن و ۲ قاچ بردار.',
+           hint2: 'وقتی مخرج ۳ است، هر قاچ یک‌سوم است.' }),
+      mk({ id: 'p3', grade: 'گام ۳', avatar: '🦉', customer: 'جغد', kind: 'equivalent', model: 'rect', targetValue: 0.5, minPieces: 8, targetNum: 4,
+           title: 'جغد دنبال کسر هم‌ارز است', descHtml: 'مقدار ' + C.fracHTML(1, 2) + ' را با مدل مستطیل بساز!',
+           praise: 'کسرهای هم‌ارز را خوب فهمیدی!',
+           hint1: 'مستطیل را به ۴ ستون و ۲ سطر برش بزن (۸ تکه) و ۴ تکه انتخاب کن.',
+           hint2: 'اگر صورت و مخرج را در یک عدد ضرب کنی، مقدار عوض نمی‌شود.' }),
+      mk({ id: 'p4', grade: 'گام ۴', avatar: '🐝', customer: 'زنبور', kind: 'mixed', targetValue: 1.4, exactDenom: 5, targetNum: 2, secondCake: true,
+           title: 'زنبور بیشتر از یک کیک می‌خواهد', descHtml: 'لطفاً ' + C.mixedHTML(1, 2, 5) + ' کیک آماده کن.',
+           praise: 'عدد مخلوط را درست ساختی!',
+           hint1: 'کیک اول را کامل انتخاب کن، بعد ۲ قاچ از کیک دوم.',
+           hint2: 'عدد مخلوط یعنی یک کیک کامل به علاوه یک کسر.' }),
+      mk({ id: 'p5', grade: 'گام ۵', avatar: '🦊', customer: 'روباه', kind: 'area', model: 'rect', targetValue: 0.375, minPieces: 8, exactCols: 4, exactRows: 2, areaOverlay: true,
+           title: 'روباه سفارش مساحتی دارد', descHtml: 'مساحت ' + C.fracHTML(1, 2) + ' در ' + C.fracHTML(3, 4) + ' را نشان بده (=' + C.fracHTML(3, 8) + ').',
+           praise: 'مدل مساحتی ضرب کسرها را درست ساختی!',
+           hint1: 'مستطیل را به ۲ سطر و ۴ ستون برش بزن، بعد ۳ خانه را انتخاب کن.',
+           hint2: 'تعداد کل خانه‌ها = مخرج‌ها ضرب‌در هم.' }),
+      mk({ id: 'p6', grade: 'گام ۶', avatar: '🐯', customer: 'ببر', kind: 'division', targetValue: 1 / 3, exactDenom: 3, targetNum: 1,
+           title: 'ببر می‌خواهد کیک را تقسیم کند', descHtml: 'یک کیک کامل را بین ' + C.faNum(3) + ' نفر تقسیم کن؛ سهم هر نفر چند است؟',
+           praise: 'تقسیم یعنی برش به تعداد نفرات و برداشتن یک سهم.',
+           hint1: 'کیک را به ۳ قاچ مساوی برش بزن و فقط ۱ قاچ را انتخاب کن.',
+           hint2: 'برای ۱ ÷ ۳ فقط برش بزن و یک سهم بردار.' })
+    ];
+  }
+
+  /* ── خوانش صوتی فارسی (TTS) ──────────────────────────────────────────── */
+  function speakOrder() {
+    if (!('speechSynthesis' in window) || !state.order) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(C.toSpeakableText(state.order.title + '. ' + state.order.descHtml));
+    utter.lang = 'fa-IR';
+    utter.rate = 0.92;
+    window.speechSynthesis.speak(utter);
+  }
+
+  /* ── صدا ───────────────────────────────────────────────────────────────── */
+  let actx = null;
+  function tone(freq, dur, type, vol, delay) {
+    if (state.muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime + (delay || 0);
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(vol || 0.14, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+  const SFX = {
+    cut:     () => { tone(220, 0.10, 'sawtooth', 0.07); tone(660, 0.06, 'triangle', 0.05, 0.03); },
+    select:  () => tone(660, 0.09, 'sine', 0.12),
+    deselect:() => tone(392, 0.08, 'sine', 0.09),
+    success: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.26, 'triangle', 0.13, i * 0.075)),
+    error:   () => { tone(196, 0.16, 'sine', 0.11); tone(165, 0.22, 'sine', 0.10, 0.10); },
+    fanfare: () => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.34, 'triangle', 0.14, i * 0.11))
+  };
+
+  /* ── رندر SVG کیک‌ها ──────────────────────────────────────────────────── */
+  function ensureDefs(svg, uid) {
+    if (svg.querySelector('defs')) return;
+    const defs = document.createElementNS(SVG_NS, 'defs');
+    defs.innerHTML =
+      `<radialGradient id="plate-${uid}" cx="50%" cy="42%" r="62%"><stop offset="0%" stop-color="var(--plate)"/><stop offset="100%" stop-color="color-mix(in srgb, var(--plate) 72%, #b08b62)"/></radialGradient>` +
+      `<linearGradient id="sponge-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--sponge)"/><stop offset="100%" stop-color="var(--sponge-2)"/></linearGradient>` +
+      `<linearGradient id="glaze-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="color-mix(in srgb, var(--glaze) 82%, #fff)"/><stop offset="100%" stop-color="var(--glaze)"/></linearGradient>` +
+      `<linearGradient id="cream-${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffaf0"/><stop offset="100%" stop-color="var(--cream)"/></linearGradient>`;
+    svg.insertBefore(defs, svg.firstChild);
+  }
+
+  const polar = (r, deg) => {
+    const a = (deg - 90) * Math.PI / 180;
+    return { x: 160 + r * Math.cos(a), y: 160 + r * Math.sin(a) };
+  };
+  function wedgePath(r, a1, a2) {
+    const p1 = polar(r, a1), p2 = polar(r, a2);
+    const big = (a2 - a1) > 180 ? 1 : 0;
+    return `M 160 160 L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${big} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z`;
+  }
+
+  function renderCircle(svg, { denom, selected, whole, isWholeCake, uid, ddaHint }) {
+    svg.innerHTML = '';
+    ensureDefs(svg, uid);
+    const plate = document.createElementNS(SVG_NS, 'ellipse');
+    plate.setAttribute('cx', 160); plate.setAttribute('cy', 196);
+    plate.setAttribute('rx', 138); plate.setAttribute('ry', 34);
+    plate.setAttribute('fill', `url(#plate-${uid})`);
+    svg.appendChild(plate);
+
+    if (isWholeCake || denom === 1) {
+      const g = document.createElementNS(SVG_NS, 'g');
+      g.setAttribute('data-slice-idx', '0');
+      if (whole) g.setAttribute('transform', 'translate(0 -10)');
+      g.innerHTML = `<circle cx="160" cy="150" r="120" fill="url(#sponge-${uid})"/><ellipse cx="160" cy="128" rx="120" ry="46" fill="url(#glaze-${uid})"/><circle cx="160" cy="96" r="12" fill="var(--cherry)"/>`;
+      svg.appendChild(g);
+      return;
+    }
+
+    const step = 360 / denom;
+    for (let i = 0; i < denom; i++) {
+      const sel = selected.includes(i);
+      const mid = (i + 0.5) * step;
+      const off = sel ? polar(12, mid) : { x: 160, y: 160 };
+      const g = document.createElementNS(SVG_NS, 'g');
+      g.setAttribute('transform', `translate(${(off.x - 160).toFixed(2)} ${(off.y - 160).toFixed(2)})`);
+      if (ddaHint && ddaHint.includes(i)) g.classList.add('dda-hint');
+
+      const p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('class', 'wedge');
+      p.setAttribute('d', wedgePath(120, i * step, (i + 1) * step));
+      p.setAttribute('fill', `url(#sponge-${uid})`);
+      p.setAttribute('stroke', 'var(--cake-cut)');
+      p.setAttribute('stroke-width', '2.4');
+      p.setAttribute('data-slice-idx', String(i));
+      p.setAttribute('tabindex', '0');
+      p.setAttribute('role', 'button');
+      p.setAttribute('aria-pressed', sel ? 'true' : 'false');
+
+      const cream = document.createElementNS(SVG_NS, 'path');
+      cream.setAttribute('class', 'cream');
+      cream.setAttribute('d', wedgePath(120, i * step + 3, (i + 1) * step - 3));
+      cream.setAttribute('fill', `url(#cream-${uid})`);
+      cream.setAttribute('opacity', sel ? '1' : '0');
+
+      g.appendChild(p); g.appendChild(cream);
+      svg.appendChild(g);
+    }
+  }
+
+  function renderRect(svg, { cols, rows, selected, uid, areaOverlay, ddaHint }) {
+    svg.innerHTML = '';
+    ensureDefs(svg, uid);
+    const W = 250, H = 170, x0 = 35, y0 = 66, cw = W / cols, ch = H / rows;
+    const base = document.createElementNS(SVG_NS, 'rect');
+    base.setAttribute('x', x0 - 8); base.setAttribute('y', y0 - 8);
+    base.setAttribute('width', W + 16); base.setAttribute('height', H + 16);
+    base.setAttribute('rx', 16); base.setAttribute('fill', `url(#plate-${uid})`);
+    svg.appendChild(base);
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const sel = selected.includes(idx);
+        const g = document.createElementNS(SVG_NS, 'g');
+        if (sel) g.setAttribute('transform', 'translate(-4 -6)');
+        if (ddaHint && ddaHint.includes(idx)) g.classList.add('dda-hint');
+
+        const rect = document.createElementNS(SVG_NS, 'rect');
+        rect.setAttribute('class', 'cell');
+        rect.setAttribute('x', x0 + c * cw); rect.setAttribute('y', y0 + r * ch);
+        rect.setAttribute('width', cw); rect.setAttribute('height', ch);
+        rect.setAttribute('rx', Math.min(12, cw / 5));
+        rect.setAttribute('fill', `url(#sponge-${uid})`);
+        rect.setAttribute('stroke', 'var(--cake-cut)');
+        rect.setAttribute('stroke-width', '2.2');
+        rect.setAttribute('data-cell-idx', String(idx));
+        rect.setAttribute('tabindex', '0');
+
+        const cream = document.createElementNS(SVG_NS, 'rect');
+        cream.setAttribute('class', 'cream');
+        cream.setAttribute('x', x0 + c * cw + 4); cream.setAttribute('y', y0 + r * ch + 4);
+        cream.setAttribute('width', Math.max(2, cw - 8)); cream.setAttribute('height', Math.max(2, ch - 8));
+        cream.setAttribute('rx', Math.min(10, cw / 6));
+        cream.setAttribute('fill', (areaOverlay && sel) ? 'var(--cake-sel)' : `url(#cream-${uid})`);
+        cream.setAttribute('opacity', sel ? '1' : '0');
+
+        g.appendChild(rect); g.appendChild(cream);
+        svg.appendChild(g);
+      }
+    }
+  }
+
+  function ddaHintList() {
+    if (state.ddaLevel < 2 || !state.order) return null;
+    const den = C.orderDenominator(state.order) || C.trayDenominator(state);
+    const need = Math.round(state.order.targetValue * den);
+    return Array.from({ length: need }, (_, i) => i);
+  }
+
+  function render() {
+    const o = state.order;
+    if (o) {
+      $('orderAvatar').textContent = o.avatar || '🎂';
+      $('orderGrade').textContent = o.grade || '';
+      $('orderTitle').textContent = o.title || '';
+      $('orderDesc').innerHTML = o.descHtml || '';
+      if ($('printOrderTitle')) $('printOrderTitle').textContent = (o.title || '') + ' — ' + (o.grade || '');
+    }
+
+    const second = !!(o && o.secondCake);
+    state.showSecondCake = second;
+    $('secondWrap').hidden = !second;
+
+    if (state.model === 'rect') {
+      renderRect($('cakeSvg1'), { cols: state.rectCols, rows: state.rectRows, selected: state.selected1, uid: 'r1', areaOverlay: !!(o && o.areaOverlay), ddaHint: ddaHintList() });
+    } else {
+      renderCircle($('cakeSvg1'), { denom: state.denom, selected: state.selected1, whole: state.wholeCake1Full, isWholeCake: second, uid: 'c1', ddaHint: second ? null : ddaHintList() });
+      if (second) renderCircle($('cakeSvg2'), { denom: state.denom, selected: state.selected2, whole: false, isWholeCake: false, uid: 'c2', ddaHint: ddaHintList() });
+      $('cap1').textContent = second ? 'کیکِ اول (کامل)' : 'کیکِ شما';
+    }
+
+    $('knifeSlider').hidden = (state.model === 'rect');
+    $('rectRow').hidden = (state.model !== 'rect');
+    $('denomLabel').textContent = C.faNum(state.denom) + ' قاچِ مساوی';
+    $('colsLabel').textContent = C.faNum(state.rectCols) + ' ستون';
+    $('rowsLabel').textContent = C.faNum(state.rectRows) + ' سطر';
+
+    const v = C.selectionValue(state);
+    $('readoutValue').innerHTML = C.mixedHTML(v.whole, v.num, v.den);
+    $('scoreText').textContent = C.faNum(state.score);
+    $('starsText').textContent = C.faNum(state.stars);
+    $('streakText').textContent = C.faNum(state.streak);
+    $('timerText').textContent = fmtTime(state.seconds);
+
+    const done = state.doneIds.size;
+    $('progressFill').style.width = Math.round((done / SHIFT_LEN) * 100) + '%';
+    $('progressText').textContent = state.mode === 'path'
+      ? `پیشرفت مسیر: ${C.faNum(done)} از ${C.faNum(SHIFT_LEN)}`
+      : `تمرین آزاد — ${C.faNum(state.history.length)} سفارش انجام شد`;
+  }
+
+  const fmtTime = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
+  /* ── تعامل با کیک و ثبت دقیق کلیک‌های انحرافی (CLT) ────────────────────── */
+  $('stage').addEventListener('click', e => {
+    const el = e.target.closest('[data-slice-idx],[data-cell-idx]');
+    if (!el) {
+      if (!e.target.closest('button,input')) state.misclicks++;
+      return;
+    }
+    if (state.model === 'rect') {
+      toggle(state.selected1, Number(el.getAttribute('data-cell-idx')));
+    } else if (el.closest('#cakeSvg2')) {
+      toggle(state.selected2, Number(el.getAttribute('data-slice-idx')));
+    } else if (state.showSecondCake) {
+      state.wholeCake1Full = !state.wholeCake1Full;
+      SFX.select();
+    } else {
+      toggle(state.selected1, Number(el.getAttribute('data-slice-idx')));
+    }
+    render();
+  });
+
+  function toggle(arr, i) {
+    const k = arr.indexOf(i);
+    if (k >= 0) { arr.splice(k, 1); SFX.deselect(); }
+    else { arr.push(i); SFX.select(); }
+  }
+
+  $('knifeSlider').addEventListener('input', e => {
+    const d = ALLOWED_DENOMS[clamp(Number(e.target.value), 0, ALLOWED_DENOMS.length - 1)];
+    if (d !== state.denom) { state.denom = d; state.selected1 = []; state.selected2 = []; SFX.cut(); render(); }
+  });
+  $('colsSlider').addEventListener('input', e => { state.rectCols = Number(e.target.value); state.selected1 = []; SFX.cut(); render(); });
+  $('rowsSlider').addEventListener('input', e => { state.rectRows = Number(e.target.value); state.selected1 = []; SFX.cut(); render(); });
+
+  function setFeedback(kind, icon, html) {
+    const fb = $('feedback');
+    fb.className = 'feedback ' + (kind || '');
+    fb.querySelector('.fi').textContent = icon || '';
+    $('feedbackText').innerHTML = html || '';
+  }
+
+  /* ── تحویل و کمک‌یار دوسطحی (DDA) ──────────────────────────────────────── */
+  $('btnDeliver').addEventListener('click', () => {
+    const o = state.order; if (!o) return;
+    const d = C.diagnose(state, o);
+
+    if (d.ok) {
+      const isNew = state.customOrder ? !state.customDone : !state.doneIds.has(o.id);
+      const sc = C.scoreFor(state.attemptsThisStage, isNew, state.streak);
+      state.score += sc.total; state.stars += sc.stars; state.streak = sc.nextStreak;
+      if (isNew) { if (state.customOrder) state.customDone = true; else state.doneIds.add(o.id); }
+      state.attemptsLog.push({ order_id: o.id, kind: o.kind, is_correct: true, misconception_code: null, dda_level: state.ddaLevel });
+      render();
+      let msg = 'آفرین سرآشپز! سفارش با دقت کامل تحویل شد.';
+      if (d.equivalent) msg += ' ✨ کسرهای هم‌ارز: ' + d.gotHTML + ' = ' + d.wantHTML;
+      setFeedback('ok', '✓', msg);
+      SFX.success();
+      if (!state.history.includes(o)) state.history.push(o);
+
+      $('celebEmoji').textContent = o.avatar || '🎉';
+      $('celebDesc').textContent = o.praise;
+      $('celebStars').textContent = '⭐'.repeat(sc.stars) + '☆'.repeat(3 - sc.stars);
+      $('celebRewards').innerHTML = `<span class="reward">امتیاز: +${C.faNum(sc.total)}</span>`;
+      $('celebration').classList.add('show');
+      sendState();
+    } else {
+      state.attemptsThisStage++; state.streak = 0;
+      state.attemptsLog.push({ order_id: o.id, kind: o.kind, is_correct: false, misconception_code: d.code, dda_level: state.ddaLevel });
+      SFX.error();
+      setFeedback('warn', '✕', d.message);
+      $('stage').classList.remove('shake'); void $('stage').offsetWidth; $('stage').classList.add('shake');
+
+      if (state.attemptsThisStage >= 3 && state.ddaLevel < 2) {
+        state.ddaLevel = 2;
+        if (o.exactDenom) { state.denom = o.exactDenom; $('knifeSlider').value = ALLOWED_DENOMS.indexOf(o.exactDenom); }
+        if (o.secondCake) state.wholeCake1Full = true;
+        setFeedback('hint', '💡', 'کمک‌یار روشن شد: قاچ‌های مورد نیاز روی کیک مشخص شدند.');
+      }
+      render();
+    }
+  });
+
+  /* ── خروجی ایزوله دانش‌آموز (حذف فیزیکی پنل معلم) ─────────────────────── */
+  $('btnDownloadStudent').addEventListener('click', () => {
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelector('#teacherPanel')?.remove();
+    clone.querySelectorAll('.only-teacher').forEach(el => el.remove());
+    clone.querySelector('body')?.classList.add('locked-student', 'student-mode');
+
+    const preset = {
+      isStudentLocked: true,
+      mode: state.mode, grade: state.grade,
+      customOrder: state.customOrder,
+      uploadedCsv: state.uploadedCsv,
+      roomCode: state.net.room || '',
+      theme: document.documentElement.getAttribute('data-theme') || 'mahogany'
+    };
+    const s = clone.querySelector('#bakeryPreset');
+    if (s) s.textContent = 'window.__AFTAB_BAKERY_PRESET__ = ' + JSON.stringify(preset) + ';';
+
+    const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `ghanadi-kasrha-student-g${state.grade}.html`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  /* ── کارنامه استاندارد Schema v1.0 ─────────────────────────────────────── */
+  function openAnalytics() {
+    const report = C.buildAnalyticsSchemaV1({
+      mode: state.net.role !== 'local' ? 'online_room' : 'offline_solo',
+      grade: state.grade,
+      state
+    });
+    const s = report.session;
+    $('anStats').innerHTML = [
+      ['دقت', C.faNum(s.accuracy_pct) + '٪'],
+      ['کل تلاش‌ها', C.faNum(s.total_attempts)],
+      ['سفارش‌های درست', C.faNum(s.correct_orders)],
+      ['میانگین زمان', C.faDec(s.avg_time_per_order_sec, 1) + ' ثانیه'],
+      ['کلیک انحرافی (CLT)', C.faNum(s.ui_misclicks)],
+      ['فعال‌سازی کمک‌یار', C.faNum(s.dda_helps_triggered) + ' بار']
+    ].map(([k, v]) => `<div class="reward" style="flex-direction:column;align-items:flex-start"><span style="font-size:.7rem;opacity:.75">${k}</span><strong>${v}</strong></div>`).join('');
+
+    $('anInsight').innerHTML = report.cognitive_diagnosis.detected_misconceptions.length
+      ? '⚠️ نیاز به تمرین: ' + report.cognitive_diagnosis.misconception_labels_fa.join('، ') + '<br>🎯 پیشنهاد دست‌ورزی: ' + report.cognitive_diagnosis.recommended_cpa_remedy[0]
+      : '✓ عالی! هیچ خطای شناختی تکرارشونده‌ای ثبت نشده است.';
+    $('analytics').classList.add('show');
+    return report;
+  }
+
+  $('btnAnalytics').addEventListener('click', openAnalytics);
+  $('anClose').addEventListener('click', () => $('analytics').classList.remove('show'));
+  $('anDownload').addEventListener('click', () => {
+    const report = C.buildAnalyticsSchemaV1({ mode: state.net.role !== 'local' ? 'online_room' : 'offline_solo', grade: state.grade, state });
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ghanadi-analytics-${Date.now()}.json`; a.click();
+  });
+  $('btnJson').addEventListener('click', () => $('anDownload').click());
+
+  /* ── جریان سفارش‌ها و CSV اکسل ────────────────────────────────────────── */
+  function loadOrder(o) {
+    state.order = o; state.model = o.model || 'circle';
+    state.attemptsThisStage = 0; state.ddaLevel = 0;
+    state.selected1 = []; state.selected2 = []; state.wholeCake1Full = false;
+    if (state.model === 'rect') {
+      state.rectCols = o.exactCols || 4; state.rectRows = o.exactRows || 2;
+      $('colsSlider').value = state.rectCols; $('rowsSlider').value = state.rectRows;
+    } else {
+      state.denom = o.exactDenom || 4;
+      $('knifeSlider').value = ALLOWED_DENOMS.indexOf(state.denom);
+    }
+    setFeedback('', '👩‍🍳', 'کیک را برش بزن، بعد قاچ‌های درخواستی را انتخاب کن.');
+    render();
+  }
+
+  function newShift() {
+    state.doneIds.clear(); state.shift = curatedShift(); state.shiftIdx = 0; state.customOrder = null;
+    loadOrder(state.shift[0]);
+  }
+
+  function nextOrder() {
+    if (state.mode === 'csv' && state.uploadedCsv.length) {
+      const idx = state.history.length % state.uploadedCsv.length;
+      const q = state.uploadedCsv[idx];
+      state.history.push(q);
+      loadOrder(q);
+      return;
+    }
+    if (state.mode === 'path') {
+      const pending = state.shift.find(o => !state.doneIds.has(o.id));
+      if (pending) { loadOrder(pending); return; }
+      $('finale').classList.add('show'); return;
+    }
+    const q = C.generateQuestion(state.grade, state.history);
+    state.history.push(q);
+    loadOrder(q);
+  }
+
+  $('csvInput')?.addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const rows = C.parseBakeryCSV(ev.target.result);
+      if (!rows.length) { setFeedback('warn', '✕', 'فایل CSV معتبر نبود.'); return; }
+      state.uploadedCsv = rows; state.mode = 'csv'; $('modeSelect').value = 'csv';
+      setFeedback('ok', '✓', `${C.faNum(rows.length)} سفارش از فایل اکسل بارگذاری شد.`);
+      loadOrder(rows[0]);
+    };
+    reader.readAsText(file, 'UTF-8');
+  });
+
+  /* ── شبکه آنلاین (BC + ntfy.sh WebSocket دوطرفه) ──────────────────────── */
+  function sendState() {
+    if (state.net.role === 'local' || !state.net.room) return;
+    const msg = { type: 'progress', room: state.net.room, score: state.score, meta: 'ستاره: ' + C.faNum(state.stars) };
+    try { state.net.ch?.postMessage(msg); } catch (e) {}
+    if (state.net.relay) {
+      try { fetch('https://ntfy.sh/aftab_bakery_v4_' + state.net.room, { method: 'POST', body: JSON.stringify(msg) }).catch(() => {}); } catch (e) {}
+    }
+  }
+
+  function connectNet() {
+    const role = $('netRole').value;
+    state.net.role = role;
+    if (role === 'local') { $('netDot').className = 'dot'; $('netStatus').textContent = 'تک‌نفره (آفلاین)'; $('duelHud').hidden = true; return; }
+    const room = C.toEn($('netRoom').value || '').replace(/\D/g, '').slice(0, 4) || String(1000 + Math.floor(Math.random() * 9000));
+    state.net.room = room; $('netRoom').value = C.faNum(room);
+
+    const onMsg = m => {
+      if (m?.type === 'progress') {
+        $('duelPeer').textContent = C.faNum(m.score) + ' امتیاز';
+        $('duelPeerMeta').textContent = m.meta || '';
+      }
+    };
+    try { state.net.ch = new BroadcastChannel('aftab_bakery_v4_' + room); state.net.ch.onmessage = e => onMsg(e.data); } catch (e) {}
+    if (state.net.relay) {
+      try {
+        state.net.ws = new WebSocket('wss://ntfy.sh/aftab_bakery_v4_' + room + '/ws');
+        state.net.ws.onmessage = e => { try { const w = JSON.parse(e.data); if (w.message) onMsg(JSON.parse(w.message)); } catch (err) {} };
+      } catch (e) {}
+    }
+    $('duelHud').hidden = false;
+    $('netDot').className = 'dot on';
+    $('netStatus').textContent = 'متصل (اتاق ' + C.faNum(room) + ')';
+    sendState();
+  }
+
+  /* ── اتصال رویدادهای عمومی ────────────────────────────────────────────── */
+  $('btnNext').addEventListener('click', () => { $('celebration').classList.remove('show'); nextOrder(); });
+  $('btnRestart').addEventListener('click', () => { state.score = 0; state.stars = 0; state.streak = 0; state.seconds = 0; newShift(); });
+  $('btnReset').addEventListener('click', () => { state.selected1 = []; state.selected2 = []; state.wholeCake1Full = false; render(); });
+  $('btnFire').addEventListener('click', () => { state.selected1 = []; state.selected2 = []; state.denom = 4; $('knifeSlider').value = 3; SFX.cut(); render(); });
+  $('btnNewOrder').addEventListener('click', nextOrder);
+  $('btnHint1').addEventListener('click', () => setFeedback('hint', '💡', state.order?.hint1 || ''));
+  $('btnHint2').addEventListener('click', () => setFeedback('hint', '🔍', state.order?.hint2 || ''));
+  $('btnSpeakOrder').addEventListener('click', speakOrder);
+  $('btnPrint').addEventListener('click', () => window.print());
+  $('btnNetConnect').addEventListener('click', connectNet);
+  $('btnRelay').addEventListener('click', () => { state.net.relay = !state.net.relay; $('btnRelay').textContent = state.net.relay ? '🌐 اینترنت: روشن' : '🌐 اینترنت: خاموش'; if (state.net.role !== 'local') connectNet(); });
+  $('themeSelect').addEventListener('change', e => document.documentElement.setAttribute('data-theme', e.target.value));
+  $('btnMute').addEventListener('click', () => { state.muted = !state.muted; $('btnMute').textContent = state.muted ? '🔇' : '🔊'; });
+  $('btnTeacher').addEventListener('click', () => document.body.classList.remove('student-mode'));
+  $('btnStudent').addEventListener('click', () => document.body.classList.add('student-mode'));
+  $('modeSelect').addEventListener('change', e => { state.mode = e.target.value; state.mode === 'path' ? newShift() : nextOrder(); });
+  $('gradeSelect').addEventListener('change', e => { state.grade = +e.target.value; if (state.mode === 'practice') nextOrder(); });
+  $('btnApplyCustom').addEventListener('click', () => {
+    const w = clamp(Number(C.toEn($('cWhole').value) || 0), 0, 1);
+    const n = clamp(Number(C.toEn($('cNum').value) || 3), 1, 12);
+    const d = clamp(Number(C.toEn($('cDen').value) || 4), 2, 12);
+    const o = {
+      id: 'custom', grade: 'سفارش معلم', kind: 'custom', avatar: '🧑‍🏫', customer: 'معلم',
+      model: w > 0 ? 'circle' : $('cModel').value, targetValue: w + n / d, exactDenom: d, secondCake: w > 0,
+      title: 'سفارش طراحی‌شده معلم', descHtml: 'لطفاً کیک با مقدار ' + (w ? C.mixedHTML(w, n, d) : C.fracHTML(n, d)) + ' آماده کن.',
+      praise: 'آفرین! سفارش معلم درست انجام شد.', hint1: 'ابتدا کیک را به ' + C.faNum(d) + ' قاچ برش بزن.', hint2: 'سپس ' + C.faNum(n) + ' قاچ بردار.'
+    };
+    state.customOrder = o; loadOrder(o);
+  });
+
+  setInterval(() => { if (!document.hidden) { state.seconds++; $('timerText').textContent = fmtTime(state.seconds); } }, 1000);
+
+  const preset = window.__AFTAB_BAKERY_PRESET__;
+  if (preset?.isStudentLocked) {
+    state.lockedMode = true;
+    document.body.classList.add('locked-student', 'student-mode');
+    if (preset.theme) document.documentElement.setAttribute('data-theme', preset.theme);
+    if (preset.uploadedCsv?.length) { state.uploadedCsv = preset.uploadedCsv; state.mode = 'csv'; loadOrder(preset.uploadedCsv[0]); }
+    else if (preset.customOrder) loadOrder(preset.customOrder);
+    else { state.mode = preset.mode || 'path'; state.grade = preset.grade || 3; state.mode === 'path' ? newShift() : nextOrder(); }
+  } else {
+    newShift();
+  }
+})();
+</script>
+</body>
+</html>

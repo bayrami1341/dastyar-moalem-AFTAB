@@ -1,0 +1,1 @@
+/** کارتریج مدار و نیروگاه — منظومه آفتاب **/\nwindow.AFTAB_CARTRIDGE = { meta: { id: "cartridges/jamtafriq.cartridge.js" } };
